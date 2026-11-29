@@ -1,0 +1,36 @@
+name: Auto Update Sitemap
+on:
+  push:
+    branches: [ main, master ]
+permissions:
+  contents: write
+jobs:
+  build-sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate sitemap.xml
+        run: |
+          python3 -c '
+          import os
+          base_url = "https://abuiyad1.com"
+          urls = [base_url + "/"]
+          for root, dirs, files in os.walk("."):
+              if ".git" in root or ".github" in root:
+                  continue
+              if "index.html" in files and root != ".":
+                  path = root.lstrip("./").replace("\\", "/")
+                  urls.append(f"{base_url}/{path}/")
+          with open("sitemap.xml", "w", encoding="utf-8") as f:
+              f.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+              f.write("<urlset xmlns=\"http://sitemaps.org\">\n")
+              for u in sorted(set(urls)):
+                  f.write(f"  <url><loc>{u}</loc></url>\n")
+              f.write("</urlset>\n")
+          '
+      - name: Commit sitemap
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@://github.com"
+          git add sitemap.xml
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update sitemap" && git push)
