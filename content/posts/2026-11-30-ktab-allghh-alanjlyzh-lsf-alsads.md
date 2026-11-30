@@ -3,7 +3,7 @@ title: "كتاب اللغه الانجليزه لصف السادس "
 section: edu
 org: رزم تعليميه
 category: تعليمية
-close_date: 2026-11-30
+close_date: 2030-07-09
 beneficiaries: طلاب صف سادس
 aid: مساعده طلابيه
 verified: 2026-11-30
