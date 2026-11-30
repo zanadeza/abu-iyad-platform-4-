@@ -1,6 +1,6 @@
 ---
 title: كتاب ادويه 2 مترجم
-section: unis
+section: news
 org: تمريض عام
 category: تعليمية
 status: open
