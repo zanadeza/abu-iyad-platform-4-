@@ -1,8 +1,9 @@
 ---
-title: "كتاب اللغه الانجليزه لصف السادس "
+title: " كتاب اللغه الانجليزيه لصف السادس مجاب"
 section: edu
 org: رزم تعليميه
 category: تعليمية
+status: open
 close_date: 2030-07-09
 beneficiaries: طلاب صف سادس
 aid: مساعده طلابيه
