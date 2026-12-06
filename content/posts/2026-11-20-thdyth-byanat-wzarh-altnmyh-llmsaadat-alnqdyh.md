@@ -3,8 +3,6 @@ title: تحديث بيانات وزارة التنمية للمساعدات ال
 section: news
 org: المنظومه الوطنيه لتحديث بيانات المستفيدين
 category: مالية
-status: open
-close_date: 2026-11-20
 beneficiaries: جميع سكان قطاع غزة
 aid: مساعدة مالية
 link: https://donate.mosd.gov.ps/war-form
