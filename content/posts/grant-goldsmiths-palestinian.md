@@ -3,15 +3,17 @@ title: منحة جولدسميث للفلسطينيين (University of London)
 section: grants
 org: Goldsmiths, University of London
 category: منح دولية
-status: soon
-close_date: '2027-03-31'
-for:
-- grad
-- university
 link: https://gold.ac.uk/fees-funding/scholarships/palestinian-scholarship
 link_label: اضغط هنا لصفحة المنحة
-summary: منحة لطلبة من فلسطين للدراسة في جولدسميث، والأولوية لسكان الضفة وغزة والمخيمات. تفتح 29 يناير 2027.
-date: '2026-11-16'
+verified: 2026-12-06
+date: 2026-11-16
+for:
+  - grad
+  - university
+pay: false
+summary: >-
+  منحة لطلبة من فلسطين للدراسة في جولدسميث، والأولوية لسكان الضفة وغزة
+  والمخيمات. تفتح 29 يناير 2027.
 ---
 ## المعلومات
 
