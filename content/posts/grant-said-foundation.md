@@ -3,15 +3,17 @@ title: منحة مؤسسة سعيد (Saïd Foundation) لماجستير في ب�
 section: grants
 org: Saïd Foundation
 category: منح دولية
-status: open
-close_date: '2026-10-30'
-for:
-- grad
-- university
 link: https://www.gold.ac.uk/fees-funding/scholarships/said-foundation-scholarship
 link_label: اضغط هنا لصفحة المنحة
-summary: منحة ممولة بالكامل لماجستير سنة واحدة في بريطانيا للفلسطينيين وغيرهم. أُغلقت دورة 2027/28 يوم 30 أكتوبر 2026.
-date: '2026-11-16'
+verified: 2026-12-06
+date: 2026-11-16
+for:
+  - grad
+  - university
+pay: false
+summary: >-
+  منحة ممولة بالكامل لماجستير سنة واحدة في بريطانيا للفلسطينيين وغيرهم. أُغلقت
+  دورة 2027/28 يوم 30 أكتوبر 2026.
 ---
 ## المعلومات
 
