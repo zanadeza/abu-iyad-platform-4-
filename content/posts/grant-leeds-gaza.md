@@ -3,14 +3,17 @@ title: منحة ليدز الإنسانية لطلبة غزة (University of Lee
 section: grants
 org: University of Leeds
 category: منح دولية
-status: soon
-tag: يفتح مطلع 2027
-for:
-- grad
 link: https://www.leeds.ac.uk/masters-scholarships-bursaries/doc/gazan-humanitarian-scholarship
 link_label: اضغط هنا لصفحة المنحة
-summary: منحة لطلبة غزة في جامعة ليدز. أُغلقت دورة 2026 ويُتوقع فتح دورة 2027 مطلع 2027.
-date: '2026-11-16'
+verified: 2026-12-06
+date: 2026-11-16
+for:
+  - grad
+pay: false
+tag: يفتح مطلع 2027
+summary: >-
+  منحة لطلبة غزة في جامعة ليدز. أُغلقت دورة 2026 ويُتوقع فتح دورة 2027 مطلع
+  2027.
 ---
 ## المعلومات
 
