@@ -1,15 +1,18 @@
 ---
-title: 'مؤسسة العالم العربي الصغير: منحة مالية بقيمة 100 دولار لطلبة الجامعات في غزة ومصر'
+title: >-
+  مؤسسة العالم العربي الصغير: منحة مالية بقيمة 100 دولار لطلبة الجامعات في غزة
+  ومصر
 section: grants
 org: مؤسسة العالم العربي الصغير
 category: جامعات
-status: open
 link: https://docs.google.com/forms/d/e/1FAIpQLSe5KE0bJEadxiTHhSZSgGV7Cmg52JvDECuN5xmNU7dkDFNqPA/viewform
 link_label: اضغط هنا للتقديم
-summary: منحة مالية 100 دولار لعدد من طلبة الجامعات في قطاع غزة وجمهورية مصر العربية.
-date: '2026-11-16'
+verified: 2026-12-06
+date: 2026-11-16
 for:
-- university
+  - university
+pay: false
+summary: منحة مالية 100 دولار لعدد من طلبة الجامعات في قطاع غزة وجمهورية مصر العربية.
 ---
 ## الشروط العامة
 
