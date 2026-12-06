@@ -1,16 +1,19 @@
 ---
-title: 'HESPAL: منح الماجستير في بريطانيا لأكاديميي غزة (المجلس الثقافي البريطاني)'
+title: "HESPAL: منح الماجستير في بريطانيا لأكاديميي غزة (المجلس الثقافي البريطاني)"
 section: grants
 org: British Council
 category: منح دولية
-tag: الدورة القادمة متوقعة
-status: soon
-for:
-- grad
 link: https://www.imperial.ac.uk/study/fees-and-funding/scholarships-search/hespal-higher-education-scholarships-for-palestinians-20262027.php
 link_label: اضغط هنا لصفحة المنحة
-summary: ماجستير سنة واحدة في بريطانيا ممول بالكامل للأكاديميين الفلسطينيين من غزة. الدورة الحالية أُغلقت في 27 فبراير 2026.
-date: '2026-11-16'
+verified: 2026-12-06
+date: 2026-11-16
+for:
+  - grad
+pay: false
+tag: الدورة القادمة متوقعة
+summary: >-
+  ماجستير سنة واحدة في بريطانيا ممول بالكامل للأكاديميين الفلسطينيين من غزة.
+  الدورة الحالية أُغلقت في 27 فبراير 2026.
 ---
 ## الشروط
 
