@@ -4,8 +4,6 @@ section: edu
 org: رزم تعليميه
 aliases: صف سابع
 category: تعليمية
-status: open
-close_date: 2030-10-15
 beneficiaries: طلاب صف سابع
 aid: مساعده طلابيه
 verified: 2026-11-29
