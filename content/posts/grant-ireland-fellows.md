@@ -1,16 +1,19 @@
 ---
-title: 'برنامج Ireland Fellows: 30 منحة ماجستير في أيرلندا للفلسطينيين'
+title: "برنامج Ireland Fellows: 30 منحة ماجستير في أيرلندا للفلسطينيين"
 section: grants
 org: Ireland Fellows Programme
 category: منح دولية
-status: closed
-close_date: '2025-10-05'
-for:
-- grad
+close_date: 2050-10-05
 link: https://www.alquds.edu/wp-content/uploads/2025/09/IPSP_2026_Flyer.pdf
 link_label: اضغط هنا لنشرة البرنامج
-summary: 30 منحة ممولة بالكامل لماجستير سنة في أيرلندا لمتقدمين من الأراضي الفلسطينية. دورة 2026-2027 أُغلقت.
-date: '2026-11-16'
+verified: 2026-12-06
+date: 2026-11-16
+for:
+  - grad
+pay: false
+summary: >-
+  30 منحة ممولة بالكامل لماجستير سنة في أيرلندا لمتقدمين من الأراضي الفلسطينية.
+  دورة 2026-2027 أُغلقت.
 ---
 ## المعلومات
 
