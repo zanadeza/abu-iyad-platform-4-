@@ -3,15 +3,18 @@ title: المنح الحكومية التشيكية للفلسطينيين (ما
 section: grants
 org: الحكومة التشيكية
 category: منح دولية
-tag: تحقق من الموعد
-status: open
-for:
-- grad
-- university
 link: https://mzv.gov.cz/ramallah/en/development_cooperation/czech_government_scholarships_for.html
 link_label: اضغط هنا لصفحة المنحة
-summary: منحتان ممولتان بالكامل للفلسطينيين لدراسة الماجستير أو الدكتوراه في جامعات حكومية تشيكية.
-date: '2026-11-16'
+verified: 2026-12-06
+date: 2026-11-16
+for:
+  - grad
+  - university
+pay: false
+tag: تحقق من الموعد
+summary: >-
+  منحتان ممولتان بالكامل للفلسطينيين لدراسة الماجستير أو الدكتوراه في جامعات
+  حكومية تشيكية.
 ---
 ## المعلومات
 
