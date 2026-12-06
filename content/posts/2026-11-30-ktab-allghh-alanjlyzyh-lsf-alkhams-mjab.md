@@ -4,8 +4,6 @@ section: edu
 org: رزم تعليميه
 aliases: صف خامس
 category: تعليمية
-status: open
-close_date: 2030-07-15
 beneficiaries: طلاب صف خامس
 aid: مساعده طلابيه
 verified: 2026-11-30
