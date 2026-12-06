@@ -3,8 +3,6 @@ title: كتاب التشريح ووظائف الاعضاء 1 مترجم
 section: news
 org: تمريض عام
 category: تعليمية
-status: open
-close_date: 2026-11-30
 beneficiaries: "جميع طلاب التمريض "
 aid: مساعده طلابيه
 verified: 2026-11-30
