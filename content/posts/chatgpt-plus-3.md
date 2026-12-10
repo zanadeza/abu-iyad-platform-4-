@@ -1,17 +1,19 @@
 ---
-title: "ChatGPT Plus (مشترك – 3 أشخاص)"
+title: ChatGPT Plus (مشترك – 3 أشخاص)
 section: ai
-org: "ChatGPT (OpenAI)"
-logo: assets/img/chatgpt.webp
-aliases: "ChatGPT Plus شات جي بي تي مشترك OpenAI GPT"
+org: ChatGPT (OpenAI)
+aliases: ChatGPT Plus شات جي بي تي مشترك OpenAI GPT
+logo: /assets/img/chatgpt.webp
 category: ذكاء اصطناعي
-price1: "25"
-
-specs:
-  - "حساب مشترك بين 3 أشخاص"
-  - "سعر اقتصادي للاستخدام المشترك"
+close_date: 2026-12-10
+verified: 2026-12-10
 date: 2026-11-16
-summary: "ChatGPT Plus مشترك بين 3 أشخاص بسعر 25 شيكل."
+price1: "15"
+specs:
+  - حساب مشترك بين 3 أشخاص
+  - سعر اقتصادي للاستخدام المشترك
+pay: false
+summary: ChatGPT Plus مشترك بين 3 أشخاص بسعر 25 شيكل.
 ---
 ## تنبيه مهم عن الحساب المشترك
 
