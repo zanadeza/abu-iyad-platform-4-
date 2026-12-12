@@ -1,7 +1,7 @@
 ---
 title: "مرض السكري  Diabetes Mellitus "
 section: news
-org: تمريض عام
+org: "شرح الحكيمه ملك نائل أبو مسلم "
 aliases: "مرض السكري "
 close_date: 2030-12-12
 verified: 2026-12-12
