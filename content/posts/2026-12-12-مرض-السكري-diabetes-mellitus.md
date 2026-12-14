@@ -3,6 +3,7 @@ title: "مرض السكري  Diabetes Mellitus "
 section: news
 org: "شرح الحكيمه ملك نائل أبو مسلم "
 aliases: "مرض السكري "
+logo: /assets/img/IMG-20261213-WA0148.jpg
 close_date: 2030-12-12
 verified: 2026-12-12
 date: 2026-12-12
