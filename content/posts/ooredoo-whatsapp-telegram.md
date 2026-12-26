@@ -1,5 +1,5 @@
 ---
-title: حزمة إنترنت واتساب وتيليجرام (لا محدود) – شهر
+title: "أوريدو: حزمة إنترنت واتساب وتيليجرام (لا محدود) – شهر"
 section: topup
 org: أوريدو (Ooredoo)
 logo: assets/img/wataniya.webp

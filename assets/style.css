@@ -167,3 +167,4 @@ mark{background:color-mix(in srgb,var(--soon) 32%,transparent);color:inherit;bor
 @media(max-width:360px){.wrap{padding:0 12px}.hero h1{font-size:1.4rem}.hero.home h1{font-size:1.45rem}.tile{padding:14px 6px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.tile:hover,.card:hover{transform:none}}
 @media print{.side,.top,.ov,.ad,.foot{display:none}.shell{margin:0}}
+.cmpw{overflow-x:auto;max-width:100%}.cmp{display:table;width:100%}.cmp th,.cmp td{padding:8px 6px;text-align:start;border-bottom:1px solid var(--line)}.cmp td:not(:first-child){white-space:nowrap}.cmp th,.cmp td{overflow-wrap:normal;word-break:normal}.cmp a{display:inline;padding:0}

@@ -157,6 +157,22 @@ def ptile(p):
         sub = f'<a class="sub" href="https://wa.me/{NUM}?text={quote(msg)}" target="_blank" rel="noopener">{ic("chat",16)}للاشتراك اضغط هنا</a>'
     txt = f'{p["title"]} {p.get("org","")} {p.get("category","")} {p.get("aid","")} {s[1]} {p["id"]}'
     return f'<div class="ptile c-{s[0]}" data-cat="{e(p.get("category",""))}" data-text="{e(txt)}"><a class="pt" href="@@/{p["path"]}/"><span class="av">{av}</span><b>{e(nm)}</b>{price}<span class="pm">{badge(p)}{tg}</span></a>{sub}</div>'
+def empty_shop(p): return p['section'] in SHOPK and not (p.get('price1') or p.get('price3') or p.get('price_text'))
+def ptable(items):
+    # جدول مقارنة أسعار يتولد من بيانات المنشورات نفسها
+    rows = ''
+    for p in items:
+        sp = p.get('specs') or []
+        if isinstance(sp, str): sp = sp.split('\n')
+        sp = [str(x).strip() for x in sp]
+        val = lambda k: next((x.split(':', 1)[1].strip() for x in sp if x.startswith(k + ':')), '')
+        rows += f'<tr><td><a href="@@/{p["path"]}/">{e(p.get("short") or p["title"])}</a></td><td>{e(p["price1"])}</td><td>{e(val("الحزمة").split(" (")[0]) or "—"}</td><td>{e(val("المدة")) or "—"}</td><td>{e(re.sub(r"\D", "", val("التجديد كل شهر"))) or "—"}</td></tr>'
+    ren = any('التجديد كل شهر:' in str(p.get('specs')) for p in items)
+    heads = ['الشريحة', 'السعر بالشيكل', 'الحزمة', 'المدة', 'التجديد']; drop = {3} if ren else {3, 4}
+    if items[0]['section'] != 'sims': heads[0] = 'الحزمة'; drop = {2, 4}
+    def keep(m): return '<tr>' + ''.join(c for n, c in enumerate(re.findall(r'<td>.*?</td>', m.group(1))) if n not in drop) + '</tr>'
+    return '<div class="cmpw"><table class="cmp"><thead><tr>' + ''.join(f'<th>{h}</th>' for n, h in enumerate(heads) if n not in drop) + '</tr></thead><tbody>' + re.sub(r'<tr>(.*?)</tr>', keep, rows) + '</tbody></table></div>'
+def cmp_items(k): return sorted([x for x in visible if x['section'] == k and x.get('price1')], key=lambda x: float(x['price1']) if re.fullmatch(r'\d+(\.\d+)?', str(x['price1'])) else 9999)
 def tgbtn():
     u = S.get('telegram_channel') or S.get('telegram'); g = S.get('whatsapp_group')
     out = f'<a class="btn alt tgsub" href="{e(u)}" target="_blank" rel="noopener">{ic("send",20)}اشترك بتنبيهات تيليجرام</a>' if u else ''
@@ -245,6 +261,7 @@ for k, t, d, i, o in ALL:
     gmsg = '<p class="gatemsg" id="gatemsg">اختر نوع الشريحة لعرض الباقات والأسعار.</p>' if gate else ''
     shopnote = f'<div class="note shopnote">{ic("info",20)}<span>قسم المتجر منفصل عن قسم المساعدات: الشراء بينك وبين الموقع مباشرة عبر واتساب، ولا علاقة له بأي مؤسسة إغاثية. نحن غير تابعين للشركات المذكورة، والأسماء والشعارات لأصحابها.</span></div>' if k in SHOPK else ''
     body = f'<section class="hero c-{k}"><h1><span class="ico">{ic(i,26)}</span>{t}</h1><p>{d}</p>{lsearch}<div class="chips">{chips}</div>{shopnote}{tgbtn() if k in ('news', 'aid', 'grants', 'edu', 'nursing', 'unis') else ""}</section>{payhtml() if k in SHOPK else ""}<div class="none" id="none" hidden>ما في نتائج.</div>{strip}{gmsg}<section class="{"ptiles" if k in TILESEC else "grid"}" id="list"{" data-gate=1" if gate else ""}>{cards}</section>'
+    if k in ('sims', 'topup') and cmp_items(k): body += '<section class="rel"><h2>مقارنة الأسعار</h2>' + ptable(cmp_items(k)) + '</section>'
     write(f'{k}/index.html', layout(t, d, body, '../', f'{k}/', k, [crumbs([('الرئيسية', BASE + '/'), (t, f'{BASE}/{k}/')])])); built.append(k)
 # الأرشيف
 acards = ''.join(card(p) for p in closed) or '<p class="empty">لا يوجد منشورات مغلقة حالياً.</p>'
@@ -279,17 +296,23 @@ for p in posts:
     prl = '<section class="rel prog"><h2>برامج وروابط المؤسسة</h2><div class="grid">' + ''.join(card(x) for x in pr) + '</div></section>' if pr else ''
     rel = [x for x in visible if x['section'] == p['section'] and x['path'] != p['path']][:3]
     rl = '<section class="rel"><h2>اقرأ أيضاً</h2>' + ''.join(f'<a href="@@/{x["path"]}/">{e(x["title"])}</a>' for x in rel) + '</section>' if rel else ''
+    if p['section'] in ('sims', 'topup') and p.get('price1'):
+        same = [x for x in cmp_items(p['section']) if x['path'] != p['path'] and x.get('category') == p.get('category')]
+        if same: rl = '<section class="rel"><h2>قارن مع خيارات ثانية</h2>' + ptable(same) + '</section>'
+    if empty_shop(p): NOIDX.add(p['path'] + '/')
     sub = quote('بلاغ عن رابط: ' + p['title']); bd = quote(f'رابط الصفحة: {can}\nوصف المشكلة: ')
     wa = e('https://wa.me/?text=' + quote(p['title'] + ' ' + can)); tg = e('https://t.me/share/url?url=' + quote(can) + '&text=' + quote(p['title']))
     share = f'''<div class="share"><b>شارك المنشور مع من يحتاجه</b><div class="srow"><a class="sb" data-share="wa" href="{wa}" target="_blank" rel="noopener">{ic("chat",20)}واتساب</a><a class="sb" data-share="tg" href="{tg}" target="_blank" rel="noopener">{ic("send",20)}تيليجرام</a><button class="sb" data-copy type="button">{ic("copy",20)}<span>نسخ الرابط</span></button></div>
 <p class="rep">الرابط مغلق أو مشبوه؟ <a href="mailto:{e(S["email"])}?subject={sub}&amp;body={bd}">أبلغ عنه</a> · <a href="@@/warning/">كيف تتحقق من الروابط</a></p></div>'''
     lg = f'<div class="olg {org_cls(p)}"><span class="av">{org_av(p)}</span></div>' if (p.get('logo') or p['section'] == 'orgs') else ''
     body = f'''<article class="article c-{s[0]}"><p class="crumb"><a href="@@/">الرئيسية</a> / <a href="@@/{s[0]}/">{s[1]}</a></p><h1>{e(p["title"])}</h1>{lg}
-<div class="meta">{badge(p)}{"<span class='badge tag'>"+e(p["tag"])+"</span>" if p.get("tag") else ""}{"<span>تم التحقق: "+ds(p["verified"])+"</span>" if p.get("verified") else ""}<span>نُشر: {p["date"]}</span><span>رقم المنشور: {p["id"]}</span></div>
+<div class="meta">{badge(p)}{"<span class='badge tag'>"+e(p["tag"])+"</span>" if p.get("tag") else ""}{"<span>تم التحقق: "+ds(p["verified"])+"</span>" if p.get("verified") else ""}{"<span>نُشر: "+p["date"]+"</span>" if p["date"] != "2000-01-01" else ""}<span>رقم المنشور: {p["id"]}</span></div>
 {closed_note}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"])}</div>{buy}{AD()}{go}{share}{prl}{rl}</article>'''
-    desc = autodesc(p); MOD[can] = max(ds(p.get('verified')), p['date'])
-    art = {'@type': 'Article', 'headline': p['title'], 'description': desc, 'inLanguage': 'ar', 'datePublished': p['date'], 'dateModified': MOD[can],
+    desc = autodesc(p); mod = max(ds(p.get('verified')), p['date'])
+    if mod != '2000-01-01': MOD[can] = mod
+    art = {'@type': 'Article', 'headline': p['title'], 'description': desc, 'inLanguage': 'ar', 'datePublished': p['date'], 'dateModified': mod,
            'mainEntityOfPage': can, 'author': {'@type': 'Organization', 'name': S['title']}, 'publisher': {'@type': 'Organization', 'name': S['title'], 'url': BASE + '/'}}
+    if p['date'] == '2000-01-01': art.pop('datePublished'); art.pop('dateModified')
     if p.get('logo'): art['image'] = BASE + '/' + quote(str(p['logo']).lstrip('/'))
     ld = [art, crumbs([('الرئيسية', BASE + '/'), (s[1], f'{BASE}/{s[0]}/'), (p['title'], can)])]
     if shop and re.fullmatch(r'\d+(\.\d+)?', str(p.get('price1') or '')) and cur in ('شيكل', 'ILS'):
