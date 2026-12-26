@@ -25,6 +25,6 @@ whatsapp_group: https://chat.whatsapp.com/ITxRFUtuc1O6r9Hg8AVy3c
 # الحسابات ولوحة التحكم (Supabase). المفتاح هنا هو العام فقط (publishable)، ولا تضع المفتاح السري أبداً
 supabase_url: "https://qejwxxugipekrgdlfedl.supabase.co"
 supabase_key: "sb_publishable_sACvpqgYH4mJcFiQwx6JFw_5AKuKRBe"
-google_login: false
+google_login: true
 # يظهر "حسابي" والتعليقات والحفظ للزوار
-accounts_public: false
+accounts_public: true
