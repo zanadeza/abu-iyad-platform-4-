@@ -70,6 +70,12 @@ $$("[data-copy]").forEach(function(b){b.addEventListener("click",function(){
  function fb(){var t=d.createElement("textarea");t.value=l;b.appendChild(t);t.select();try{d.execCommand("copy");ok()}catch(x){}b.removeChild(t)}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(ok,fb);else fb();
 })});
+/* عمق المسرح: يميل مع التمرير على الجوال ومع المؤشر على الحاسوب */
+var sg=$(".stage"),sv=navigator.connection&&navigator.connection.saveData;
+if(sg&&!sv&&!matchMedia("(prefers-reduced-motion:reduce)").matches){var tk=0;
+ addEventListener("scroll",function(){if(!tk){tk=1;requestAnimationFrame(function(){tk=0;var y=Math.min(window.scrollY,360);if(y<360)sg.style.setProperty("--rx",(y/360*16)+"deg")})}},{passive:true});
+ if(matchMedia("(pointer:fine)").matches)sg.parentNode.addEventListener("pointermove",function(e){var r=sg.getBoundingClientRect();sg.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*-14+"deg")});
+}
 /* settings */
 function mark(a,v){$$("[data-"+a+"]").forEach(function(x){x.setAttribute("aria-pressed",(x.dataset[a]||"")===(v||""))})}
 mark("theme",lsGet("theme"));mark("fs",lsGet("fs"));

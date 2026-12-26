@@ -64,6 +64,9 @@ LBL = {'open': 'مفتوح', 'soon': 'قريباً', 'closed': 'مغلق'}
 e = lambda x: html.escape(str(x if x is not None else ''), quote=True)
 ds = lambda v: str(v)[:10] if v else ''
 def ic(n, s=22): return f'<svg class="ic" width="{s}" height="{s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{P[n]}</svg>'
+VER = zlib.crc32(b''.join(open(f'{R}/assets/{f}', 'rb').read() for f in ('style.css', 'app.js'))) % 100000  # يجبر المتصفح يجيب التصميم الجديد
+I3 = {f[:-5] for f in os.listdir(f'{R}/assets/i3') if f.endswith('.webp')}
+def i3(k, s=28, lazy=True, vt=''): return f'<img class="i3" src="/assets/i3/{k if k in I3 else "about"}.webp" width="{s}" height="{s}" alt=""{" loading=lazy" if lazy else ""}{f" style=view-transition-name:{vt}" if vt else ""}>'
 def read(p):
     t = open(p, encoding='utf8').read()
     m = re.match(r'---\s*\n(.*?)\n---\s*\n?(.*)', t, re.S)
@@ -97,7 +100,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None):
     body = fix(body, pre)
     full = title if title == S['full_title'] else f'{title} | {S["title"]}'
     can = BASE + '/' + path; URLS.append(can)
-    def li(k, t, i, href): return f'<a href="{href}" class="{"on" if cur == k else ""} c-{k}">{ic(i,22)}<span>{t}</span></a>'
+    def li(k, t, i, href): return f'<a href="{href}" class="{"on" if cur == k else ""} c-{k}">{i3("check" if k == "eligibility" else k,22)}<span>{t}</span></a>'
     side = li('home', 'الرئيسية', 'home', pre) + li('search', 'بحث في الموقع', 'search', pre + 'search/') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
     side += '<p class="gl">الأقسام</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[1:]) + li('archive', 'الأرشيف (المغلقة)', 'archive', pre + 'archive/')
     side += '<p class="gl">المتجر</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SHOP)
@@ -107,21 +110,21 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None):
     if ld: schema = '<script type="application/ld+json">' + json.dumps([dict({'@context': 'https://schema.org'}, **x) for x in ld], ensure_ascii=False).replace('</', '<\\/') + '</script>'
     guard = f'<script src="{pre}assets/guard.js"></script>' if S.get('protect', True) else ''
     sjs = f'<script src="{pre}assets/search.js"></script>' if js else ''
+    dock = ''.join(f'<a href="{pre}{h}"{" class=on aria-current=page" if cur == k else ""}>{i3(k,23,False)}<span>{n}</span></a>' for k, n, h in [('home', 'الرئيسية', ''), ('aid', 'المساعدات', 'aid/'), ('search', 'البحث', 'search/'), ('edu', 'الرزم', 'edu/'), ('sims', 'الشرائح', 'sims/')])
     backbtn = '' if cur == 'home' else f'<a id="back" class="ib" href="{pre}" aria-label="رجوع">{ic("back",22)}<span>رجوع</span></a>'
     ogimg = f'<meta property="og:image" content="{e(img)}">' if img else f'<meta property="og:image" content="{BASE}/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-    return f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    return f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>@media(prefers-reduced-motion:no-preference){{@view-transition{{navigation:auto}}}}</style>
 <script>try{{var d=document.documentElement,t=localStorage.getItem("theme"),f=localStorage.getItem("fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f;if(localStorage.getItem("sb")==="off")d.dataset.sb="off"}}catch(e){{}}</script>
 {guard}<title>{e(full)}</title><meta name="description" content="{e(desc)}">{'<meta name="robots" content="noindex,follow">' if path in NOIDX else ''}<link rel="canonical" href="{e(can)}">
 <meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="{e(S["title"])}"><meta property="og:url" content="{e(can)}"><meta name="theme-color" content="#0b7a75"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'"><meta property="og:type" content="{"article" if ld and ld[0].get("@type") == "Article" else "website"}">{ogimg}<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{pre}assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="{pre}assets/favicon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{pre}assets/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{pre}assets/style.css">{schema}{ads}</head><body data-root="{pre}">
+<link rel="preload" href="/assets/fonts/alexandria-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{pre}assets/style.css?v={VER}">{schema}{ads}</head><body data-root="{pre}">
 <aside id="side" class="side"><div class="sh"><a class="logo" href="{pre}"><img class="lm" src="{pre}assets/mark.webp" alt="" width="36" height="36">{e(S["title"])}</a><button class="ib x" id="close" aria-label="إغلاق القائمة">{ic("x",22)}</button></div><nav aria-label="القائمة الرئيسية">{side}</nav></aside>
 <div id="ov" class="ov"></div>
 <div class="shell"><header class="top"><button class="ib" id="menu" aria-label="فتح أو إغلاق القائمة" aria-expanded="false">{ic("menu",24)}</button>{backbtn}<a class="tt" href="{pre}"><img class="lm" src="{pre}assets/mark.webp" alt="" width="30" height="30">{e(S["title"])}</a><a class="ib" href="{pre}search/" aria-label="بحث">{ic("search",22)}</a></header>
 <main class="wrap">{body}</main>
-<footer class="foot"><p>© {NOW.year} {e(S["full_title"])}. جميع الحقوق محفوظة. يمنع نسخ المحتوى أو إعادة نشره دون إذن.</p><p>موقع مستقل لا يمثل أي مؤسسة. الأسماء والشعارات لأصحابها وتُعرض للتعريف فقط. <a href="{pre}terms/">سياسة الاستخدام</a> · <a href="{pre}refund/">الضمان والاسترجاع</a> · <a href="{pre}privacy/">الخصوصية</a> · <a href="{pre}warning/">احذر من الروابط المزيفة</a></p></footer></div>
-<script src="{pre}assets/app.js"></script>{sjs}</body></html>'''
+<nav class="dock" aria-label="تنقل سريع">{dock}</nav><footer class="foot"><p>© {NOW.year} {e(S["full_title"])}. جميع الحقوق محفوظة. يمنع نسخ المحتوى أو إعادة نشره دون إذن.</p><p>موقع مستقل لا يمثل أي مؤسسة. الأسماء والشعارات لأصحابها وتُعرض للتعريف فقط. <a href="{pre}terms/">سياسة الاستخدام</a> · <a href="{pre}refund/">الضمان والاسترجاع</a> · <a href="{pre}privacy/">الخصوصية</a> · <a href="{pre}warning/">احذر من الروابط المزيفة</a></p></footer></div>
+<script src="{pre}assets/app.js?v={VER}"></script>{sjs}</body></html>'''
 def card(p):
     s = SD.get(p['section'], SEC[1]); cur = p.get('currency') or S.get('currency') or 'شيكل'
     txt = f'{p["title"]} {p.get("org","")} {p.get("category","")} {p.get("aid","")} {s[1]} {p["id"]}'
@@ -131,7 +134,7 @@ def card(p):
         return f'''<a class="card prod c-{s[0]}" href="@@/{p["path"]}/" data-cat="{e(p.get("category",""))}" data-text="{e(txt)}">
 <div class="ph"><span class="av sm">{org_av(p)}</span><div><h3>{e(p["title"])}</h3><small>{e(p.get("org",""))}</small></div></div>{"<div class='prices'>"+pr+"</div>" if pr else "<div class='prices'><span>الأسعار والباقات قريباً</span></div>"}<div class="meta"><span>{e(p.get("category",""))}</span></div></a>'''
     return f'''<a class="card c-{s[0]}" href="@@/{p["path"]}/" data-cat="{e(p.get("category",""))}" data-text="{e(txt)}">
-<h3><span class="mini">{ic(s[3],20)}</span>{e(p["title"])}</h3><p>{e(p.get("summary") or p.get("aid") or "")}</p>
+<h3><span class="mini">{i3(s[0],30)}</span>{e(p["title"])}</h3><p>{e(p.get("summary") or p.get("aid") or "")}</p>
 <div class="meta">{badge(p)}{"<span class='badge tag'>"+e(p["tag"])+"</span>" if p.get("tag") else ""}<span>{e(p.get("org",""))}</span><span>{s[1]}</span></div></a>'''
 def org_av(p):
     nm = p.get('org') or p['title']
@@ -147,7 +150,7 @@ def ptile(p):
     nm = p.get('short') or p['title']
     if p.get('logo'): av = org_av(p)
     elif o and o.get('logo'): av = org_av(o)
-    else: av = ic(s[3], 26)
+    else: av = i3(s[0], 44)
     price = ''
     if p.get('price1'): price = f'<span class="pr"><b>{e(p["price1"])} {e(cur)}</b>' + (f' <s>بدل {e(p["old_price"])}</s>' if p.get('old_price') else '') + '</span>'
     elif p.get('price_text'): price = f'<span class="pr">{e(p["price_text"])}</span>'
@@ -224,15 +227,20 @@ for p in posts:
 visible = [p for p in posts if status(p) != 'closed']
 closed = sorted([p for p in posts if status(p) == 'closed'], key=lambda x: ds(x.get('close_date')) or x['date'], reverse=True)
 search = '<input id="q" type="search" placeholder="ابحث بالاسم أو النوع أو رقم المنشور" aria-label="بحث">'
-gsearch = '<div class="sbox"><input id="gq" data-gs="drop" type="search" placeholder="ابحث في كل الموقع: مؤسسة، وظيفة، مساعدة، رقم، رابط..." aria-label="بحث في الموقع" autocomplete="off"><div class="sdrop" id="gdrop" hidden></div></div>'
+gsearch = '<div class="sbox"><input id="gq" data-gs="drop" type="search" placeholder="ابحث عن مساعدة أو مؤسسة أو رابط" aria-label="بحث في الموقع" autocomplete="off"><div class="sdrop" id="gdrop" hidden></div></div>'
 lsearch = search + f'<a class="gsl" id="gsl" href="@@/search/">{ic("search",16)}بحث في كل الموقع</a>'
 note = f'<a class="note" href="@@/warning/">{ic("alert",20)}<span>احذر من الروابط المزيفة: ادخل فقط من الروابط الرسمية. تعرّف كيف تتحقق.</span></a>'
 elig = f'<a class="note okn" href="@@/eligibility/">{ic("check",20)}<span>هل أستحق؟ اختر وضعك وشوف الروابط المناسبة لك.</span></a><div class="tgp">{tgbtn()}</div>'
-tiles = ''.join(f'<a class="tile c-{k}" href="@@/{k}/"><span class="ico">{ic(i,26)}</span><b>{t}</b></a>' for k, t, d, i, o in ALL)
-tiles += (f'<a class="tile c-contact" href="{e(S["whatsapp"])}" target="_blank" rel="noopener"><span class="ico">{ic("chat",26)}</span><b>واتساب</b></a>' if S.get('whatsapp') else '') + (f'<a class="tile c-contact" href="{e(S["telegram"])}" target="_blank" rel="noopener"><span class="ico">{ic("send",26)}</span><b>تيليجرام</b></a>' if S.get('telegram') else '')
-tiles += ''.join(f'<a class="tile c-contact" href="{e(S[k])}" target="_blank" rel="noopener"><span class="ico">{ic(i,26)}</span><b>{l}</b></a>' for k, i, l in [('telegram_channel', 'send', 'قناة التنبيهات'), ('whatsapp_group', 'chat', 'مجموعة الواتساب')] if S.get(k))
+def tile(k, big=False):
+    s = SD[k]; n = sum(1 for p in visible if p['section'] == k)
+    return f'<a class="tile c-{k}{" big" if big else ""}" href="@@/{k}/">{i3(k, 68 if big else 52, False, "s-" + k)}<b>{s[1]}</b><small>{s[2] if big else f"{n} منشور" if n > 10 else f"{n} منشورات"}</small></a>'
+def group(cls, title, keys): return f'<section class="zone {cls}"><h2>{title}</h2><div class="tiles">' + ''.join(tile(k, n == 0) for n, k in enumerate(keys)) + '</div></section>'
+tiles = group('z-help', 'مساعدات وخدمات', ['aid', 'news', 'orgs', 'wallets']) + group('z-learn', 'تعليم وتمريض', ['nursing', 'edu', 'grants', 'unis', 'books']) + group('z-shop', 'المتجر', ['sims', 'topup', 'ai'])
+links = ''.join(f'<a class="reach" href="{e(S[k])}" target="_blank" rel="noopener">{i3(ico,32)}<b>{l}</b></a>' for k, ico, l in [('whatsapp', 'whatsapp', 'راسلنا واتساب'), ('whatsapp_group', 'group', 'مجموعة الواتساب'), ('telegram_channel', 'channel', 'قناة التنبيهات'), ('telegram', 'telegram', 'تيليجرام')] if S.get(k))
 opn = [p for p in visible if status(p) == 'open' and p['section'] in ('aid', 'jobs', 'grants')][:6]
-home = f'<section class="hero home"><div class="brand"><img src="@@/assets/logo.webp" alt="{e(S["full_title"])}" width="1000" height="737"></div><h1 class="sr">{S["full_title"]}</h1><p>{S["description"]}</p>{gsearch}</section>{note}{elig}<section class="tiles">{tiles}</section>'
+stage = ''.join(f'<img class="ob o{n}" src="/assets/i3/{k}.webp" width="160" height="160" alt="">' for n, k in enumerate(['aid', 'nursing', 'grants'], 1))
+home = f'''<section class="hero home"><div class="stage" aria-hidden="true">{stage}</div><div class="brand"><img src="@@/assets/mark.webp" alt="" width="64" height="64"></div><h1>{S["full_title"]}</h1><p>روابط المساعدات والمنح والجامعات في غزة، بشرح واضح وخطوات بسيطة.</p>{gsearch}</section>
+<div class="tips"><a href="@@/eligibility/">{i3("check",30)}<span><b>هل أستحق؟</b>اختر وضعك وشوف الروابط المناسبة لك</span></a><a href="@@/warning/">{i3("warning",30)}<span><b>احذر من الروابط المزيفة</b>تعرّف كيف تتحقق قبل ما تدخل بياناتك</span></a></div>{tiles}<section class="zone z-reach"><h2>خليك على تواصل</h2><div class="reaches">{links}</div></section>'''
 if opn: home += '<h2 class="h">مفتوح للتسجيل الآن</h2><section class="grid">' + ''.join(card(p) for p in opn) + '</section>'
 home += '<h2 class="h">آخر المنشورات</h2><section class="grid" id="list">' + (''.join(card(p) for p in [x for x in visible if x['section'] not in SHOPK][:12]) or '<p class="empty">لا يوجد منشورات بعد.</p>') + '</section>'
 home_ld = [{'@type': 'WebSite', 'name': S['title'], 'alternateName': S['full_title'], 'url': BASE + '/', 'inLanguage': 'ar'},
@@ -262,12 +270,12 @@ for k, t, d, i, o in ALL:
     if gate: chips = '<div class="choices">' + ''.join(f'<button class="chip choice" data-cat="{c}"><b>{t_}</b><small>{s_}</small></button>' for c, t_, s_ in gate) + '</div>'
     gmsg = '<p class="gatemsg" id="gatemsg">اختر نوع الشريحة لعرض الباقات والأسعار.</p>' if gate else ''
     shopnote = f'<div class="note shopnote">{ic("info",20)}<span>قسم المتجر منفصل عن قسم المساعدات: الشراء بينك وبين الموقع مباشرة عبر واتساب، ولا علاقة له بأي مؤسسة إغاثية. نحن غير تابعين للشركات المذكورة، والأسماء والشعارات لأصحابها.</span></div>' if k in SHOPK else ''
-    body = f'<section class="hero c-{k}"><h1><span class="ico">{ic(i,26)}</span>{t}</h1><p>{d}</p>{lsearch}<div class="chips">{chips}</div>{shopnote}{tgbtn() if k in ('news', 'aid', 'grants', 'edu', 'nursing', 'unis') else ""}</section>{payhtml() if k in SHOPK else ""}<div class="none" id="none" hidden>ما في نتائج.</div>{strip}{gmsg}<section class="{"ptiles" if k in TILESEC else "grid"}" id="list"{" data-gate=1" if gate else ""}>{cards}</section>'
+    body = f'<section class="hero c-{k}"><h1><span class="ico">{i3(k,46,False,"s-"+k)}</span>{t}</h1><p>{d}</p>{lsearch}<div class="chips">{chips}</div>{shopnote}{tgbtn() if k in ('news', 'aid', 'grants', 'edu', 'nursing', 'unis') else ""}</section>{payhtml() if k in SHOPK else ""}<div class="none" id="none" hidden>ما في نتائج.</div>{strip}{gmsg}<section class="{"ptiles" if k in TILESEC else "grid"}" id="list"{" data-gate=1" if gate else ""}>{cards}</section>'
     if k in ('sims', 'topup') and cmp_items(k): body += '<section class="rel"><h2>مقارنة الأسعار</h2>' + ptable(cmp_items(k)) + '</section>'
     write(f'{k}/index.html', layout(t, d, body, '../', f'{k}/', k, [crumbs([('الرئيسية', BASE + '/'), (t, f'{BASE}/{k}/')])])); built.append(k)
 # الأرشيف
 acards = ''.join(card(p) for p in closed) or '<p class="empty">لا يوجد منشورات مغلقة حالياً.</p>'
-body = f'<section class="hero c-archive"><h1><span class="ico">{ic("archive",26)}</span>الأرشيف (المغلقة)</h1><p>روابط انتهى تسجيلها. نحتفظ بها للرجوع إليها، قد يُعاد فتحها لاحقاً.</p>{lsearch}</section><div class="none" id="none" hidden>ما في نتائج.</div><section class="grid" id="list">{acards}</section>'
+body = f'<section class="hero c-archive"><h1><span class="ico">{i3("archive",46,False)}</span>الأرشيف (المغلقة)</h1><p>روابط انتهى تسجيلها. نحتفظ بها للرجوع إليها، قد يُعاد فتحها لاحقاً.</p>{lsearch}</section><div class="none" id="none" hidden>ما في نتائج.</div><section class="grid" id="list">{acards}</section>'
 write('archive/index.html', layout('الأرشيف (المغلقة)', 'روابط المساعدات والوظائف والفرص التي انتهى تسجيلها في قطاع غزة.', body, '../', 'archive/', 'archive')); built.append('archive')
 for p in posts:
     s = SD.get(p['section'], SEC[1]); can = f'{BASE}/{p["path"]}/'; st = status(p)
@@ -340,7 +348,7 @@ for f in sorted(os.listdir(f'{R}/content/pages')):
     write(f'{sl}/index.html', layout(d.get('title', sl), S['description'], f'<article class="article"><h1>{e(d.get("title",""))}</h1><div class="body">{md(b)}{extra}</div></article>', '../', f'{sl}/', sl)); built.append(sl)
 rows = ''
 for key, lab, i, href in [('email', 'راسلنا بالبريد', 'mail', 'mailto:' + str(S.get('email', ''))), ('telegram_channel', 'قناة التحديثات والتنبيهات (تيليجرام)', 'send', S.get('telegram_channel')), ('whatsapp_group', 'مجموعة واتساب لنشر الروابط', 'chat', S.get('whatsapp_group')), ('telegram', 'حسابي على تيليجرام', 'send', S.get('telegram')), ('whatsapp', 'واتساب', 'chat', S.get('whatsapp')), ('facebook', 'فيسبوك', 'chat', S.get('facebook')), ('instagram', 'إنستغرام', 'chat', S.get('instagram'))]:
-    if S.get(key): rows += f'<a class="row" href="{e(href)}" target="_blank" rel="noopener"><span class="ico">{ic(i,24)}</span><span><b>{lab}</b><small>اضغط هنا</small></span></a>'
+    if S.get(key): rows += f'<a class="row" href="{e(href)}" target="_blank" rel="noopener"><span class="ico">{i3({"mail":"contact"}.get(i) or {"telegram_channel":"channel","whatsapp_group":"group"}.get(key) or ("telegram" if i == "send" else "whatsapp"),36)}</span><span><b>{lab}</b><small>اضغط هنا</small></span></a>'
 write('contact/index.html', layout('طرق التواصل', 'تواصل معنا للإبلاغ عن رابط أو لاقتراح مؤسسة.', f'<article class="article"><h1>طرق التواصل</h1><p>للإبلاغ عن رابط مغلق أو مزيف أو لاقتراح مؤسسة جديدة:</p><div class="rows">{rows}</div></article>', '../', 'contact/', 'contact')); built.append('contact')
 def opts(attr, items): return ''.join(f'<button class="chip" data-{attr}="{v}" aria-pressed="false">{l}</button>' for v, l in items)
 st_ = f'''<article class="article"><h1>الإعدادات</h1><p>تُحفظ إعداداتك على جهازك فقط.</p>
@@ -366,17 +374,17 @@ docs.append({'t': 'الأرشيف (المغلقة)', 'u': 'archive/', 'k': 'page
 for sl_, t_, d_ in [('contact', 'طرق التواصل', 'تواصل معنا للإبلاغ أو الاقتراح'), ('settings', 'الإعدادات', 'المظهر وحجم الخط')]: docs.append({'t': t_, 'u': sl_ + '/', 'k': 'page', 'sm': d_})
 for f_ in sorted(os.listdir(f'{R}/content/pages')):
     d_, b_ = read(f'{R}/content/pages/{f_}'); docs.append({'t': clean(d_.get('title', f_[:-3])), 'u': f_[:-3] + '/', 'k': 'page', 'b': clean(plain(b_))})
-META = {k: {'t': t_, 'i': ic(i_, 20), 'c': 'c-' + k, 'u': k + '/'} for k, t_, d_, i_, o_ in ALL}
-META['page'] = {'t': 'الصفحات', 'i': ic('info', 20), 'c': 'c-page', 'u': ''}
+META = {k: {'t': t_, 'i': i3(k, 30), 'c': 'c-' + k, 'u': k + '/'} for k, t_, d_, i_, o_ in ALL}
+META['page'] = {'t': 'الصفحات', 'i': i3('about', 30), 'c': 'c-page', 'u': ''}
 write('assets/search-data.js', 'window.SEARCH_META=%s;window.SEARCH_SYN=%s;window.SEARCH_POP=%s;window.SEARCH_DATA=%s;' % tuple(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in (META, SYN, POP, docs)))
 chips = '<button class="chip on" data-f="">الكل</button>' + ''.join(f'<button class="chip" data-f="{k}">{t_}</button>' for k, t_, d_, i_, o_ in ALL) + '<button class="chip" data-f="page">الصفحات</button><button class="chip" id="gopen" aria-pressed="false">مفتوح الآن فقط</button>'
-sbody = f'''<section class="hero c-search"><h1><span class="ico">{ic("search",26)}</span>البحث في الموقع</h1><p>ابحث بالعربي أو الإنجليزي: اسم مؤسسة، وظيفة، نوع مساعدة، رقم منشور، أو الصق رابطاً للتحقق منه.</p>
+sbody = f'''<section class="hero c-search"><h1><span class="ico">{i3("search",46,False)}</span>البحث في الموقع</h1><p>ابحث بالعربي أو الإنجليزي: اسم مؤسسة، وظيفة، نوع مساعدة، رقم منشور، أو الصق رابطاً للتحقق منه.</p>
 <div class="sbox"><input id="gq" data-gs="page" type="search" placeholder="اكتب للبحث..." aria-label="بحث" autocomplete="off"></div><div class="chips" id="gchips">{chips}</div></section>
 <div id="gnote"></div><p id="gcount" class="cnt" aria-live="polite"></p><div class="stack" id="gres"></div>'''
 write('search/index.html', layout('البحث', 'ابحث في كل أقسام منصة أبو إياد الرقمية: المساعدات والمنح والجامعات والمؤسسات والمتجر.', sbody, '../', 'search/', 'search', None, True)); built.append('search')
 SIT = [('family', 'أسرة تحتاج مساعدة غذائية أو نقدية'), ('displaced', 'أسرة نازحة أو في مركز إيواء'), ('pregnant', 'حامل أو مرضعة'), ('child', 'لدي أطفال دون الخامسة'), ('gas', 'أحتاج غاز طهي'), ('tawjihi', 'طالب توجيهي'), ('university', 'طالب جامعي'), ('grad', 'أبحث عن منحة للدراسة بالخارج'), ('wallet', 'أريد محفظة إلكترونية أو بنك')]
 sit_chips = ''.join(f'<button class="chip" data-s="{k}" aria-pressed="false">{l}</button>' for k, l in SIT)
-ebody = f'<section class="hero c-eligibility"><h1><span class="ico">{ic("check",26)}</span>هل أستحق؟</h1><p>اختر وضعك (يمكنك اختيار أكثر من واحد) لنعرض لك الروابط المناسبة. هذه إرشادات عامة، والقرار النهائي دائماً للجهة صاحبة المساعدة.</p><div class="chips" id="sit">{sit_chips}</div></section><p id="ecount" class="cnt" aria-live="polite"></p><div class="stack" id="eres"><p class="empty">اختر وضعك من الأزرار بالأعلى.</p></div><script src="../assets/eligible.js"></script>'
+ebody = f'<section class="hero c-eligibility"><h1><span class="ico">{i3("check",46,False)}</span>هل أستحق؟</h1><p>اختر وضعك (يمكنك اختيار أكثر من واحد) لنعرض لك الروابط المناسبة. هذه إرشادات عامة، والقرار النهائي دائماً للجهة صاحبة المساعدة.</p><div class="chips" id="sit">{sit_chips}</div></section><p id="ecount" class="cnt" aria-live="polite"></p><div class="stack" id="eres"><p class="empty">اختر وضعك من الأزرار بالأعلى.</p></div><script src="../assets/eligible.js"></script>'
 write('eligibility/index.html', layout('هل أستحق؟', 'اختر وضعك لنعرض لك روابط المساعدات والمنح المناسبة.', ebody, '../', 'eligibility/', 'eligibility')); built.append('eligibility')
 write('404.html', layout('الصفحة غير موجودة', S['description'], '<article class="article"><h1>الصفحة غير موجودة</h1><p><a href="/">العودة للرئيسية</a></p></article>', '/', '404.html'))
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{e(u)}</loc>' + (f'<lastmod>{MOD[u]}</lastmod>' if u in MOD else '') + '</url>' for u in URLS if u[len(BASE) + 1:] not in NOIDX) + '</urlset>')
