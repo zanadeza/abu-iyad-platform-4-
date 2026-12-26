@@ -31,7 +31,7 @@ A.back=function(){var q=new URLSearchParams(location.search),h=new URLSearchPara
  history.replaceState(null,"",location.pathname);
  if(code&&v){sessionStorage.removeItem("ab-pk");return call("/auth/v1/token?grant_type=pkce",{b:{auth_code:code,code_verifier:v}}).then(function(j){keep(j);return{ok:"in",next:sessionStorage.getItem("ab-nx")}})}
  if(h.get("type")==="recovery")return Promise.resolve({ok:"pw",t:h.get("access_token")});
- if(h.get("error")||q.get("error"))return Promise.resolve({ok:"bad"});
+ if(h.get("error")||q.get("error")){sessionStorage.removeItem("ab-pk");var no=(q.get("error")||h.get("error"))==="access_denied";return Promise.resolve({ok:v?(no?"cancel":"google"):"bad"})}
  return Promise.resolve({ok:"confirmed"})};
 A.when=function(x){var m=(Date.now()-new Date(x))/6e4;if(m<1)return"هلأ";if(m<60)return"قبل "+Math.round(m)+" دقيقة";if(m<1440)return"قبل "+Math.round(m/60)+" ساعة";return new Date(x).toLocaleDateString("ar-u-nu-latn",{day:"numeric",month:"numeric",year:"numeric"})};
 A.safe=function(u){return/^(https?:\/\/|\/(?!\/))/i.test(u||"")?u:"#"};
