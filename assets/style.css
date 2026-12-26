@@ -302,3 +302,8 @@ body{font-size:1rem;line-height:1.8}
 .talk h2{margin:26px 0 6px;font-size:1.15rem}.tk-l{margin:0;padding:0;list-style:none}.tk-l li{padding:12px 0;border-bottom:1px solid var(--line)}.tk-l p{margin:4px 0 0;line-height:1.8;overflow-wrap:anywhere}.tk-l time{margin-inline-start:10px;color:var(--mute);font-size:.82rem}.tk-l i{margin-inline-start:8px;padding:1px 8px;border-radius:7px;background:var(--fill);color:var(--acc);font-size:.76rem;font-style:normal}.tk-l .no{color:var(--mute)}
 .tk-new{display:grid;gap:10px;margin-top:14px}.tk-new small{color:var(--mute);font-size:.84rem;line-height:1.7}
 button.btn{border:0;cursor:pointer}button.btn.gb{border:1px solid #c7d3e6}.talk [aria-pressed=true] .ic{color:#fff}
+.me{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px 0 15px;margin-inline-end:2px;border-radius:20px;background:#fff;color:#083b91;font-size:.9rem;font-weight:700;white-space:nowrap}.me:active{background:#dbe8ff}
+@media(max-width:400px){.top:has(#back) .tt small{display:none}.top:has(#back) .tt{font-size:1rem;gap:7px}.top:has(#back) .me{padding:0 10px}.home .me{padding-inline:12px}.top .ib{min-width:42px;padding:0 8px}}
+@media(max-width:372px){.top .tt .lm{display:none!important}.top:has(#back) .me .ic{display:none}}
+.side nav .sme{justify-content:center;margin:4px 0 12px;background:var(--blue);color:#fff;font-weight:700}.side nav .sme .ic{color:#fff}.side nav .sme.on,.side nav .sme:active{background:var(--deep)}
+.alt .up2{width:100%;min-height:50px;padding:0 20px;background:var(--fill);font-size:1rem}

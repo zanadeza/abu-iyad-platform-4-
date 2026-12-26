@@ -146,4 +146,6 @@ if(full){var ts=$$("#tick a"),k=0,vis=true;
  if(window.IntersectionObserver){new IntersectionObserver(function(e){vis=e[0].isIntersecting;b.classList.toggle("sc",!vis||e[0].intersectionRatio<.45);m.classList.toggle("off",!vis)},{threshold:[0,.45,1],rootMargin:"-60px 0px 0px"}).observe(m)}
  if(ts.length>1&&!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(function(){if(!vis||d.hidden||lsGet("still")==="1"||m.querySelector("#tick:hover,#tick:focus-within"))return;ts[k].hidden=true;k=(k+1)%ts.length;ts[k].hidden=false;ts[k].classList.add("go")},4200)}
 })();
+/* زر الحساب: "دخول" للزائر و"حسابي" للمسجّل */
+if(lsGet("ab-ses")){var me=$("#me span"),sm=$("#sme span");if(me)me.textContent="حسابي";if(sm)sm.textContent="حسابي"}
 })();
