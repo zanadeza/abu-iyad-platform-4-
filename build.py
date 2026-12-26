@@ -1,4 +1,4 @@
-import os, re, json, shutil, datetime, html, zlib, yaml, markdown
+import os, re, json, base64, hashlib, shutil, datetime, html, zlib, yaml, markdown
 from urllib.parse import quote
 R = os.path.dirname(os.path.abspath(__file__))
 S = yaml.safe_load(open(f'{R}/site.yml', encoding='utf8'))
@@ -32,7 +32,7 @@ e = lambda x: html.escape(str(x if x is not None else ''), quote=True)
 ds = lambda v: str(v)[:10] if v else ''
 PH = json.load(open(f'{R}/icons.json'))  # Phosphor Icons, MIT
 def ic(n, s=22): return f'<svg class="ic" width="{s}" height="{s}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">{PH.get(n) or PH["info"]}</svg>'
-VER = zlib.crc32(b''.join(open(f'{R}/assets/{f}', 'rb').read() for f in ('style.css', 'app.js', 'feed.js'))) % 100000  # يجبر المتصفح يجيب التصميم الجديد
+VER = zlib.crc32(b''.join(open(f'{R}/assets/{f}', 'rb').read() for f in ('style.css', 'app.js', 'feed.js', 'auth.js', 'talk.js', 'account.js', 'panel.js', 'panel.css'))) % 100000  # يجبر المتصفح يجيب التصميم الجديد
 def i3(k, s=28, lazy=True, vt=''): return ic(k, s)
 def read(p):
     t = open(p, encoding='utf8').read()
@@ -49,6 +49,10 @@ def badge(p):
 def md(b):
     h = markdown.markdown(b, extensions=['extra', 'sane_lists'])
     h = re.sub(r'<p>((?:(?!</p>)[^\u0600-\u06FF])*[A-Za-z](?:(?!</p>)[^\u0600-\u06FF])*)</p>', r'<p dir="ltr">\1</p>', h)  # فقرة إنجليزية بالكامل
+    # أمان: لا أكواد ولا روابط برمجية من نص المنشورات، حتى لو وصلت بأي طريقة
+    h = re.sub(r'<(/?)(script|iframe|object|embed|form|input|button|style|link|meta|base|svg|math)\b', r'&lt;\1\2', h, flags=re.I)
+    h = re.sub(r'<[a-zA-Z][^>]*>', lambda m: re.sub(r'(?i)[\s"\'/]on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)', ' ', m[0]), h)
+    h = re.sub(r'(?i)\b(href|src)="([^"]*)"', lambda m: m[0] if re.match(r'(https?:|mailto:|tel:|[/#?@.]|assets/|[\w%.-]*(/|$))', re.sub(r'[\s\x00-\x20]', '', html.unescape(m[2])), re.I) else f'{m[1]}="#"', h)
     return re.sub(r'src="/?assets/', 'src="@@/assets/', h)
 def autodesc(p):
     # وصف لنتائج البحث: الملخص إن وجد، وإلا أول النص بدون العناوين والصور
@@ -61,8 +65,14 @@ def autodesc(p):
     return t if len(t) <= 160 else t[:157].rsplit(' ', 1)[0] + '...'
 def fix(h, pre): return h.replace('@@/', pre)
 AD = lambda: (f'<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="{S["adsense_client"]}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>' if S.get('adsense_client') else '')
+SBC = {'u': str(S.get('supabase_url') or '').rstrip('/'), 'k': S.get('supabase_key') or '', 'g': 1 if S.get('google_login') else 0, 'b': os.environ.get('SITE_BASE') or S['url'].rstrip('/')}
+ON = bool(SBC['u'] and SBC['k'])
+OPEN = ON and bool(S.get('accounts_public'))  # false: اللوحة وصفحة الحساب شغّالات بس مخفيات عن الزوار
+#  # الحسابات ولوحة التحكم تشتغل فقط لما ينحط الرابط والمفتاح العام بـ site.yml
+SBJS = 'window.SB=' + json.dumps(SBC).replace('</', '<\\/') + ';window.SECS=' + json.dumps({k: SD[k][1] for k in ['aid', 'news', 'nursing', 'edu', 'grants', 'unis', 'orgs', 'wallets', 'books', 'sims', 'topup', 'ai']}, ensure_ascii=False)
+SBJ = f'<script>{SBJS}</script>'
 URLS = []; MOD = {}; HEADNEW = []
-NOIDX = {'settings/', 'search/', 'feed/', 'photos/', '404.html'}  # صفحات خدمية لا تفيد في نتائج قوقل
+NOIDX = {'settings/', 'search/', 'feed/', 'photos/', 'panel/', 'account/', '404.html'}  # صفحات خدمية لا تفيد في نتائج قوقل
 WV = 'M0 14c40 0 40-10 80-10s40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10V60H0z'
 BOAT = '<svg class="boat" viewBox="0 0 64 46" aria-hidden="true"><path d="M33 3v27" stroke="#fff" stroke-width="2"/><path d="M35 5c11 6 17 14 19 23H35z" fill="#fff"/><path d="M31 10c-7 5-12 11-14 18h14z" fill="#dbe8ff"/><path d="M4 31h56c-2 8-7 13-13 13H18C11 44 6 39 4 31z" fill="#fff"/><path d="M8 37h49" stroke="#0b57d0" stroke-width="2.4"/></svg>'
 def mast(pre, home):
@@ -71,7 +81,7 @@ def mast(pre, home):
     if not home: return f'<div class="mast slim">{sea}</div>'
     new = ''.join(f'<a href="{pre}{p["path"]}/"{"" if n == 0 else " hidden"}>{e(p.get("short") if p.get("short") and p["section"] != "nursing" else p["title"])}</a>' for n, p in enumerate(HEADNEW))
     return f'<div class="mast"><i class="orb" aria-hidden="true"></i><i class="stars" aria-hidden="true"></i><div class="mt"><p class="hi" id="hi">أهلاً وسهلاً</p><p class="mn">منصة أبو إياد<span>الرقمية</span></p><div class="tick" id="tick"><b>جديد</b>{new}</div></div>{sea}</div>'
-def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc=''):
+def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc='', xjs=''):
     body = fix(body, pre)
     full = title if title == S['full_title'] else f'{title} | {S["title"]}'
     can = BASE + '/' + path; URLS.append(can)
@@ -79,7 +89,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     side = li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
     side += '<p class="gl">الأقسام</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[1:]) + li('archive', 'الأرشيف (المغلقة)', 'archive', pre + 'archive/')
     side += '<p class="gl">المتجر</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SHOP)
-    side += '<p class="gl">المزيد</p>' + li('warning', 'احذر من الروابط المزيفة', 'alert', pre + 'warning/') + li('settings', 'الإعدادات', 'set', pre + 'settings/') + li('contact', 'طرق التواصل', 'chat', pre + 'contact/') + li('terms', 'سياسة الاستخدام', 'file', pre + 'terms/') + li('refund', 'الضمان والاسترجاع', 'shield', pre + 'refund/') + li('privacy', 'سياسة الخصوصية', 'shield', pre + 'privacy/') + li('about', 'من نحن', 'info', pre + 'about/')
+    side += '<p class="gl">المزيد</p>' + (li('account', 'حسابي', 'account', pre + 'account/') if OPEN else '') + li('warning', 'احذر من الروابط المزيفة', 'alert', pre + 'warning/') + li('settings', 'الإعدادات', 'set', pre + 'settings/') + li('contact', 'طرق التواصل', 'chat', pre + 'contact/') + li('terms', 'سياسة الاستخدام', 'file', pre + 'terms/') + li('refund', 'الضمان والاسترجاع', 'shield', pre + 'refund/') + li('privacy', 'سياسة الخصوصية', 'shield', pre + 'privacy/') + li('about', 'من نحن', 'info', pre + 'about/')
     ads = f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={S["adsense_client"]}" crossorigin="anonymous"></script>' if S.get('adsense_client') else ''
     schema = ''
     if ld: schema = '<script type="application/ld+json">' + json.dumps([dict({'@context': 'https://schema.org'}, **x) for x in ld], ensure_ascii=False).replace('</', '<\\/') + '</script>'
@@ -101,7 +111,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
 {mast(pre, cur == "home")}
 <nav class="strip" aria-label="الأقسام">{strip}</nav><main class="wrap">{body}</main>
 <nav class="dock" aria-label="تنقل سريع">{dock}</nav><footer class="foot"><p>© {NOW.year} {e(S["full_title"])}. جميع الحقوق محفوظة. يمنع نسخ المحتوى أو إعادة نشره دون إذن.</p><p>موقع مستقل لا يمثل أي مؤسسة. الأسماء والشعارات لأصحابها وتُعرض للتعريف فقط. <a href="{pre}terms/">سياسة الاستخدام</a> · <a href="{pre}refund/">الضمان والاسترجاع</a> · <a href="{pre}privacy/">الخصوصية</a> · <a href="{pre}photos/">مصادر الصور</a> · <a href="{pre}warning/">احذر من الروابط المزيفة</a></p></footer></div>
-<script src="{pre}assets/app.js?v={VER}"></script>{sjs}</body></html>'''
+<script src="{pre}assets/app.js?v={VER}"></script>{sjs}{xjs}</body></html>'''
 MON = 'يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split()
 def when(p): return '' if p['date'] == '2000-01-01' else f"{int(p['date'][8:10])} {MON[int(p['date'][5:7]) - 1]}"
 KNOWN = [('mosd', ('التنمية الاجتماعية', 'التنميه', 'donate.mosd')), ('wfp', ('الأغذية العالمي', 'WFP')), ('faris-shahm', ('الفارس الشهم',)), ('unrwa', ('الأونروا',)), ('unicef', ('اليونيسف',)), ('jawwal', ('جوال (Jawwal)',))]
@@ -113,7 +123,7 @@ def pic(p):
     """صورة الموضوع: cover من المنشور، أو الصورة المرفوعة بخانة الشعار بالتمريض والكتب والأخبار"""
     lg = str(p.get('logo') or '').lstrip('/')
     return str(p.get('cover') or '').lstrip('/') or (lg if lg.lower().endswith(('.jpg', '.jpeg')) and p['section'] in ('nursing', 'books', 'news') else '')
-def small(f): t = f[:-5] + '-s.webp'; return t if '/ph/' in f and os.path.exists(f'{R}/{t}') else f
+def small(f): a, x = os.path.splitext(f); t = f'{a}-s{x}'; return t if ('/ph/' in f or '/u/' in f) and os.path.exists(f'{R}/{t}') else f
 def cred(f): return PHOTOS.get(os.path.basename(f)[:-5]) if '/ph/' in f else None
 def logo_of(p):
     lg = str(p.get('logo') or '').lstrip('/'); o = org_of(p) if p['section'] != 'orgs' else None
@@ -131,6 +141,11 @@ LIC = {'CC0': 'publicdomain/zero/1.0', 'CC BY 2.0': 'by/2.0', 'CC BY 2.5': 'by/2
 def lic(l): u = LIC.get(l); return f'<a href="https://creativecommons.org/{"" if l == "CC0" else "licenses/"}{u}/" target="_blank" rel="noopener nofollow"><bdi>{l}</bdi></a>' if u else e(l)
 def credit(p):
     c = cred(pic(p)); return f'<p class="pcr">صورة توضيحية{": <bdi>" + e(c[0]) + "</bdi>" if c[0] else ""}، {lic(c[1])}، ويكيميديا كومنز. <a href="@@/photos/">مصادر الصور</a></p>' if c else ''
+def talk(p):
+    if not OPEN: return ''
+    return f'''<section class="talk" id="talk" data-p="{p["id"]}"><div class="tk-b"><button type="button" class="sb" data-save aria-pressed="false">{ic("save",20)}<span>احفظ بحسابي</span></button><button type="button" class="sb" data-rep>{ic("alert",20)}<span>بلّغ عن مشكلة</span></button></div><p class="tk-say" role="status"></p>
+<form class="tk-rep" hidden><label>شو المشكلة؟<select name="reason"><option value="closed">الرابط مغلق</option><option value="broken">الرابط ما بيفتح</option><option value="fake">رابط مزيف</option><option value="wrong">في معلومة غلط</option><option value="other">إشي ثاني</option></select></label><label>تفاصيل (اختياري)<textarea name="note" rows="2" maxlength="500"></textarea></label><button class="btn">ابعت البلاغ</button></form>
+<h2>التعليقات <span class="tk-n"></span></h2><ul class="tk-l"></ul><form class="tk-new"><label class="sr" for="tkb">تعليقك</label><textarea id="tkb" rows="3" minlength="2" maxlength="600" required placeholder="اكتب تعليقك أو سؤالك"></textarea><button class="btn">ابعت التعليق</button><small>التعليق بيظهر بعد الموافقة. لا تكتب رقم هويتك أو رقم جوالك.</small></form></section>'''
 def hero_card(p):
     s = SD[p['section']]
     return f'''<a class="post slide" href="@@/{p["path"]}/">{cover(p, ga=True, big=True)}<span class="tx"><span class="flag">{s[1]}</span><h3>{e(p["title"])}</h3><time>{when(p)}</time></span></a>'''
@@ -232,7 +247,7 @@ for d in sorted(raw, key=lambda x: (0 if x['date'] <= LEGACY_UNTIL else 1, x['sl
     d['id'] = n; d['path'] = str(n)
     d['legacy'] = f'{d["slug"]}-{n}' if d['date'] <= LEGACY_UNTIL and not str(d['slug']).isdigit() else None
     posts.append(d)
-posts.sort(key=lambda x: x['date'], reverse=True)
+posts.sort(key=lambda x: (x['date'], str(x.get('at') or '')), reverse=True)
 orgs = [p for p in posts if p['section'] == 'orgs']
 by_slug = {p['slug']: p for p in orgs}; by_name = {p.get('org'): p for p in orgs if p.get('org')}
 def org_of(p):
@@ -252,7 +267,7 @@ elig = f'<a class="note okn" href="@@/eligibility/">{ic("check",20)}<span>هل �
 nonshop = [p for p in visible if p['section'] not in SHOPK]
 CNT = {k: sum(p['section'] == k for p in visible) for k in SD}
 def pick(k, n): return [p for p in visible if p['section'] == k and not empty_shop(p)][:n]
-newest = lambda k, n=99: sorted(pick(k, 99), key=lambda p: p['date'], reverse=True)[:n]
+newest = lambda k, n=99: sorted(pick(k, 99), key=lambda p: (p['date'], str(p.get('at') or '')), reverse=True)[:n]
 wp = lambda p: bool(p.get('logo') or org_of(p) or known(p)) and 'القدم' not in p['title']
 slides = []
 for k in ('aid', 'nursing', 'news', 'orgs', 'grants', 'books'):
@@ -287,7 +302,7 @@ def feed_item(p):
     d = {'i': p['path'], 't': p['title'], 's': p['section'], 'd': when(p), 'g': feed_img(p), 'c': 1 if pic(p) else 0, 'l': quote(logo_of(p)) if pic(p) else '', 'gn': gradeno(p), 'p': str(p.get('price1') or '') if shop else '',
          'm': '' if shop else re.sub(r'\s+', ' ', str(p.get('summary') or p.get('aid') or '')).strip()[:150]}
     return {k: v for k, v in d.items() if v}
-FEED = sorted([p for p in visible if not empty_shop(p)], key=lambda p: p['date'], reverse=True)
+FEED = sorted([p for p in visible if not empty_shop(p)], key=lambda p: (p['date'], str(p.get('at') or '')), reverse=True)
 FT = [p for p in (next((x for x in FEED if x['section'] == k and x not in slides and (pic(x) or k != 'books')), None) for k in ('books', 'nursing', 'sims', 'aid', 'edu', 'grants', 'orgs', 'news')) if p]
 def feed_tile(p, n):
     c = pic(p); g = quote(small(c)) if c else feed_img(p)
@@ -393,7 +408,7 @@ for p in posts:
     lg = f'<div class="olg {org_cls(p)}"><span class="av">{org_av(p)}</span></div>' if (p.get('logo') or p['section'] == 'orgs') else ''
     body = f'''<article class="article c-{s[0]}"><p class="crumb"><a href="@@/">الرئيسية</a> / <a href="@@/{s[0]}/">{s[1]}</a></p><h1>{e(p["title"])}</h1>
 <div class="meta">{badge(p)}{"<span class='badge tag'>"+e(p["tag"])+"</span>" if p.get("tag") else ""}{"<span>تم التحقق: "+ds(p["verified"])+"</span>" if p.get("verified") else ""}{"<span>نُشر: "+p["date"]+"</span>" if p["date"] != "2000-01-01" else ""}<span>رقم المنشور: {p["id"]}</span></div>
-{closed_note}{cover(p, "wide", big=True) if (pic(p) or logo_of(p)) else ""}{credit(p)}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"])}{NURSE if p["section"] == "nursing" and "## اقرأ كمان" in p["body"] else ""}</div>{buy}{AD()}{go}{share}{prl}{rl}</article>'''
+{closed_note}{cover(p, "wide", big=True) if (pic(p) or logo_of(p)) else ""}{credit(p)}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"])}{NURSE if p["section"] == "nursing" and "## اقرأ كمان" in p["body"] else ""}</div>{buy}{AD()}{go}{share}{talk(p)}{prl}{rl}</article>'''
     desc = autodesc(p); mod = max(ds(p.get('verified')), p['date'])
     if mod != '2000-01-01': MOD[can] = mod
     art = {'@type': 'Article', 'headline': p['title'], 'description': desc, 'inLanguage': 'ar', 'datePublished': p['date'], 'dateModified': mod,
@@ -410,7 +425,7 @@ for p in posts:
               'jobLocation': {'@type': 'Place', 'address': {'@type': 'PostalAddress', 'addressRegion': 'Gaza Strip', 'addressCountry': 'PS'}}, 'url': can}
         if p.get('close_date'): jp['validThrough'] = ds(p['close_date'])
         ld.append(jp)
-    write(f'{p["path"]}/index.html', layout(p['title'], desc, body, '../', f'{p["path"]}/', p['section'], ld, img=art.get('image'))); built.append(p['path'])
+    write(f'{p["path"]}/index.html', layout(p['title'], desc, body, '../', f'{p["path"]}/', p['section'], ld, img=art.get('image'), xjs=(SBJ + f'<script src="../assets/auth.js?v={VER}"></script><script src="../assets/talk.js?v={VER}"></script>') if OPEN else '')); built.append(p['path'])
 for p in posts:
     if p.get('legacy') and p['legacy'] != p['path']:
         tgt = f'/{p["path"]}/'
@@ -425,6 +440,16 @@ for key, lab, i, href in [('email', 'راسلنا بالبريد', 'mail', 'mail
     if S.get(key): rows += f'<a class="row" href="{e(href)}" target="_blank" rel="noopener"><span class="ico">{i3({"mail":"contact"}.get(i) or {"telegram_channel":"channel","whatsapp_group":"group"}.get(key) or ("telegram" if i == "send" else "whatsapp"),36)}</span><span><b>{lab}</b><small>اضغط هنا</small></span></a>'
 prow = ''.join(f'<figure><img src="../assets/img/ph/{n}-s.webp" alt="" loading="lazy" width="400" height="250"><figcaption><bdi>{e(c[0] or "بدون اسم")}</bdi><br>{lic(c[1])}</figcaption></figure>' for n, c in sorted(PHOTOS.items()))
 write('photos/index.html', layout('مصادر الصور', 'أسماء المصورين ورخص الصور المستخدمة في منصة أبو إياد.', f'<article class="article"><h1>مصادر الصور</h1><p>صور المواضيع من <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">ويكيميديا كومنز</a> برخص تسمح بإعادة الاستخدام مع ذكر المصوّر. قصصنا الصور وصغّرناها لتناسب الموقع، والنسخ المعدّلة متاحة بنفس رخصة الأصل. الصور توضيحية ولا تعني أن المصوّر أو الأشخاص فيها يدعمون الموقع.</p><div class="pgal">{prow}</div></article>', '../', 'photos/', 'photos')); built.append('photos')
+if ON:
+    write('account/index.html', layout('حسابي', 'ادخل على حسابك في منصة أبو إياد: محفوظاتك وتعليقاتك واقتراحاتك.', '<article class="article"><div class="acc" id="acc"><p>لحظة...</p></div><noscript><p>الحساب بحاجة لتفعيل جافاسكربت.</p></noscript></article>', '../', 'account/', 'account', xjs=SBJ + f'<script src="../assets/auth.js?v={VER}"></script><script src="../assets/account.js?v={VER}"></script>')); built.append('account')
+    CATS = []
+    for p in posts:
+        if p.get('category') and p['category'] not in CATS: CATS.append(p['category'])
+    json.dump({'posts': [{k: v for k, v in {'s': p['slug'], 'i': int(p['path']), 't': str(p['title']), 'k': p['section'], 'c': 1 if status(p) == 'closed' else 0, 'h': hashlib.sha256(open(f'{R}/content/posts/{p["slug"]}.md', 'rb').read()).hexdigest()[:10]}.items() if v} for p in sorted(posts, key=lambda p: (p['date'], str(p.get('at') or '')), reverse=True)], 'photos': sorted(PHOTOS), 'cats': CATS}, open(f'{R}/assets/panel.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    os.makedirs(f'{R}/panel', exist_ok=True); open(f'{R}/panel/index.html', 'w').write(f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>لوحة التحكم | {e(S["title"])}</title><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-{base64.b64encode(hashlib.sha256(SBJS.encode()).digest()).decode()}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' {SBC["u"]}; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>{SBJS}</script><link rel="icon" href="../assets/favicon-32.png"><link rel="stylesheet" href="../assets/style.css?v={VER}"><link rel="stylesheet" href="../assets/panel.css?v={VER}"></head><body class="panel" data-root="../">
+<header class="ph"><img src="../assets/mark.webp" alt="" width="36" height="36"><div><b>لوحة التحكم</b><small id="pr"></small></div><a href="../account/">حسابي</a><a href="../">الموقع</a></header><nav id="pn" class="pn" aria-label="أقسام اللوحة"></nav><main id="pm" class="pm"><p class="ld">لحظة...</p></main><div id="toast" role="status"></div>
+<script src="../assets/auth.js?v={VER}"></script><script src="../assets/panel.js?v={VER}"></script></body></html>'''); built.append('panel')
 write('contact/index.html', layout('طرق التواصل', 'تواصل معنا للإبلاغ عن رابط أو لاقتراح مؤسسة.', f'<article class="article"><h1>طرق التواصل</h1><p>للإبلاغ عن رابط مغلق أو مزيف أو لاقتراح مؤسسة جديدة:</p><div class="rows">{rows}</div></article>', '../', 'contact/', 'contact')); built.append('contact')
 def opts(attr, items): return ''.join(f'<button class="chip" data-{attr}="{v}" aria-pressed="false">{l}</button>' for v, l in items)
 st_ = f'''<article class="article"><h1>الإعدادات</h1><p>تُحفظ إعداداتك على جهازك فقط.</p>

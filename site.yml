@@ -22,3 +22,9 @@ protect: true
 telegram_channel: https://t.me/Abu_iyad_2026
 # مجموعة واتساب لنشر الروابط
 whatsapp_group: https://chat.whatsapp.com/ITxRFUtuc1O6r9Hg8AVy3c
+# الحسابات ولوحة التحكم (Supabase). المفتاح هنا هو العام فقط (publishable)، ولا تضع المفتاح السري أبداً
+supabase_url: "https://qejwxxugipekrgdlfedl.supabase.co"
+supabase_key: "sb_publishable_sACvpqgYH4mJcFiQwx6JFw_5AKuKRBe"
+google_login: false
+# يظهر "حسابي" والتعليقات والحفظ للزوار
+accounts_public: false

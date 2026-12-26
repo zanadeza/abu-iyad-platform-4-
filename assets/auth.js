@@ -1,0 +1,38 @@
+/* الدخول والاتصال بالخادم، مشترك بين لوحة التحكم وصفحة الحساب والمنشورات */
+(function(){"use strict";
+var C=window.SB,K="ab-ses",A={};
+A.esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt()+";"})};
+var MSG={login:"سجّل دخولك أول",blocked:"حسابك موقوف. تواصل مع المسؤول",forbidden:"ما عندك صلاحية لهالخطوة",slow_down:"عملت محاولات كثيرة. استنى شوي وجرّب كمان مرة",bad_text:"النص قصير أو طويل زيادة. تأكد من الخانات",bad_name:"الاسم لازم يكون من حرفين لـ40 حرف",too_many:"وصلت الحد الأقصى من المحفوظات",need_title:"اكتب عنوان للمنشور",need_body:"اكتب نص المنشور",bad_section:"اختار القسم",bad_image:"الصورة ما زبطت. جرّب صورة JPG أو PNG",too_many_images:"أكثر إشي 8 صور بالمنشور",too_long:"في خانة أطول من المسموح",bad_url:"في رابط مش صحيح. لازم يبدأ بـ https://",bad_date:"في تاريخ مش صحيح",bad_phone:"رقم الواتساب أرقام بس، مع رمز الدولة",bad_email:"الإيميل مش صحيح",changed:"حدا عدّل هالمنشور قبلك. افتحه من جديد عشان ما يضيع تعديله",missing:"المنشور مش موجود. ممكن انحذف",github_token:"مفتاح النشر منتهي أو ناقص. لازم المسؤول يجدده",github:"خدمة النشر مش متاحة هلأ. جرّب بعد دقيقة",unconfirmed:"هالحساب لسا ما أكّد إيميله، فما بينفع يصير أدمن",invalid_credentials:"الإيميل أو كلمة السر غلط",email_not_confirmed:"أكّد إيميلك أول من الرسالة اللي وصلتك",user_already_exists:"في حساب بهالإيميل. سجّل دخول",weak_password:"كلمة السر ضعيفة. خليها 8 حروف أو أكثر",same_password:"هاي نفس كلمة السر القديمة",over_email_send_rate_limit:"انبعتت رسائل كثيرة. جرّب بعد ساعة",email_address_invalid:"الإيميل مش صحيح",email_address_not_authorized:"التسجيل بالإيميل مش مفعّل لسا",validation_failed:"تأكد من الإيميل وكلمة السر",signup_disabled:"التسجيل مغلق حالياً",net:"ما في اتصال. تأكد من الإنترنت وجرّب كمان مرة"};
+A.msg=function(e){var c=String(e&&e.message||e);return MSG[c]||MSG[c.split(":")[0]]||"صار خطأ. جرّب كمان مرة"};
+function get(){try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}}
+function put(s){try{s?localStorage.setItem(K,JSON.stringify(s)):localStorage.removeItem(K)}catch(e){}}
+function keep(j){var s={a:j.access_token,r:j.refresh_token,e:Date.now()+(j.expires_in||3600)*1e3};put(s);return s}
+function call(path,o){o=o||{};var h={apikey:C.k,"Content-Type":"application/json"};if(o.t)h.Authorization="Bearer "+o.t;
+ return fetch(C.u+path,{method:o.m||"POST",headers:h,body:o.b===undefined?undefined:JSON.stringify(o.b)}).catch(function(){throw new Error("net")}).then(function(r){return r.text().then(function(x){var j=null;try{j=x?JSON.parse(x):null}catch(e){}
+  if(!r.ok){var er=new Error(j&&(j.error_code||j.error||(j.code==="P0001"&&j.message))||(r.status===401?"login":"server"));er.status=r.status;throw er}return j})})}
+var fl=null;
+A.ses=get;
+function fresh(){var s=get();if(!s)return Promise.reject(new Error("login"));if(s.e-Date.now()>6e4)return Promise.resolve(s.a);
+ return call("/auth/v1/token?grant_type=refresh_token",{b:{refresh_token:s.r}}).then(function(j){return keep(j).a},function(e){if(e.message!=="net"&&e.status<500){put(null);throw new Error("login")}throw e})}
+A.tok=function(){if(!fl){fl=(navigator.locks?navigator.locks.request("ab-tok",fresh):fresh());fl.then(function(){fl=null},function(){fl=null})}return fl};
+A.rpc=function(n,b,open){return(open?Promise.resolve(null):A.tok()).then(function(t){return call("/rest/v1/rpc/"+n,{t:t,b:b||{}})})};
+A.fn=function(a,b){return A.tok().then(function(t){return call("/functions/v1/publish",{t:t,b:Object.assign({action:a},b)})})};
+A.login=function(e,p){return call("/auth/v1/token?grant_type=password",{b:{email:e,password:p}}).then(keep)};
+A.signup=function(e,p,n){return call("/auth/v1/signup?redirect_to="+encodeURIComponent(C.b+"/account/"),{b:{email:e,password:p,data:{name:n}}}).then(function(j){if(j&&j.access_token){keep(j);return true}return false})};
+A.recover=function(e){return call("/auth/v1/recover?redirect_to="+encodeURIComponent(C.b+"/account/"),{b:{email:e}})};
+A.newpw=function(p,t){return(t?Promise.resolve(t):A.tok()).then(function(t){return call("/auth/v1/user",{m:"PUT",t:t,b:{password:p}})})};
+A.out=function(){var s=get();put(null);return s?call("/auth/v1/logout?scope=local",{t:s.a}).catch(function(){}):Promise.resolve()};
+function b64(u){return btoa(String.fromCharCode.apply(null,u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+A.google=function(next){var v=b64(crypto.getRandomValues(new Uint8Array(48)));sessionStorage.setItem("ab-pk",v);sessionStorage.setItem("ab-nx",next||"");
+ return crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)).then(function(h){location.href=C.u+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(C.b+"/account/")+"&code_challenge="+b64(new Uint8Array(h))+"&code_challenge_method=s256"})};
+/* الرجوع من قوقل أو من رسالة الإيميل */
+A.back=function(){var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),code=q.get("code"),v=sessionStorage.getItem("ab-pk");
+ if(!(code||h.get("access_token")||h.get("error")||q.get("error")))return Promise.resolve(null);
+ history.replaceState(null,"",location.pathname);
+ if(code&&v){sessionStorage.removeItem("ab-pk");return call("/auth/v1/token?grant_type=pkce",{b:{auth_code:code,code_verifier:v}}).then(function(j){keep(j);return{ok:"in",next:sessionStorage.getItem("ab-nx")}})}
+ if(h.get("type")==="recovery")return Promise.resolve({ok:"pw",t:h.get("access_token")});
+ if(h.get("error")||q.get("error"))return Promise.resolve({ok:"bad"});
+ return Promise.resolve({ok:"confirmed"})};
+A.when=function(x){var m=(Date.now()-new Date(x))/6e4;if(m<1)return"هلأ";if(m<60)return"قبل "+Math.round(m)+" دقيقة";if(m<1440)return"قبل "+Math.round(m/60)+" ساعة";return new Date(x).toLocaleDateString("ar-u-nu-latn",{day:"numeric",month:"numeric",year:"numeric"})};
+A.safe=function(u){return/^(https?:\/\/|\/(?!\/))/i.test(u||"")?u:"#"};
+window.AB=A})();

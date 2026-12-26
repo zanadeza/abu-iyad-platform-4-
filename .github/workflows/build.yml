@@ -5,6 +5,9 @@ on:
   schedule:
     - cron: "30 2 * * *"
   workflow_dispatch:
+concurrency:
+  group: build
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -21,3 +24,8 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add -A
           git diff --cached --quiet || (git commit -m "rebuild site" && git push)
+      # Supabase المجاني يتوقف إذا ما استُخدم أسبوع: طلب خفيف كل يوم
+      - if: github.event_name == 'schedule'
+        run: |
+          U=$(python -c "import yaml;print(yaml.safe_load(open('site.yml')).get('supabase_url') or '')"); K=$(python -c "import yaml;print(yaml.safe_load(open('site.yml')).get('supabase_key') or '')")
+          [ -z "$U" ] || curl -sf -m 20 -X POST "$U/rest/v1/rpc/comments_for" -H "apikey: $K" -H 'Content-Type: application/json' -d '{"p_post":1}' || true
