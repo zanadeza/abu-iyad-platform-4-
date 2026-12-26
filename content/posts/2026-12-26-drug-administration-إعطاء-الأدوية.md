@@ -1,7 +1,7 @@
 ---
-title: "إعطاء الأدوية (Drug Administration): الطرق والحقوق العشرة وحساب الجرعات"
+title: 'إعطاء الأدوية (Drug Administration): الطرق والحقوق العشرة وحساب الجرعات'
 section: nursing
-org: شرح الحكيمه ملك ابو مسلم
+org: شرح الحكيمة ملك أبو مسلم
 aliases: Drug administration إعطاء الأدوية
 close_date: 2038-12-15
 beneficiaries: طلاب التمريض
@@ -9,10 +9,11 @@ link: https://drive.google.com/file/d/1mh1ebki8MrVRq8za2UhEK3KmiQUZCmyd/view?usp
 verified: 2026-12-26
 date: 2026-12-26
 buttons:
-  - label: رابط تحميل الشرح كامل
-    url: https://drive.google.com/file/d/1mh1ebki8MrVRq8za2UhEK3KmiQUZCmyd/view?usp=drivesdk
+- label: رابط تحميل الشرح كامل
+  url: https://drive.google.com/file/d/1mh1ebki8MrVRq8za2UhEK3KmiQUZCmyd/view?usp=drivesdk
 pay: false
-summary: "طرق إعطاء الأدوية الثمانية، والحقوق العشرة، وخطوات الإعطاء، وقانون حساب الجرعات مع مثال، لطلاب التمريض."
+summary: طرق إعطاء الأدوية الثمانية، والحقوق العشرة، وخطوات الإعطاء، وقانون حساب الجرعات مع مثال، لطلاب التمريض.
+cover: assets/img/ph/syringes.webp
 ---
 ## مقدمة
 

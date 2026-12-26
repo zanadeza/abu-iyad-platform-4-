@@ -1,15 +1,16 @@
 ---
-title: "رابط التسجيل وتحديث البيانات في جمعية الفجر الشبابي الفلسطيني (FPYA)"
+title: رابط التسجيل وتحديث البيانات في جمعية الفجر الشبابي الفلسطيني (FPYA)
 section: orgs
-org: "جمعية الفجر الشبابي الفلسطيني (FPYA)"
+org: جمعية الفجر الشبابي الفلسطيني (FPYA)
 link: https://reg.fajeryouth.org/
-link_label: "اضغط هنا للتسجيل"
+link_label: اضغط هنا للتسجيل
 link2: https://reg.fajeryouth.org/loginView
 link2_label: اضغط هنا لتحديث بياناتك
 date: 2026-11-15
 logo: assets/img/fpya.webp
-aliases: "Fajr Al-Fajr Alfajr Palestinian Youth Association FPYA"
-summary: "تعريف بجمعية الفجر الشبابي في خان يونس، وما تقدمه، وما تحتاجه قبل التسجيل أو تحديث البيانات."
+aliases: Fajr Al-Fajr Alfajr Palestinian Youth Association FPYA
+summary: تعريف بجمعية الفجر الشبابي في خان يونس، وما تقدمه، وما تحتاجه قبل التسجيل أو تحديث البيانات.
+cover: assets/img/ph/tents.webp
 ---
 ## من هي جمعية الفجر الشبابي
 
@@ -43,6 +44,10 @@ summary: "تعريف بجمعية الفجر الشبابي في خان يونس
 4. راجع كل المعلومات ثم اضغط إرسال.
 
 سجّل مرة واحدة فقط، فتكرار الطلب قد يسبب تعارضاً أو إلغاءه.
+
+## شرح التسجيل
+
+خطوات التسجيل وما تجهّزه موجودة في [رابط التسجيل في الحقيبة القطرية](/8677/).
 
 ## تنبيهات مهمة
 

@@ -135,4 +135,15 @@ function mark(a,v){$$("[data-"+a+"]").forEach(function(x){x.setAttribute("aria-p
 mark("theme",lsGet("theme"));mark("fs",lsGet("fs"));
 $$("[data-theme]").forEach(function(x){x.addEventListener("click",function(){var v=x.dataset.theme;lsSet("theme",v);v?root.dataset.theme=v:root.removeAttribute("data-theme");mark("theme",v)})});
 $$("[data-fs]").forEach(function(x){x.addEventListener("click",function(){var v=x.dataset.fs;lsSet("fs",v);v?root.dataset.fs=v:root.removeAttribute("data-fs");mark("fs",v)})});
+/* الشريط الرئيسي: الوقت بغزة يحدد السماء ومكان الشمس */
+(function(){var m=$(".mast");if(!m)return;var full=!m.classList.contains("slim"),hi=$("#hi");
+function sky(){var h;try{var a=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Gaza",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":");h=a[0]%24+a[1]/60}catch(e){var n=new Date();h=n.getHours()+n.getMinutes()/60}
+ root.dataset.sky=h<5||h>=18?"night":h<7?"dawn":h<15.75?"day":"dusk";
+ var t=h>=5&&h<18?(h-5)/13:((h+24-18)%24)/11;m.style.setProperty("--ox",(38-t*26)+"%");m.style.setProperty("--oy",(54-Math.sin(t*Math.PI)*22)+"px");
+ if(hi){var g=h>=4&&h<12?"صباح الخير":"مساء الخير",dt="";try{dt=new Intl.DateTimeFormat("ar",{timeZone:"Asia/Gaza",weekday:"long",day:"numeric",month:"long",numberingSystem:"latn",calendar:"gregory"}).format(new Date());var mo="يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر".split(" ")[+new Intl.DateTimeFormat("en",{timeZone:"Asia/Gaza",month:"numeric"}).format(new Date())-1];dt=dt.replace(/^(\S+?)[،,]?\s+(\d+)\s+.*$/,"$1 $2 "+mo)}catch(e){}hi.textContent=g+(dt?"، "+dt:"")}}
+sky();setInterval(sky,60000);
+if(full){var ts=$$("#tick a"),k=0,vis=true;
+ if(window.IntersectionObserver){new IntersectionObserver(function(e){vis=e[0].isIntersecting;b.classList.toggle("sc",!vis||e[0].intersectionRatio<.45);m.classList.toggle("off",!vis)},{threshold:[0,.45,1],rootMargin:"-60px 0px 0px"}).observe(m)}
+ if(ts.length>1&&!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(function(){if(!vis||d.hidden||lsGet("still")==="1"||m.querySelector("#tick:hover,#tick:focus-within"))return;ts[k].hidden=true;k=(k+1)%ts.length;ts[k].hidden=false;ts[k].classList.add("go")},4200)}
+})();
 })();

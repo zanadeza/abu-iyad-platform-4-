@@ -11,6 +11,7 @@ buttons:
   url: https://blda.ps/contact-ar/
 summary: 'جمعية مستقلة غير ربحية في قطاع غزة: برامجها وأحدث مشاريعها وطرق التواصل.'
 date: '2026-11-16'
+cover: assets/img/ph/tents.webp
 ---
 ## من هي الجمعية
 

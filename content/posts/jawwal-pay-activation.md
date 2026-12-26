@@ -16,6 +16,7 @@ summary: نساعدك في إنشاء محفظة جوال باي وتفعيله�
 date: '2026-11-16'
 for:
 - wallet
+cover: assets/img/ph/phone.webp
 ---
 ## ما هذه الخدمة
 

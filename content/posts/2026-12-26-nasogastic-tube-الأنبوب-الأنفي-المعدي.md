@@ -1,17 +1,18 @@
 ---
-title: "الأنبوب الأنفي المعدي (NG Tube): الاستخدام والعناية التمريضية"
+title: 'الأنبوب الأنفي المعدي (NG Tube): الاستخدام والعناية التمريضية'
 section: nursing
-org: شرح الحكيمه ملك ابو مسلم
+org: شرح الحكيمة ملك أبو مسلم
 aliases: Nasogastric tube الأنبوب الأنفي المعدي
 close_date: 2038-12-14
 link: https://drive.google.com/file/d/1H_5HnuNm9IghrGMQorgPNZKDclqkpaGh/view?usp=drivesdk
 verified: 2026-12-26
 date: 2026-12-26
 buttons:
-  - label: رابط التحميل كامل
-    url: https://drive.google.com/file/d/1H_5HnuNm9IghrGMQorgPNZKDclqkpaGh/view?usp=drivesdk
+- label: رابط التحميل كامل
+  url: https://drive.google.com/file/d/1H_5HnuNm9IghrGMQorgPNZKDclqkpaGh/view?usp=drivesdk
 pay: false
-summary: "شرح الأنبوب الأنفي المعدي NG Tube: دواعي الاستخدام، الأنواع، موانع الاستخدام، التأكد من الموضع، والعناية التمريضية والمضاعفات."
+summary: 'شرح الأنبوب الأنفي المعدي NG Tube: دواعي الاستخدام، الأنواع، موانع الاستخدام، التأكد من الموضع، والعناية التمريضية والمضاعفات.'
+cover: assets/img/ph/ngt.webp
 ---
 ## مقدمة
 

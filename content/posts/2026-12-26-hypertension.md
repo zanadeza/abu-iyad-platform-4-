@@ -1,17 +1,18 @@
 ---
-title: "ارتفاع ضغط الدم (Hypertension): الأسباب والأعراض والعلاج ودور الممرض"
+title: 'ارتفاع ضغط الدم (Hypertension): الأسباب والأعراض والعلاج ودور الممرض'
 section: nursing
-org: "شرح الحكيمه ملك ابو مسلم"
-aliases: "ارتفاع ضغط الدم Hypertension"
+org: شرح الحكيمة ملك أبو مسلم
+aliases: ارتفاع ضغط الدم Hypertension
 close_date: 2038-12-14
 link: https://drive.google.com/file/d/1UdKLHpwidRcDLzQxhL9vn7Sj_vdMWmJK/view?usp=drivesdk
 verified: 2026-12-26
 date: 2026-12-26
 buttons:
-  - label: رابط تحميل الشرح كامل
-    url: https://drive.google.com/file/d/1UdKLHpwidRcDLzQxhL9vn7Sj_vdMWmJK/view?usp=drivesdk
+- label: رابط تحميل الشرح كامل
+  url: https://drive.google.com/file/d/1UdKLHpwidRcDLzQxhL9vn7Sj_vdMWmJK/view?usp=drivesdk
 pay: false
-summary: "شرح ارتفاع ضغط الدم لطلاب التمريض: تصنيف القراءات، النوع الأولي والثانوي، المضاعفات، الأدوية، ودور الممرض في متابعة المريض."
+summary: 'شرح ارتفاع ضغط الدم لطلاب التمريض: تصنيف القراءات، النوع الأولي والثانوي، المضاعفات، الأدوية، ودور الممرض في متابعة المريض.'
+cover: assets/img/ph/bp.webp
 ---
 ## ما هو ارتفاع ضغط الدم (Hypertension)؟
 

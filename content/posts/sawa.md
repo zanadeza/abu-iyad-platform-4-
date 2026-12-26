@@ -7,6 +7,7 @@ link: https://aflam.sawa164.org/identity/account/login
 link_label: اضغط هنا لصفحة الدخول
 summary: صفحة تسجيل الدخول على منصة مؤسسة سوا.
 date: '2026-11-16'
+cover: assets/img/ph/laptop.webp
 ---
 ## عن المؤسسة
 

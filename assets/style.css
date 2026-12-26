@@ -154,7 +154,7 @@ body{font-size:1rem;line-height:1.8}
 .top{background:var(--blue);color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;min-height:56px}
 .top .ib,.top .tt{color:#fff}.top .ib:active{background:rgba(255,255,255,.18)}.tt{font-size:1.1rem}.tt .lm{background:#fff;padding:3px;border-radius:9px;width:34px;height:34px}.top #back~.tt .lm{display:block}
 .logo{font-size:1.12rem;color:var(--ink)}
-.strip{position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:19;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 12px;background:var(--deep);view-transition-name:strip}
+.strip{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:19;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 12px;background:var(--deep);view-transition-name:strip}
 .strip a{position:relative;flex:none;padding:9px 11px;color:#d5e3fb;font-size:.9rem;font-weight:500;line-height:1.6}.strip .on{color:#fff;font-weight:700}.strip .on:after{content:"";position:absolute;inset:auto 11px 0;height:3px;border-radius:3px 3px 0 0;background:#fff}
 .dock{inset:auto 0 0;max-width:none;margin:0;border-radius:0;padding:5px 8px calc(5px + env(safe-area-inset-bottom));background:var(--card)!important;color:var(--mute);box-shadow:0 -1px 0 var(--line),0 -8px 24px -14px rgba(8,30,75,.3)}
 .dock a,.dock button{font-size:.75rem;font-weight:500;min-height:48px;border-radius:14px}.dock .on{background:none;color:var(--acc);font-weight:700}.dock .on .ic{background:var(--fill);border-radius:12px;width:44px;height:26px;padding:1px}
@@ -243,3 +243,49 @@ body{font-size:1rem;line-height:1.8}
 .lite .cv{width:92px;height:84px;border-radius:11px}.lite p{display:none!important}.lite h3{font-size:.92rem;line-height:1.55}.now .lite .sec{display:inline}
 .lite .meta{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
 .now .badge{display:none}
+
+/* الشريط الرئيسي: بحر غزة، يتغير مع الساعة */
+:root{--s1:#0a4bbd;--s2:#1259d2;--s3:#5fa4f7;--orb:#fff6d8;--glow:rgba(255,240,190,.45);--w1:#3f86ea;--w2:#1c5fcb}
+:root[data-sky=dawn]{--s1:#123f96;--s2:#2b5fb8;--s3:#f6b48e;--orb:#ffe2b8;--glow:rgba(255,200,150,.6);--w1:#5b7fc4;--w2:#1f55ad}
+:root[data-sky=dusk]{--s1:#122a6b;--s2:#31438f;--s3:#ef8f5a;--orb:#ffc98a;--glow:rgba(255,160,90,.6);--w1:#4d5ba6;--w2:#1d3f8c}
+:root[data-sky=night]{--s1:#05163f;--s2:#0a2460;--s3:#1a4391;--orb:#eaf1ff;--glow:rgba(200,220,255,.28);--w1:#18407f;--w2:#0e3172}
+.top{background:var(--s1);transition:background .6s;min-height:60px}
+.top:after{content:"";position:absolute;inset:100% 0 auto;height:8px;background:linear-gradient(rgba(4,19,58,.28),transparent);opacity:0;transition:opacity .3s;pointer-events:none}
+.tt{gap:10px;line-height:1.25}.tt span{display:block}.tt small{display:block;font-size:.72rem;font-weight:500;color:#cfe0ff;line-height:1.2}
+.tt .lm{width:38px;height:38px;border-radius:12px;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
+.home .top .tt{opacity:0;transform:translateY(8px);transition:opacity .25s,transform .35s var(--e);pointer-events:none}.home.sc .top .tt{opacity:1;transform:none;pointer-events:auto}
+.mast{position:relative;height:196px;overflow:hidden;color:#fff;background:linear-gradient(var(--s1),var(--s2) 52%,var(--s3) 88%);transition:background .6s}
+.mast.slim{height:34px;background:linear-gradient(var(--s1),var(--s2))}
+.mt{position:absolute;z-index:3;top:-6px;inset-inline:20px;max-width:1040px;margin:auto}
+.hi{margin:0;font-size:.9rem;color:#dfeaff;line-height:1.6}.mn{margin:0;font-size:1.95rem;font-weight:700;line-height:1.35;letter-spacing:-.01em}.mn span{display:block;font-size:1.1rem;font-weight:500;color:#e4eeff;line-height:1.4}
+.tick{display:flex;align-items:center;gap:10px;width:fit-content;max-width:min(100%,460px);margin-top:9px;padding:4px;padding-inline-end:16px;border-radius:14px;background:rgba(4,22,66,.62);font-size:.88rem;line-height:1.5}
+.tick b{flex:none;padding:4px 11px;border-radius:10px;background:#fff;color:var(--deep);font-size:.8rem;font-weight:700}.tick a{min-width:0;overflow:hidden;color:#fff;white-space:nowrap;text-overflow:ellipsis;padding:5px 0}.tick a.go{animation:tk .5s var(--e)}
+@keyframes tk{from{opacity:0;transform:translateY(12px)}}
+.orb{position:absolute;z-index:1;left:var(--ox,30%);top:var(--oy,20px);width:46px;height:46px;margin-left:-23px;border-radius:50%;background:var(--orb);box-shadow:0 0 0 10px color-mix(in srgb,var(--glow) 40%,transparent),0 0 50px 22px var(--glow)}
+[data-sky=night] .orb{background:radial-gradient(circle at 68% 38%,transparent 0 17px,var(--orb) 18px);width:42px;height:42px;box-shadow:none;filter:drop-shadow(0 0 12px var(--glow))}
+.stars{position:absolute;inset:0 48% 50% 0;opacity:0;background:radial-gradient(circle,#fff 1px,transparent 1.6px) 12px 18px/86px 58px,radial-gradient(circle,#cfe0ff .8px,transparent 1.4px) 50px 40px/64px 74px}[data-sky=night] .stars{opacity:.65}
+.sea{position:absolute;inset:auto 0 -1px;height:50px;z-index:2}.slim .sea{height:34px}
+.sea svg:not(.boat){position:absolute;bottom:0;left:0;width:1280px;height:100%}@media(min-width:900px){.sea svg:not(.boat){width:400vw}}
+.w1{fill:var(--w1);animation:wv 17s linear infinite}.w2{fill:var(--w2);height:72%!important;animation:wv 11s linear infinite reverse}.w3{fill:var(--deep);height:42%!important;animation:wv 7s linear infinite}
+@keyframes wv{to{transform:translateX(-20%)}}
+.boat{position:absolute;left:15%;bottom:19px;width:62px;animation:bt 5s ease-in-out infinite;transform-origin:50% 90%}.slim .boat{width:30px;bottom:10px;left:12%}
+@keyframes bt{0%,100%{transform:rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+.off .sea *,.off .tick *{animation-play-state:paused}
+@media(max-width:350px){.mn{font-size:1.7rem}.mast{height:186px}}
+@media(min-width:700px){.mast{height:226px}.mn{font-size:2.5rem}.mn span{display:inline;margin-inline-start:12px;font-size:1.5rem}.orb{width:58px;height:58px}.boat{width:84px;bottom:22px}}
+.fp .mast{display:none}
+/* صور المواضيع */
+.cv.photo{background:var(--fill)}.cv.photo>img{width:100%;height:100%;object-fit:cover}
+.lb{position:absolute;inset-inline-end:7px;bottom:7px;display:grid;place-items:center;width:32px;height:32px;padding:3px;border-radius:9px;background:#fff;box-shadow:0 2px 8px rgba(5,25,70,.3)}.lb img{width:100%!important;height:100%!important;object-fit:contain!important;margin:0!important;mix-blend-mode:normal!important}
+.gn{position:absolute;inset-inline-end:7px;bottom:7px;min-width:32px;padding:0 7px;border-radius:9px;background:#fff;color:var(--deep);font-size:1.05rem;font-weight:700;line-height:32px;text-align:center;box-shadow:0 2px 8px rgba(5,25,70,.3)}
+.slide .lb,.big .lb,.slide .gn,.big .gn{inset-inline-end:12px;bottom:auto;top:12px;width:auto;min-width:48px;height:48px;line-height:48px;border-radius:13px}.slide .lb,.big .lb{width:48px}.slide .gn,.big .gn{font-size:1.4rem}
+.cv.wide .lb,.cv.wide .gn{inset-inline-end:12px;bottom:12px;width:auto;min-width:60px;height:60px;line-height:60px;border-radius:16px;font-size:1.7rem}.cv.wide .lb{width:60px;padding:6px}
+.slide .cv.photo~.tx,.big .cv.photo~.tx{background:linear-gradient(transparent,rgba(5,32,84,.82) 48%,rgba(5,32,84,.96))}
+.cv.wide{margin-bottom:6px}.pcr{margin:0 0 16px;color:var(--mute);font-size:.78rem;line-height:1.7}.pcr a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.pgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px;margin-top:20px}.pgal figure{margin:0}.pgal img{width:100%;height:auto;border-radius:12px;display:block}.pgal figcaption{margin-top:6px;font-size:.8rem;line-height:1.6;color:var(--mute)}
+.art .lb,.art .gn{top:auto;bottom:calc(100% - 150px);inset-inline-end:16px;width:auto;min-width:58px;height:58px;line-height:58px;border-radius:16px;font-size:1.6rem}.art .lb{width:58px;padding:6px}
+/* العجلة والأقسام بصور */
+.apps a img{width:58px;height:58px;border-radius:18px;object-fit:cover}
+.apps.on .ring a{background:none;box-shadow:0 0 0 calc(2px + var(--k)*2px) #fff;border-radius:50%;overflow:visible}.apps.on .ring a img{width:56px;height:56px;border-radius:50%;filter:saturate(calc(.75 + var(--k)*.25)) brightness(calc(.86 + var(--k)*.14))}
+.dome .dp{width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px #fff}
+@media(prefers-reduced-motion:reduce){.sea *,.tick a.go{animation:none!important}}
