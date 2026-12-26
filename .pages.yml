@@ -30,6 +30,7 @@ content:
   - {name: of, label: اسم ملف صفحة المؤسسة (لربط المنشور بالمؤسسة، اختياري), type: string}
   - {name: aliases, label: كلمات بحث إضافية (اختياري، افصل بمسافة، عربي وإنجليزي), type: string}
   - {name: logo, label: شعار المؤسسة أو صورة الغلاف, type: image}
+  - {name: cover, label: صورة كبيرة تملأ الشاشة بالفيد (اختياري), type: image}
   - name: category
     label: التصنيف (نوع المساعدة أو الشريحة أو الاشتراك)
     type: select
