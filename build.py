@@ -403,7 +403,7 @@ for p in posts:
     if im_: art['image'] = BASE + '/' + quote(im_)
     ld = [art, crumbs([('الرئيسية', BASE + '/'), (s[1], f'{BASE}/{s[0]}/'), (p['title'], can)])]
     if shop and re.fullmatch(r'\d+(\.\d+)?', str(p.get('price1') or '')) and cur in ('شيكل', 'ILS'):
-        ld.append({'@type': 'Product', 'name': p['title'], 'description': p.get('summary') or p['title'], 'brand': {'@type': 'Brand', 'name': p.get('org') or S['title']},
+        ld.append({'@type': 'Product', 'name': p['title'], 'description': p.get('summary') or p['title'], 'brand': {'@type': 'Brand', 'name': p.get('org') or S['title']}, **({'image': art['image']} if art.get('image') else {}),
                    'offers': {'@type': 'Offer', 'price': str(p['price1']), 'priceCurrency': 'ILS', 'availability': 'https://schema.org/InStock', 'url': can}})
     if p['section'] == 'jobs' and p.get('org'):
         jp = {'@type': 'JobPosting', 'title': p['title'], 'description': p.get('summary') or p['title'], 'datePosted': p['date'], 'hiringOrganization': {'@type': 'Organization', 'name': p['org']},
