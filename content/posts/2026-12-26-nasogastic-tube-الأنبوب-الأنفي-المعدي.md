@@ -1,8 +1,8 @@
 ---
-title: Nasogastic tube الأنبوب الأنفي المعدي
+title: Nasogastric tube الأنبوب الأنفي المعدي
 section: nursing
 org: شرح الحكيمه ملك ابو مسلم
-aliases: Nasogastic tube الأنبوب الأنفي المعدي
+aliases: Nasogastric tube الأنبوب الأنفي المعدي
 close_date: 2038-12-14
 link: https://drive.google.com/file/d/1H_5HnuNm9IghrGMQorgPNZKDclqkpaGh/view?usp=drivesdk
 verified: 2026-12-26

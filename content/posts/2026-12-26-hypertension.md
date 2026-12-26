@@ -1,7 +1,7 @@
 ---
 title: Hypertension
 section: nursing
-org: شرخ الحكيمه ملك ابو مسلم
+org: شرح الحكيمه ملك ابو مسلم
 aliases: ارتفاع ضغط الدم
 close_date: 2038-12-14
 link: https://drive.google.com/file/d/1UdKLHpwidRcDLzQxhL9vn7Sj_vdMWmJK/view?usp=drivesdk

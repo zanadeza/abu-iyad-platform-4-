@@ -1,7 +1,7 @@
 ---
-title: Diabetec foot القدم السكري
+title: Diabetic foot القدم السكري
 section: nursing
-org: Diabetec foot
+org: Diabetic foot
 aliases: القدم السكري
 logo: /assets/img/IMG-20261213-WA0148.jpg
 close_date: 2042-12-16
@@ -12,7 +12,7 @@ short: شرح الحكيمه ملك نائل ابو مسلم
 pay: false
 tag: شرح الحكيمه ملك نائل ابو مسلم
 ---
-Diabetec foot القدم السكري  : 
+Diabetic foot القدم السكري  : 
 
 • Medical conditions occurs in diabetic patients as a result of nerve damage  (neuropathy), and poor blood circulation  
 

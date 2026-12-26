@@ -79,10 +79,19 @@ def badge(p):
 def md(b):
     h = markdown.markdown(b, extensions=['extra', 'sane_lists'])
     return re.sub(r'src="/?assets/', 'src="@@/assets/', h)
+def autodesc(p):
+    # وصف لنتائج البحث: الملخص إن وجد، وإلا أول النص بدون العناوين والصور
+    sm = re.sub(r'\s+', ' ', str(p.get('summary') or '')).strip()
+    if sm: return sm if p['title'].strip() in sm or (len(sm) >= 50 and sum(x.get('summary') == p['summary'] for x in posts) == 1) else p['title'].strip() + ': ' + sm
+    h = re.sub(r'<h[1-6][^>]*>.*?</h[1-6]>', ' ', md(p['body']), flags=re.S)
+    t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h))).strip()
+    if len(t) < 40: return p['title'].strip() + (' - ' + str(p['org']).strip() if p.get('org') else '') + (': ' + t if t else '')
+    if p['title'].strip() not in t[:80]: t = p['title'].strip() + ': ' + t
+    return t if len(t) <= 160 else t[:157].rsplit(' ', 1)[0] + '...'
 def fix(h, pre): return h.replace('@@/', pre)
 AD = lambda: (f'<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="{S["adsense_client"]}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>' if S.get('adsense_client') else '')
-URLS = []
-def layout(title, desc, body, pre, path, cur='', ld=None, js=False):
+URLS = []; MOD = {}
+def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None):
     body = fix(body, pre)
     full = title if title == S['full_title'] else f'{title} | {S["title"]}'
     can = BASE + '/' + path; URLS.append(can)
@@ -97,10 +106,11 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False):
     guard = f'<script src="{pre}assets/guard.js"></script>' if S.get('protect', True) else ''
     sjs = f'<script src="{pre}assets/search.js"></script>' if js else ''
     backbtn = '' if cur == 'home' else f'<a id="back" class="ib" href="{pre}" aria-label="رجوع">{ic("back",22)}<span>رجوع</span></a>'
+    ogimg = f'<meta property="og:image" content="{e(img)}">' if img else f'<meta property="og:image" content="{BASE}/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
     return f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{{var d=document.documentElement,t=localStorage.getItem("theme"),f=localStorage.getItem("fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f;if(localStorage.getItem("sb")==="off")d.dataset.sb="off"}}catch(e){{}}</script>
 {guard}<title>{e(full)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{e(can)}">
-<meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="{e(S["title"])}"><meta property="og:url" content="{e(can)}"><meta name="theme-color" content="#0b7a75"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'"><meta property="og:type" content="website"><meta property="og:image" content="{BASE}/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{pre}assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="{pre}assets/favicon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{pre}assets/icon-180.png">
+<meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="{e(S["title"])}"><meta property="og:url" content="{e(can)}"><meta name="theme-color" content="#0b7a75"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'"><meta property="og:type" content="{"article" if ld and ld[0].get("@type") == "Article" else "website"}">{ogimg}<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{pre}assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="{pre}assets/favicon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{pre}assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{pre}assets/style.css">{schema}{ads}</head><body data-root="{pre}">
@@ -276,9 +286,10 @@ for p in posts:
     body = f'''<article class="article c-{s[0]}"><p class="crumb"><a href="@@/">الرئيسية</a> / <a href="@@/{s[0]}/">{s[1]}</a></p><h1>{e(p["title"])}</h1>{lg}
 <div class="meta">{badge(p)}{"<span class='badge tag'>"+e(p["tag"])+"</span>" if p.get("tag") else ""}{"<span>تم التحقق: "+ds(p["verified"])+"</span>" if p.get("verified") else ""}<span>نُشر: {p["date"]}</span><span>رقم المنشور: {p["id"]}</span></div>
 {closed_note}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"])}</div>{buy}{AD()}{go}{share}{prl}{rl}</article>'''
-    art = {'@type': 'Article', 'headline': p['title'], 'description': p.get('summary') or p['title'], 'inLanguage': 'ar', 'datePublished': p['date'], 'dateModified': ds(p.get('verified')) or p['date'],
+    desc = autodesc(p); MOD[can] = max(ds(p.get('verified')), p['date'])
+    art = {'@type': 'Article', 'headline': p['title'], 'description': desc, 'inLanguage': 'ar', 'datePublished': p['date'], 'dateModified': MOD[can],
            'mainEntityOfPage': can, 'author': {'@type': 'Organization', 'name': S['title']}, 'publisher': {'@type': 'Organization', 'name': S['title'], 'url': BASE + '/'}}
-    if p.get('logo'): art['image'] = BASE + '/' + str(p['logo']).lstrip('/')
+    if p.get('logo'): art['image'] = BASE + '/' + quote(str(p['logo']).lstrip('/'))
     ld = [art, crumbs([('الرئيسية', BASE + '/'), (s[1], f'{BASE}/{s[0]}/'), (p['title'], can)])]
     if shop and re.fullmatch(r'\d+(\.\d+)?', str(p.get('price1') or '')) and cur in ('شيكل', 'ILS'):
         ld.append({'@type': 'Product', 'name': p['title'], 'description': p.get('summary') or p['title'], 'brand': {'@type': 'Brand', 'name': p.get('org') or S['title']},
@@ -288,7 +299,7 @@ for p in posts:
               'jobLocation': {'@type': 'Place', 'address': {'@type': 'PostalAddress', 'addressRegion': 'Gaza Strip', 'addressCountry': 'PS'}}, 'url': can}
         if p.get('close_date'): jp['validThrough'] = ds(p['close_date'])
         ld.append(jp)
-    write(f'{p["path"]}/index.html', layout(p['title'], p.get('summary') or p['title'], body, '../', f'{p["path"]}/', p['section'], ld)); built.append(p['path'])
+    write(f'{p["path"]}/index.html', layout(p['title'], desc, body, '../', f'{p["path"]}/', p['section'], ld, img=art.get('image'))); built.append(p['path'])
 for p in posts:
     if p.get('legacy') and p['legacy'] != p['path']:
         tgt = f'/{p["path"]}/'
@@ -339,6 +350,6 @@ sit_chips = ''.join(f'<button class="chip" data-s="{k}" aria-pressed="false">{l}
 ebody = f'<section class="hero c-eligibility"><h1><span class="ico">{ic("check",26)}</span>هل أستحق؟</h1><p>اختر وضعك (يمكنك اختيار أكثر من واحد) لنعرض لك الروابط المناسبة. هذه إرشادات عامة، والقرار النهائي دائماً للجهة صاحبة المساعدة.</p><div class="chips" id="sit">{sit_chips}</div></section><p id="ecount" class="cnt" aria-live="polite"></p><div class="stack" id="eres"><p class="empty">اختر وضعك من الأزرار بالأعلى.</p></div><script src="../assets/eligible.js"></script>'
 write('eligibility/index.html', layout('هل أستحق؟', 'اختر وضعك لنعرض لك روابط المساعدات والمنح المناسبة.', ebody, '../', 'eligibility/', 'eligibility')); built.append('eligibility')
 write('404.html', layout('الصفحة غير موجودة', S['description'], '<article class="article"><h1>الصفحة غير موجودة</h1><p><a href="/">العودة للرئيسية</a></p></article>', '/', '404.html'))
-write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{e(u)}</loc></url>' for u in URLS if '404' not in u) + '</urlset>')
+write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{e(u)}</loc>' + (f'<lastmod>{MOD[u]}</lastmod>' if u in MOD else '') + '</url>' for u in URLS if '404' not in u) + '</urlset>')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
 json.dump(built, open(man, 'w')); print('built', len(posts), 'posts,', len(closed), 'closed')
