@@ -8,7 +8,7 @@ function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
 function ssSet(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
 if(location.protocol==="file:")$$('a[href$="/"]').forEach(function(a){a.setAttribute("href",a.getAttribute("href")+"index.html")});
 /* side menu */
-var mq=matchMedia("(min-width:1024px)"),mn=$("#menu"),cl=$("#close"),ov=$("#ov");
+var mq=matchMedia("(min-width:99999px)"),mn=$("#menu"),cl=$("#close"),ov=$("#ov");
 function isOpen(){return mq.matches?root.dataset.sb!=="off":b.classList.contains("open")}
 function setNav(o){
  if(mq.matches){if(o)root.removeAttribute("data-sb");else root.dataset.sb="off";lsSet("sb",o?"":"off")}
@@ -70,12 +70,21 @@ $$("[data-copy]").forEach(function(b){b.addEventListener("click",function(){
  function fb(){var t=d.createElement("textarea");t.value=l;b.appendChild(t);t.select();try{d.execCommand("copy");ok()}catch(x){}b.removeChild(t)}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(ok,fb);else fb();
 })});
-/* عمق المسرح: يميل مع التمرير على الجوال ومع المؤشر على الحاسوب */
-var sg=$(".stage"),sv=navigator.connection&&navigator.connection.saveData;
-if(sg&&!sv&&!matchMedia("(prefers-reduced-motion:reduce)").matches){var tk=0;
- addEventListener("scroll",function(){if(!tk){tk=1;requestAnimationFrame(function(){tk=0;var y=Math.min(window.scrollY,360);if(y<360)sg.style.setProperty("--rx",(y/360*16)+"deg")})}},{passive:true});
- if(matchMedia("(pointer:fine)").matches)sg.parentNode.addEventListener("pointermove",function(e){var r=sg.getBoundingClientRect();sg.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*-14+"deg")});
-}
+var calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* السلايدر: يتحرك لحاله ويتوقف عند اللمس */
+var tr=$(".track");if(tr){var sl=$$(".slide"),dt=$$(".dots i"),at=0,tmr;
+ var paint=function(){var r=tr.getBoundingClientRect().right,b=0,m=1e9;sl.forEach(function(s,i){var g=Math.abs(s.getBoundingClientRect().right-r);if(g<m){m=g;b=i}});at=b;dt.forEach(function(x,i){x.classList.toggle("on",i===b)})};
+ tr.addEventListener("scroll",function(){requestAnimationFrame(paint)},{passive:true});paint();
+ var step=function(){if(d.hidden)return;var n=(at+1)%sl.length;tr.scrollBy({left:sl[n].getBoundingClientRect().right-sl[at].getBoundingClientRect().right,behavior:"smooth"})};
+ var stop=function(){clearInterval(tmr)};if(!calm)tmr=setInterval(step,5000);["pointerdown","touchstart","focusin","wheel"].forEach(function(v){tr.addEventListener(v,stop,{passive:true})})}
+var so=$(".strip .on");if(so&&so.offsetLeft!=null){var sp=so.parentNode,q1=so.getBoundingClientRect(),q2=sp.getBoundingClientRect();sp.scrollLeft+=q1.left+q1.width/2-q2.left-q2.width/2}
+/* انتقال الغلاف من القائمة إلى المنشور */
+function idOf(u){try{return new URL(u).pathname}catch(e){return""}}
+addEventListener("pageswap",function(e){if(!e.viewTransition||!e.activation)return;var to=idOf(e.activation.entry.url),c=$$(".post").filter(function(a){return a.pathname===to&&a.getClientRects().length})[0],w=$(".cv.wide");
+ var t=c?c.querySelector(".cv"):w;if(t)t.style.viewTransitionName="cover";e.viewTransition.finished.finally(function(){if(t)t.style.viewTransitionName=""})});
+addEventListener("pagereveal",function(e){if(!e.viewTransition)return;var act=window.navigation&&navigation.activation,fr=act&&act.from?idOf(act.from.url):"",w=$(".cv.wide"),c=$$(".post").filter(function(a){return a.pathname===fr&&a.getClientRects().length})[0],t=w||(c&&c.querySelector(".cv"));
+ if(!t)return;t.style.viewTransitionName="cover";e.viewTransition.finished.finally(function(){t.style.viewTransitionName=""})});
+var m2=$("#menu2");if(m2)m2.onclick=function(){setNav(!isOpen())};
 /* settings */
 function mark(a,v){$$("[data-"+a+"]").forEach(function(x){x.setAttribute("aria-pressed",(x.dataset[a]||"")===(v||""))})}
 mark("theme",lsGet("theme"));mark("fs",lsGet("fs"));
