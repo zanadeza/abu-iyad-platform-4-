@@ -1,6 +1,6 @@
 ---
 title: "مرض السكري  Diabetes Mellitus "
-section: news
+section: nursing
 org: "شرح الحكيمه ملك نائل أبو مسلم "
 aliases: "مرض السكري "
 logo: /assets/img/IMG-20261213-WA0150.jpg

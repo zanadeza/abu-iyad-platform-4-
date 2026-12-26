@@ -7,6 +7,7 @@ BASE = S['url'].rstrip('/')
 P = {
  'heart': '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
  'brief': '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+ 'steth': '<path d="M5 3H4a1 1 0 0 0-1 1v5a5 5 0 0 0 10 0V4a1 1 0 0 0-1-1h-1M8 14v2a5 5 0 0 0 10 0v-3"/><circle cx="18" cy="11" r="2"/>',
  'card': '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
  'home': '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
  'set': '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
@@ -42,6 +43,7 @@ SEC = [
  ('books', 'الكتب والروايات', 'كتب وروايات سهلة التحميل والتصفح.', 'library', False),
  ('grants', 'المنح الدراسية', 'منح لطلاب التوجيهي والجامعات في قطاع غزة، بروابط التقديم الرسمية.', 'cap', True),
  ('edu', 'الرزم التعليمية', 'رزم تعليمية لطلاب غزة من الصف الأول حتى التوجيهي، للتحميل المباشر.', 'book', False),
+ ('nursing', 'التمريض', 'شروحات وكتب ودورات لطلاب التمريض والتخصصات الطبية.', 'steth', False),
  ('unis', 'الجامعات', 'جامعات قطاع غزة: الروابط الرسمية وطرق الالتحاق والتسجيل.', 'landmark', False),
  ('orgs', 'المؤسسات', 'تعريف بالمؤسسات العاملة وكيف تتواصل معها.', 'build', False),
  ('wallets', 'المحافظ والبنوك', 'شرح فتح واستخدام المحافظ الإلكترونية والبنوك الفلسطينية، مع روابط التحميل والتحديث.', 'card', False),
@@ -231,7 +233,7 @@ for k, t, d, i, o in ALL:
     if gate: chips = '<div class="choices">' + ''.join(f'<button class="chip choice" data-cat="{c}"><b>{t_}</b><small>{s_}</small></button>' for c, t_, s_ in gate) + '</div>'
     gmsg = '<p class="gatemsg" id="gatemsg">اختر نوع الشريحة لعرض الباقات والأسعار.</p>' if gate else ''
     shopnote = f'<div class="note shopnote">{ic("info",20)}<span>قسم المتجر منفصل عن قسم المساعدات: الشراء بينك وبين الموقع مباشرة عبر واتساب، ولا علاقة له بأي مؤسسة إغاثية. نحن غير تابعين للشركات المذكورة، والأسماء والشعارات لأصحابها.</span></div>' if k in SHOPK else ''
-    body = f'<section class="hero c-{k}"><h1><span class="ico">{ic(i,26)}</span>{t}</h1><p>{d}</p>{lsearch}<div class="chips">{chips}</div>{shopnote}{tgbtn() if k in ('news', 'aid', 'grants', 'edu', 'unis') else ""}</section>{payhtml() if k in SHOPK else ""}<div class="none" id="none" hidden>ما في نتائج.</div>{strip}{gmsg}<section class="{"ptiles" if k in TILESEC else "grid"}" id="list"{" data-gate=1" if gate else ""}>{cards}</section>'
+    body = f'<section class="hero c-{k}"><h1><span class="ico">{ic(i,26)}</span>{t}</h1><p>{d}</p>{lsearch}<div class="chips">{chips}</div>{shopnote}{tgbtn() if k in ('news', 'aid', 'grants', 'edu', 'nursing', 'unis') else ""}</section>{payhtml() if k in SHOPK else ""}<div class="none" id="none" hidden>ما في نتائج.</div>{strip}{gmsg}<section class="{"ptiles" if k in TILESEC else "grid"}" id="list"{" data-gate=1" if gate else ""}>{cards}</section>'
     write(f'{k}/index.html', layout(t, d, body, '../', f'{k}/', k, [crumbs([('الرئيسية', BASE + '/'), (t, f'{BASE}/{k}/')])])); built.append(k)
 # الأرشيف
 acards = ''.join(card(p) for p in closed) or '<p class="empty">لا يوجد منشورات مغلقة حالياً.</p>'

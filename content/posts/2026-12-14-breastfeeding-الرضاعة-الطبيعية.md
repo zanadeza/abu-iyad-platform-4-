@@ -1,6 +1,6 @@
 ---
 title: Breastfeeding الرضاعة الطبيعية
-section: news
+section: nursing
 org: الرضاعة الطبيعية
 aliases: Breastfeeding
 close_date: 2039-12-13

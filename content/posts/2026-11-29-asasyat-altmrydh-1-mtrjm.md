@@ -1,6 +1,6 @@
 ---
 title: "اساسيات التمريض 1 مترجم "
-section: edu
+section: nursing
 org: تمريض عام
 category: طبية
 beneficiaries: "جميع طلاب التمريض "

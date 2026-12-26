@@ -1,6 +1,6 @@
 ---
 title: Drug administration إعطاء الأدوية
-section: news
+section: nursing
 org: شرح الحكيمه ملك ابو مسلم
 aliases: Drug administration إعطاء الأدوية
 close_date: 2038-12-15

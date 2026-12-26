@@ -1,6 +1,6 @@
 ---
 title: كتاب التشريح ووظائف الاعضاء 1 مترجم
-section: news
+section: nursing
 org: تمريض عام
 category: تعليمية
 beneficiaries: "جميع طلاب التمريض "

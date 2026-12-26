@@ -1,6 +1,6 @@
 ---
 title: Nasogastic tube الأنبوب الأنفي المعدي
-section: news
+section: nursing
 org: شرح الحكيمه ملك ابو مسلم
 aliases: Nasogastic tube الأنبوب الأنفي المعدي
 close_date: 2038-12-14

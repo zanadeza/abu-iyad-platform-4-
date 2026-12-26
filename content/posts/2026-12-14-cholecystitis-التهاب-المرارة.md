@@ -1,6 +1,6 @@
 ---
 title: Cholecystitis التهاب المرارة
-section: news
+section: nursing
 org: التهاب المرارة
 aliases: Cholecystitis
 logo: /assets/img/IMG-20261213-WA0149.jpg

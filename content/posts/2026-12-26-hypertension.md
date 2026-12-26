@@ -1,6 +1,6 @@
 ---
 title: Hypertension
-section: news
+section: nursing
 org: شرخ الحكيمه ملك ابو مسلم
 aliases: ارتفاع ضغط الدم
 close_date: 2038-12-14

@@ -1,6 +1,6 @@
 ---
 title: كتاب ادويه 2 مترجم
-section: news
+section: nursing
 org: تمريض عام
 category: تعليمية
 beneficiaries: "جميع طلاب التمريض "

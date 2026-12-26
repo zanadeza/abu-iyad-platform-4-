@@ -1,17 +1,17 @@
 /* الألوان: عدّل المتغيرات هنا فقط لتغيير شكل الموقع كله */
 :root{--bg:#f1f8f8;--card:#fff;--ink:#163038;--mute:#53707a;--line:#d3e5e7;--acc:#0b7a75;--onacc:#fff;--soft:#dcf2f0;
 --open:#15803d;--open-bg:#dcfce7;--closed:#c0392b;--closed-bg:#fee2e2;--soon:#b45309;--soon-bg:#fef3c7;
---c-news:#2563eb;--c-aid:#d6336c;--c-jobs:#4f46e5;--c-opportunities:#d97706;--c-orgs:#0b7a75;--c-wallets:#8b3fd9;--c-sims:#0891b2;--c-grants:#15803d;--c-edu:#a16207;--c-topup:#0369a1;--c-books:#c026d3;--c-unis:#1d4ed8;--c-contact:#1f9d55;--c-ai:#d9480f;
+--c-news:#2563eb;--c-aid:#d6336c;--c-jobs:#4f46e5;--c-opportunities:#d97706;--c-orgs:#0b7a75;--c-wallets:#8b3fd9;--c-sims:#0891b2;--c-grants:#15803d;--c-edu:#a16207;--c-nursing:#0f766e;--c-topup:#0369a1;--c-books:#c026d3;--c-unis:#1d4ed8;--c-contact:#1f9d55;--c-ai:#d9480f;
 --g1:#0b7a75;--g2:#2563eb;--sh:0 4px 16px rgba(16,56,64,.08);--sw:272px;--r:14px;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e191c;--card:#15242a;--ink:#e6f2f3;--mute:#93adb3;--line:#25393f;--acc:#2fc4b8;--onacc:#06201e;--soft:#1b3237;
 --open:#5fd391;--open-bg:#16352a;--closed:#ff9a8f;--closed-bg:#3b1f1f;--soon:#ffc266;--soon-bg:#3a2e14;
---c-news:#7aa7ff;--c-aid:#ff8fb3;--c-jobs:#a9a4ff;--c-opportunities:#ffc266;--c-orgs:#4fd6c9;--c-wallets:#c99bff;--c-sims:#67d4ea;--c-grants:#86efac;--c-edu:#fde68a;--c-topup:#7dd3fc;--c-books:#f0abfc;--c-unis:#93c5fd;--c-contact:#6ee7a1;--c-ai:#ffa27a;
+--c-news:#7aa7ff;--c-aid:#ff8fb3;--c-jobs:#a9a4ff;--c-opportunities:#ffc266;--c-orgs:#4fd6c9;--c-wallets:#c99bff;--c-sims:#67d4ea;--c-grants:#86efac;--c-edu:#fde68a;--c-nursing:#5eead4;--c-topup:#7dd3fc;--c-books:#f0abfc;--c-unis:#93c5fd;--c-contact:#6ee7a1;--c-ai:#ffa27a;
 --g1:#0f4f55;--g2:#1d3f8f;--sh:0 4px 16px rgba(0,0,0,.3);color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0e191c;--card:#15242a;--ink:#e6f2f3;--mute:#93adb3;--line:#25393f;--acc:#2fc4b8;--onacc:#06201e;--soft:#1b3237;
 --open:#5fd391;--open-bg:#16352a;--closed:#ff9a8f;--closed-bg:#3b1f1f;--soon:#ffc266;--soon-bg:#3a2e14;
---c-news:#7aa7ff;--c-aid:#ff8fb3;--c-jobs:#a9a4ff;--c-opportunities:#ffc266;--c-orgs:#4fd6c9;--c-wallets:#c99bff;--c-sims:#67d4ea;--c-grants:#86efac;--c-edu:#fde68a;--c-topup:#7dd3fc;--c-books:#f0abfc;--c-unis:#93c5fd;--c-contact:#6ee7a1;--c-ai:#ffa27a;
+--c-news:#7aa7ff;--c-aid:#ff8fb3;--c-jobs:#a9a4ff;--c-opportunities:#ffc266;--c-orgs:#4fd6c9;--c-wallets:#c99bff;--c-sims:#67d4ea;--c-grants:#86efac;--c-edu:#fde68a;--c-nursing:#5eead4;--c-topup:#7dd3fc;--c-books:#f0abfc;--c-unis:#93c5fd;--c-contact:#6ee7a1;--c-ai:#ffa27a;
 --g1:#0f4f55;--g2:#1d3f8f;--sh:0 4px 16px rgba(0,0,0,.3);color-scheme:dark}
-.c-news{--c:var(--c-news)}.c-aid{--c:var(--c-aid)}.c-jobs{--c:var(--c-jobs)}.c-opportunities{--c:var(--c-opportunities)}.c-orgs{--c:var(--c-orgs)}.c-wallets{--c:var(--c-wallets)}.c-sims{--c:var(--c-sims)}.c-grants{--c:var(--c-grants)}.c-edu{--c:var(--c-edu)}.c-topup{--c:var(--c-topup)}.c-books{--c:var(--c-books)}.c-unis{--c:var(--c-unis)}.c-contact{--c:var(--c-contact)}.c-ai{--c:var(--c-ai)}
+.c-news{--c:var(--c-news)}.c-aid{--c:var(--c-aid)}.c-jobs{--c:var(--c-jobs)}.c-opportunities{--c:var(--c-opportunities)}.c-orgs{--c:var(--c-orgs)}.c-wallets{--c:var(--c-wallets)}.c-sims{--c:var(--c-sims)}.c-grants{--c:var(--c-grants)}.c-edu{--c:var(--c-edu)}.c-nursing{--c:var(--c-nursing)}.c-topup{--c:var(--c-topup)}.c-books{--c:var(--c-books)}.c-unis{--c:var(--c-unis)}.c-contact{--c:var(--c-contact)}.c-ai{--c:var(--c-ai)}
 [class*=" c-"],[class^="c-"]{--cs:color-mix(in srgb,var(--c) 15%,transparent)}
 [hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

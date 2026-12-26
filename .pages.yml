@@ -21,6 +21,7 @@ content:
       - {value: wallets, label: المحافظ والبنوك}
       - {value: grants, label: المنح الدراسية}
       - {value: edu, label: الرزم التعليمية}
+      - {value: nursing, label: التمريض}
       - {value: sims, label: شرائح الإنترنت}
       - {value: topup, label: شحن الرصيد وحزم جوال وأوريدو}
       - {value: ai, label: اشتراكات الذكاء الاصطناعي}

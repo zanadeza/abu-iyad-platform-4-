@@ -1,6 +1,6 @@
 ---
 title: Diabetec foot القدم السكري
-section: news
+section: nursing
 org: Diabetec foot
 aliases: القدم السكري
 logo: /assets/img/IMG-20261213-WA0148.jpg
