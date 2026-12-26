@@ -78,6 +78,7 @@ def badge(p):
     return f'<span class="badge {st}" data-status="{st}" data-close="{ds(p.get("close_date"))}">{LBL[st]}</span>' if st else ''
 def md(b):
     h = markdown.markdown(b, extensions=['extra', 'sane_lists'])
+    h = re.sub(r'<p>((?:(?!</p>)[^\u0600-\u06FF])*[A-Za-z](?:(?!</p>)[^\u0600-\u06FF])*)</p>', r'<p dir="ltr">\1</p>', h)  # فقرة إنجليزية بالكامل
     return re.sub(r'src="/?assets/', 'src="@@/assets/', h)
 def autodesc(p):
     # وصف لنتائج البحث: الملخص إن وجد، وإلا أول النص بدون العناوين والصور
@@ -157,6 +158,7 @@ def ptile(p):
         sub = f'<a class="sub" href="https://wa.me/{NUM}?text={quote(msg)}" target="_blank" rel="noopener">{ic("chat",16)}للاشتراك اضغط هنا</a>'
     txt = f'{p["title"]} {p.get("org","")} {p.get("category","")} {p.get("aid","")} {s[1]} {p["id"]}'
     return f'<div class="ptile c-{s[0]}" data-cat="{e(p.get("category",""))}" data-text="{e(txt)}"><a class="pt" href="@@/{p["path"]}/"><span class="av">{av}</span><b>{e(nm)}</b>{price}<span class="pm">{badge(p)}{tg}</span></a>{sub}</div>'
+NURSE = '<p><small>محتوى تعليمي لطلاب التمريض، ولا يغني عن استشارة الطبيب.</small></p>'
 def empty_shop(p): return p['section'] in SHOPK and not (p.get('price1') or p.get('price3') or p.get('price_text'))
 def ptable(items):
     # جدول مقارنة أسعار يتولد من بيانات المنشورات نفسها
@@ -271,9 +273,12 @@ for p in posts:
     s = SD.get(p['section'], SEC[1]); can = f'{BASE}/{p["path"]}/'; st = status(p)
     o = org_of(p); facts = ''
     if p['section'] != 'orgs' and p.get('org'):
-        facts += '<div><dt>' + ('الشركة' if p['section'] in SHOPK else ('المؤلف' if p['section'] == 'books' else 'المؤسسة')) + '</dt><dd>' + (f'<a href="@@/{o["path"]}/">{e(p["org"])}</a>' if o else e(p['org'])) + '</dd></div>'
+        facts += '<div><dt>' + ('الشركة' if p['section'] in SHOPK else ('المؤلف' if p['section'] == 'books' else ('إعداد' if p['section'] == 'nursing' else 'المؤسسة'))) + '</dt><dd>' + (f'<a href="@@/{o["path"]}/">{e(p["org"])}</a>' if o else e(p['org'])) + '</dd></div>'
     facts += ''.join(f'<div><dt>{a}</dt><dd>{e(p[b])}</dd></div>' for a, b in [('نوع المساعدة', 'aid'), ('المستفيدون', 'beneficiaries')] if p.get(b))
-    if p.get('close_date'): facts += f'<div><dt>آخر موعد</dt><dd>{ds(p["close_date"])}</dd></div>'
+    if p.get('close_date') and int(ds(p['close_date'])[:4]) <= NOW.year + 3: facts += f'<div><dt>آخر موعد</dt><dd>{ds(p["close_date"])}</dd></div>'
+    # زر مكرر بنفس الرابط: نعرضه مرة وحدة بنصه الأوضح
+    dup = [b for b in (p.get('buttons') or []) if isinstance(b, dict) and p.get('link') and str(b.get('url')).split('?')[0] == str(p['link']).split('?')[0]]
+    if dup: p['buttons'] = [b for b in p['buttons'] if b not in dup]; p['link_label'] = p.get('link_label') or dup[0].get('label')
     l2 = f'<a class="btn alt" href="{e(p["link2"])}" target="_blank" rel="noopener nofollow">{ic("ext",20)}{e(p.get("link2_label") or "تحديث البيانات")}</a>' if p.get('link2') else ''
     go = f'<div class="go"><a class="btn" href="{e(p["link"])}" target="_blank" rel="noopener nofollow">{ic("ext",20)}{e(p.get("link_label") or "اضغط هنا للانتقال للرابط الرسمي")}</a>{l2}<small>تأكد أن الرابط يطابق الموقع الرسمي للمؤسسة قبل إدخال بياناتك.</small></div>' if p.get('link') else ''
     bx = ''.join(f'<a class="btn alt" href="{e(b.get("url"))}" target="_blank" rel="noopener nofollow">{ic("ext",20)}{e(b.get("label") or "رابط")}</a>' for b in (p.get('buttons') or []) if isinstance(b, dict) and b.get('url'))
@@ -307,7 +312,7 @@ for p in posts:
     lg = f'<div class="olg {org_cls(p)}"><span class="av">{org_av(p)}</span></div>' if (p.get('logo') or p['section'] == 'orgs') else ''
     body = f'''<article class="article c-{s[0]}"><p class="crumb"><a href="@@/">الرئيسية</a> / <a href="@@/{s[0]}/">{s[1]}</a></p><h1>{e(p["title"])}</h1>{lg}
 <div class="meta">{badge(p)}{"<span class='badge tag'>"+e(p["tag"])+"</span>" if p.get("tag") else ""}{"<span>تم التحقق: "+ds(p["verified"])+"</span>" if p.get("verified") else ""}{"<span>نُشر: "+p["date"]+"</span>" if p["date"] != "2000-01-01" else ""}<span>رقم المنشور: {p["id"]}</span></div>
-{closed_note}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"])}</div>{buy}{AD()}{go}{share}{prl}{rl}</article>'''
+{closed_note}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"])}{NURSE if p["section"] == "nursing" and "## اقرأ كمان" in p["body"] else ""}</div>{buy}{AD()}{go}{share}{prl}{rl}</article>'''
     desc = autodesc(p); mod = max(ds(p.get('verified')), p['date'])
     if mod != '2000-01-01': MOD[can] = mod
     art = {'@type': 'Article', 'headline': p['title'], 'description': desc, 'inLanguage': 'ar', 'datePublished': p['date'], 'dateModified': mod,

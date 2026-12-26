@@ -1,8 +1,8 @@
 ---
-title: "مرض السكري  Diabetes Mellitus "
+title: "ملخص مرض السكري لطلاب التمريض: الفحوصات والعلاج والإدارة التمريضية"
 section: nursing
 org: "شرح الحكيمه ملك نائل أبو مسلم "
-aliases: "مرض السكري "
+aliases: "مرض السكري مرض السكري  Diabetes Mellitus"
 logo: /assets/img/IMG-20261213-WA0150.jpg
 close_date: 2030-12-12
 verified: 2026-12-12
@@ -11,10 +11,9 @@ specs:
   - "شرح الحكيمه ملك نائل أبو مسلم "
 short: الحكيمه ملك نائل
 pay: false
+summary: "ملخص السكري لطلاب التمريض بلغة بسيطة: فحوصات FBS وRBS وHbA1c وOGTT، العلاج، والإدارة التمريضية خطوة بخطوة."
 ---
-مرض السكري 
-
-Diabetes Mellitus 
+## ما هو مرض السكري (Diabetes Mellitus)؟
 
 هو مرض استقلابي مزمن يتميز بارتفاع مستوى السكر في الدم نتيجة خلل في إفراز الأنسولين أو في فعاليته 
 
@@ -24,11 +23,9 @@ Is a chronic metabolic disorder characterized by persistent hyperglycemia result
 
 في مرض السكري تفشل العملية لسببين: 
 
-1\. إما البنكرياس ما يفرز أنسولين كفاية. 
+1. إما البنكرياس ما يفرز أنسولين كفاية. 
 
-2\. أو الخلايا تقاوم
-
- الأنسولين. 
+2. أو الخلايا تقاوم الأنسولين. 
 
 فيرتفع السكر بالدم ولا يصل الخلايا وتتضرر الأوعية والأعصاب والكلى والعيون.
 
@@ -36,31 +33,31 @@ Insulin is a hormone secreted by pancreatic beta cells, it allows glucose to ent
 
 هرمون الأنسولين يفرز من خلايا بيتا في البنكرياس، وظيفته هي ادخال الجلوكوز الى الخلايا وخفض مستوى السكر في الدم وتنظيم استقبال الدهون والبروتينات. 
 
-أعراض السكري بشكل عام 
+## أعراض السكري بشكل عام (3P)
 
- P3 :
+- Polyuria كثرة تبول
 
-Polyuria كثرة تبول 
+- Polydipsia عطش شديد
 
-Polydipsia عطش شديد
+- Polyphagia جوع شديد
 
-Polyphagia جوع شديد
+## أنواع مرض السكري
 
-أنواع مرض السكري: 
+### النوع الأول (Type 1 diabetes)
 
-\*Type 1 diabetes:  is an autoimmune disease in which the immune system destroys the beta cells of the pancreas, leading to an absolute deficiency of insulin. 
+Type 1 diabetes:  is an autoimmune disease in which the immune system destroys the beta cells of the pancreas, leading to an absolute deficiency of insulin.
 
 النوع الأول من السكري هو مرض مناعي ذاتي يقوم فيه جهاز المناعة بتدمير خلايا بيتا في البنكرياس المسؤولة عن افراز الأنسولين. 
 
 As a result, the body cannot produce insulin which is essential for glucose it enter cells and provide energy. 
 
- نتيجة ذلك لا يستطيع الجسم إنتاج الأنسولين وهو هرمون ضروري لإدخال الجلوكوز إلى الخلايا لإنتاج الطاقة. 
+نتيجة ذلك لا يستطيع الجسم إنتاج الأنسولين وهو هرمون ضروري لإدخال الجلوكوز إلى الخلايا لإنتاج الطاقة. 
 
 النوع الأول يظهر عند الأطفال والمراهقين يعتمد المريض كلياً على حقن الأنسولين مدى الحياة 
 
 ولا يرتبط بالسمنة أو نمط الحياة. 
 
-. Symptoms: 
+**Symptoms:**
 
 - Polyuria كثرة التبوة
 
@@ -72,7 +69,7 @@ As a result, the body cannot produce insulin which is essential for glucose it e
 
 - hyperglycemia ارتفاع السكر في الدم 
 
-Complications المضاعفات: 
+**Complications المضاعفات:**
 
 أخطر مضاعفة هي DKA  Diabetic ketoacidosis الحماض الكيتوني السكري  
 
@@ -80,7 +77,7 @@ Complications المضاعفات:
 
 Urinary inflammation التهابات في البول خاصة عند النساء. 
 
-\*Type 2 diabetes:  
+### النوع الثاني (Type 2 diabetes)
 
 هو الأكثر شيوعاً يحدث عندما يصبح الجسم مقاوم للأنسولين أو لا ينتج كمية كافيه منه 
 
@@ -92,51 +89,51 @@ It occurs when the body develops insulin resistance or does not produce enough i
 
 العلامات والأعراض تظهر ببطء أو قد لا تظهر في البداية.  
 
-Symptoms:  
+**Symptoms:**
 
-. Frequent urination كثرة التبول 
+- Frequent urination كثرة التبول
 
-. Excessive thirst عطش شديد 
+- Excessive thirst عطش شديد
 
-. Blurred vision تشوش الرؤية 
+- Blurred vision تشوش الرؤية
 
-بجانب بطء التئام الجروح 
-
-. Slow wound healing 
+- Slow wound healing بجانب بطء التئام الجروح
 
 مضاعفات النوع الثاني من
 
- السكري هو Diabetec foot القدم السكري. 
+السكري هو Diabetec foot القدم السكري. 
 
-\*Gestational سكري الحمل:  
+### سكري الحمل (Gestational)
 
- يظهر فترة الحمل وقد يختفي بعد الولادة أو يتحول ل Type 2.
+يظهر فترة الحمل وقد يختفي بعد الولادة أو يتحول ل Type 2.
 
-\*FBS = Fasting Blood Sugar
+## فحوصات السكري
 
--  سكر الصايم
+### FBS: Fasting Blood Sugar
 
-- لطبيعي: 70 - 99
+- سكر الصايم
 
-•يجرى في الصباح والصيام 8 ساعات 
+- الطبيعي: 70 - 99
 
-\*RBS = Random Blood Sugar
+- يجرى في الصباح والصيام 8 ساعات
 
--  سكر عشوائي
+### RBS: Random Blood Sugar
+
+- سكر عشوائي
 
 - الطبيعي:أقل من 140
 
-•يجرى في أي وقت. 
+- يجرى في أي وقت.
 
-\*HbA1c = السكر التراكمي
+### HbA1c: السكر التراكمي
 
--  معدل السكر لآخر 3 شهور
+- معدل السكر لآخر 3 شهور
 
 - الطبيعي: أقل من 5.7%
 
-•هاد أهم فحص ، لأنه يكشف اذا السكر مظبوط ولا لا على المدى الطويل. 
+- هاد أهم فحص ، لأنه يكشف اذا السكر مظبوط ولا لا على المدى الطويل.
 
-\*OGTT = Oral Glucose Tolerance Test
+### OGTT: Oral Glucose Tolerance Test
 
 - تحليل تحمل الجلوكوز
 
@@ -144,15 +141,15 @@ Symptoms:
 
 - شرب ماء مُحلى وبعد ساعتين يتم الفحص، أكتر شيوعاً للحمل. 
 
-\*Medication العلاج
+## العلاج (Medication)
 
-1\. أكل صحي + رياضة + تخفيف وزن علاج أساسي لكل الأنواع 
+1. أكل صحي + رياضة + تخفيف وزن علاج أساسي لكل الأنواع 
 
-2\. حبوب - لـ Type 2:
+2. حبوب - لـ Type 2:
 
 - Metformin: أشهر واحد، بنزل السكر وما بيعمل هبوط
 
-3\. أنسولين - لـ Type 1 ومرات Type 2:
+3. أنسولين - لـ Type 1 ومرات Type 2:
 
 - سريع: قبل الأكل
 
@@ -162,11 +159,9 @@ Symptoms:
 
 الأنسولين يساعد الجلوكوز في الدخول للخلية. 
 
- - Nursing Management
+## الإدارة التمريضية (Nursing Management)
 
-الإدارة التمريضية :
-
-1\. التقييم Assessment:
+### 1. التقييم (Assessment)
 
 - نفحص السكر FBS / RBS + HbA1c
 
@@ -178,7 +173,7 @@ Symptoms:
 
 - نسأل عن الأكل، الأدوية، الالتزام بالأنسولين
 
-2\. التشخيص التمريضي Nursing Diagnosis:
+### 2. التشخيص التمريضي (Nursing Diagnosis)
 
 - خطر انخفاض / ارتفاع السكر
 
@@ -188,7 +183,7 @@ Symptoms:
 
 - عدم توازن السوائل
 
-3\. التدخلات Interventions:
+### 3. التدخلات (Interventions)
 
 - مراقبة السكر بانتظام وقبل الأكل وقبل النوم
 
@@ -200,21 +195,17 @@ Symptoms:
 
 - العناية بالقدم: غسيل وتجفيف، ترطيب، ما نمشي حافي، نفحص بين الأصابع.
 
-- 
-
 - العناية بالجلد والجروح: تعقيم، ومراقبة أي التهاب.
 
 - تشجيع أكل صحي + رياضة خفيفة + شرب مي.
 
-4\. تثقيف المريض Education  أهم نقطة:
+### 4. تثقيف المريض (Education): أهم نقطة
 
 - كيف يفحص السكر بالبيت
 
 - كيف يحقن الأنسولين ويغير مكان الحقن
 
 - علامات انخفاض السكر: رجفة، تعرق، دوخة  
-
-- 
 
 - العناية بالقدم يومياً
 
@@ -225,3 +216,9 @@ Symptoms:
 "السكري من نهاية، الوعي هو البداية 
 
 الوقاية خير من ألف علاج"
+
+## اقرأ كمان
+
+- [مرض السكري: الشرح الكامل](/6961/)
+- [القدم السكري](/7377/)
+- [إعطاء الأدوية](/5390/)

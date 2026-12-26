@@ -1,11 +1,11 @@
 ---
-title: "اساسيات التمريض 1 مترجم "
+title: "كتاب أساسيات التمريض 1 مترجم للتحميل"
 section: nursing
 org: تمريض عام
 category: طبية
 beneficiaries: "جميع طلاب التمريض "
 link: https://drive.google.com/file/d/18TO-tzZVXeQrniA9lU0U6ByyDmCGd31d/view?usp=sharing
-link_label: https://drive.google.com/file/d/18TO-tzZVXeQrniA9lU0U6ByyDmCGd31d/view?usp=sharing
+link_label: "تحميل الكتاب (Google Drive)"
 verified: 2026-11-29
 date: 2026-11-29
 price1: "0"
@@ -13,10 +13,15 @@ specs:
   - >-
     كتاب اساسيات التمريض نظري 1 مترجم لجميع طلاب التمريض في جميع انحاء قطاع غزه
     الكتاب تابع لدكتور يامن قشطه
-buttons:
-  - label: "تحميل "
-    url: https://drive.google.com/file/d/18TO-tzZVXeQrniA9lU0U6ByyDmCGd31d/view
-short: اساسيات التمريض نظري 1 متلارجم
+short: "أساسيات التمريض نظري 1 مترجم"
 pay: false
 tag: مجابه
+summary: "تحميل كتاب أساسيات التمريض النظري 1 مترجم لطلاب التمريض في قطاع غزة، تابع للدكتور يامن قشطه."
 ---
+كتاب أساسيات التمريض النظري 1 مترجم، لجميع طلاب التمريض في قطاع غزة. الكتاب تابع للدكتور يامن قشطه.
+
+## اقرأ كمان
+
+- [العلامات الحيوية](/7421/)
+- [إعطاء الأدوية](/5390/)
+- [الأنبوب الأنفي المعدي](/2802/)

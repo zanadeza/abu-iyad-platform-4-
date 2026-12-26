@@ -1,8 +1,7 @@
 ---
-title: Diabetic foot القدم السكري
+title: "القدم السكري (Diabetic Foot): الأعراض والوقاية وأنواع الغرغرينا"
 section: nursing
-org: Diabetic foot
-aliases: القدم السكري
+aliases: "القدم السكري Diabetic foot القدم السكري"
 logo: /assets/img/IMG-20261213-WA0148.jpg
 close_date: 2042-12-16
 beneficiaries: طلاب التمريض
@@ -11,10 +10,12 @@ date: 2026-12-14
 short: شرح الحكيمه ملك نائل ابو مسلم
 pay: false
 tag: شرح الحكيمه ملك نائل ابو مسلم
+summary: "شرح القدم السكري لطلاب التمريض: الأعراض، الوقاية والعلاج، متى يحدث البتر، وأنواع الغرغرينا الجافة والرطبة والغازية."
+org: "شرح الحكيمه ملك نائل ابو مسلم"
 ---
-Diabetic foot القدم السكري  : 
+## ما هو القدم السكري (Diabetic Foot)؟
 
-• Medical conditions occurs in diabetic patients as a result of nerve damage  (neuropathy), and poor blood circulation  
+Medical conditions occurs in diabetic patients as a result of nerve damage  (neuropathy), and poor blood circulation
 
 هي حالة طبية تحدث عند مرضى السكري نتيجة تلف الأعصاب (اعتلال عصبي)  ، وضعف الدورة الدموية. 
 
@@ -22,45 +23,38 @@ Diabetic foot القدم السكري  :
 
 ضعف الدورة الدموية يمكن أن تقليل في تدفق الدم الى القدمين مما يبطئ عملية الشفاء ويزيد خطر العدوى 
 
-\* Signs and  symptoms  العلامات والأعراض:  
+## العلامات والأعراض (Signs and symptoms)
 
-• Feeling of numbness in the foot  تنميل بالقدم 
+- Feeling of numbness in the foot  تنميل بالقدم 
+- Skin discoloration and temperature تغير لون الجلد والحرارة 
+- Wounds and ulcers that do not heal  جروح وتقرحات لا تلتئم 
+- Swelling تورم في القدم 
+- Pain and cramps in the legs ألم وتشنجات في القدم 
+- inflammation of the accompanied pus إلتهاب مصحوب بصديد 
 
-• Skin discoloration and temperature تغير لون الجلد والحرارة 
+## الوقاية والعلاج (Prevention and treatment)
 
-• Wounds and ulcers that do not heal  جروح وتقرحات لا تلتئم 
+### قبل الاصابة
 
-• Swelling تورم في القدم 
-
-• Pain and cramps in the legs ألم وتشنجات في القدم 
-
-•  inflammation of the accompanied pus إلتهاب مصحوب بصديد 
-
-\*Prevention and treatment الوقاية والعلاج: 
-
-قبل الاصابة /
-
-• Monitoring blood sugar Levels daily مراقبة مستويات السكر يومياً
-
-• Feet checking daily for wounds l فحص القدمين يومياً لمراقبة اي جروح 
-
-•Keeping the feet clean 
+- Monitoring blood sugar Levels daily مراقبة مستويات السكر يومياً
+- Feet checking daily for wounds l فحص القدمين يومياً لمراقبة اي جروح 
+- Keeping the feet clean 
 
 المحافظة على نظافة القدمين 
 
-• Wearing comfortable shoes ارتداء أحذية مريحة 
+- Wearing comfortable shoes ارتداء أحذية مريحة 
 
 عدم الضغط المتواصل على القدم. 
 
-• بتر القدم السكري  Diabetic  foot amputation :  
+## بتر القدم السكري (Diabetic foot amputation)
 
- يحدث عندما تتفاقم حالة القدم إلى درجة لا يمكن فيها إنقاذ الأنسجة المتضررة ويصبح البتر ضروري للحفاظ على صحة المريض. 
+يحدث عندما تتفاقم حالة القدم إلى درجة لا يمكن فيها إنقاذ الأنسجة المتضررة ويصبح البتر ضروري للحفاظ على صحة المريض. 
 
- • موت الأنسجة أو ما يسمى بالغرغرينا gangrene. 
+- موت الأنسجة أو ما يسمى بالغرغرينا gangrene. 
 
-•الغرغرينا أنواع: 
+## أنواع الغرغرينا
 
--   الجافة Dry: نتيجة ضعف الدورة الدموية،تتحول المناطق المصابة الى اللون البني أو الأسود. 
+- الجافة Dry: نتيجة ضعف الدورة الدموية،تتحول المناطق المصابة الى اللون البني أو الأسود.
 
 - الرطبة Wet : نتيجة عدوى بكتيرية في الأنسجة المصابة تظهر بثور وتورم ومظهر رطب ينتشر بسرعة وتكون أخطر من الجافة . 
 
@@ -72,6 +66,12 @@ Diabetic foot القدم السكري  :
 
 يوجد تورم وبثور ورائحة كريهة وألم شديد وفقدان الاحساس بالمنطقة المصابة.
 
-  \* ما تخلي السكر يتحكم فيك، انت اللي تتحكم فيه.... افحص، اعرف، عيش صح،  
+ ما تخلي السكر يتحكم فيك، انت اللي تتحكم فيه.... افحص، اعرف، عيش صح،  
 
 السكري مرض صامت بس صوت التوعية أقوى.
+
+## اقرأ كمان
+
+- [مرض السكري: الشرح الكامل](/6961/)
+- [ملخص مرض السكري](/1094/)
+- [العلامات الحيوية](/7421/)
