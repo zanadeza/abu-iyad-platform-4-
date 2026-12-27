@@ -35,4 +35,4 @@ accounts_public: true
 sims_store: true
 
 # ثواني الانتظار قبل الروابط الخارجية. حط 0 لإيقافه بكل الموقع
-link_wait: 5
+link_wait: 0

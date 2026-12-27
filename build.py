@@ -85,7 +85,7 @@ OPEN = ON and bool(S.get('accounts_public'))  # false: اللوحة وصفحة �
 SBJS = 'window.SB=' + json.dumps(SBC).replace('</', '<\\/') + ';window.SECS=' + json.dumps({k: SD[k][1] for k in ['aid', 'news', 'nursing', 'edu', 'grants', 'unis', 'orgs', 'wallets', 'books', 'sims', 'topup', 'ai']}, ensure_ascii=False)
 SBJ = f'<script>{SBJS}</script>'
 URLS = []; MOD = {}; HEADNEW = []
-NOIDX = {'settings/', 'search/', 'feed/', 'photos/', 'panel/', 'account/', '404.html', 'go/'}  # صفحات خدمية لا تفيد في نتائج قوقل
+NOIDX = {'settings/', 'search/', 'feed/', 'photos/', 'panel/', 'account/', '404.html', 'go/', 'builder/'}  # صفحات خدمية لا تفيد في نتائج قوقل
 WV = 'M0 14c40 0 40-10 80-10s40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10V60H0z'
 BOAT = '<svg class="boat" viewBox="0 0 64 46" aria-hidden="true"><path d="M33 3v27" stroke="#fff" stroke-width="2"/><path d="M35 5c11 6 17 14 19 23H35z" fill="#fff"/><path d="M31 10c-7 5-12 11-14 18h14z" fill="#dbe8ff"/><path d="M4 31h56c-2 8-7 13-13 13H18C11 44 6 39 4 31z" fill="#fff"/><path d="M8 37h49" stroke="#0b57d0" stroke-width="2.4"/></svg>'
 def mast(pre, home):
@@ -101,7 +101,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     can = BASE + '/' + path; URLS.append(can)
     def li(k, t, i, href): return f'<a href="{href}" class="{"on" if cur == k else ""} c-{k}"{f' data-n="{CNT[k]}"' if CNT.get(k) else ""}>{i3("check" if k == "eligibility" else k,22)}<span>{t}</span></a>'
     son = ' on' if cur == 'account' else ''
-    side = (f'<a class="sme{son}" id="sme" href="{pre}account/">{ic("account",24)}<span>تسجيل الدخول أو إنشاء حساب</span></a>' if OPEN else '') + li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + '<a href="#ask" data-ask>' + i3('ask',22) + '<span>اسأل المساعد</span></a>' + li('weather', 'الطقس', 'weather', pre + 'weather/') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
+    side = (f'<a class="sme{son}" id="sme" href="{pre}account/">{ic("account",24)}<span>تسجيل الدخول أو إنشاء حساب</span></a>' if OPEN else '') + li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + '<a href="#ask" data-ask>' + i3('ask',22) + '<span>اسأل المساعد</span></a>' + li('weather', 'الطقس', 'weather', pre + 'weather/') + (li('sites', 'أنشئ موقعك مجاناً', 'sites', pre + 'sites/') if OPEN else '') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
     side += '<p class="gl">الأقسام</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[1:]) + li('archive', 'الأرشيف (المغلقة)', 'archive', pre + 'archive/')
     side += '<p class="gl">المتجر</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SHOP)
     side += '<p class="gl">المزيد</p>' + li('warning', 'احذر من الروابط المزيفة', 'alert', pre + 'warning/') + li('settings', 'الإعدادات', 'set', pre + 'settings/') + li('contact', 'طرق التواصل', 'chat', pre + 'contact/') + li('terms', 'سياسة الاستخدام', 'file', pre + 'terms/') + li('refund', 'الضمان والاسترجاع', 'shield', pre + 'refund/') + li('privacy', 'سياسة الخصوصية', 'shield', pre + 'privacy/') + li('about', 'من نحن', 'info', pre + 'about/')
@@ -114,6 +114,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     dock = ''.join(f'<a href="{pre}{h}"{" class=on aria-current=page" if cur == k else ""}>{i3(k,23,False)}<span>{n}</span></a>' for k, n, h in [('home', 'الرئيسية', ''), ('aid', 'المساعدات', 'aid/'), ('feed', 'الفيد', 'feed/'), ('sims', 'الشرائح', 'sims/')]) + f'<button type="button" id="menu2">{ic("grid",23)}<span>الأقسام</span></button>'
     strip = f'<a href="{pre}"{" class=on" if cur == "home" else ""}>الرئيسية</a>' + ''.join(f'<a href="{pre}{k}/"{" class=on" if cur == k else ""}>{SD[k][1] if k != "topup" else "شحن الرصيد"}</a>' for k in ['aid', 'news', 'nursing', 'edu', 'grants', 'unis', 'orgs', 'wallets', 'books'] + SHOPK_ORDER)
     if HUB: strip = strip.replace(f'<a href="{pre}edu/"', f'<a href="{pre}{HUB}/"{" class=on" if path == HUB + "/" else ""}>كتب التمريض</a><a href="{pre}edu/"', 1).replace(f'<a href="{pre}nursing/" class=on>', f'<a href="{pre}nursing/">' if path == HUB + '/' else f'<a href="{pre}nursing/" class=on>', 1)
+    if OPEN: strip = strip.replace('</a>', '</a>' + f'<a href="{pre}sites/"{" class=on" if cur == "sites" else ""}>أنشئ موقعك</a>', 1)
     strip = strip.replace('</a>', '</a>' + f'<a href="{pre}weather/"{" class=on" if cur == "weather" else ""}>الطقس</a>', 1)
     backbtn = '' if cur == 'home' else f'<a id="back" class="ib" href="{pre}" aria-label="رجوع">{ic("back",22)}<span>رجوع</span></a>'
     mebtn = f'<a class="me" id="me" href="{pre}account/">{ic("account",22)}<span>دخول</span></a>' if OPEN else ''
@@ -361,7 +362,8 @@ def block(k, kind='list', title=None):
     return f'<section class="blk">{head}{inner}</section>'
 WH = [('nursing', 'التمريض'), ('aid', 'المساعدات'), ('news', 'آخر الأخبار'), ('eligibility', 'هل أستحق؟'), ('orgs', 'المؤسسات'), ('wallets', 'المحافظ والبنوك'), ('unis', 'الجامعات'), ('books', 'الكتب والروايات'), ('ai', 'اشتراكات الذكاء'), ('topup', 'شحن الرصيد'), ('sims', 'شرائح الإنترنت'), ('grants', 'المنح الدراسية'), ('edu', 'الرزم التعليمية')]
 WH = WH[1:] + WH[:1]
-SP = dict(aid='food-parcel', news='phone', nursing='vitals', edu='notebook', grants='istanbul', unis='gaza-uni', orgs='tents', wallets='phone-call', books='', ai='laptop', topup='phone', sims='nano-sim', eligibility='child-check')
+if OPEN: WH.insert(1, ('sites', 'أنشئ موقعك'))
+SP = dict(aid='food-parcel', news='phone', nursing='vitals', edu='notebook', grants='istanbul', unis='gaza-uni', orgs='tents', wallets='phone-call', books='', ai='laptop', topup='phone', sites='sites', sims='nano-sim', eligibility='child-check')
 def spic(k): f = 'assets/img/zikola-3-cover.webp' if k == 'books' else f'assets/img/ph/{SP.get(k)}-s.webp'; return f if os.path.exists(f'{R}/{f}') else ''
 apps = ''.join(f'<a href="@@/{k}/" data-n="{CNT.get(k) or ""}"><img src="@@/{spic(k)}" alt="" width="56" height="56" loading="lazy"><span>{n}</span></a>' for k, n in WH)
 # الفيد: كل منشور بملء الشاشة
@@ -395,8 +397,10 @@ latest = f'<section class="blk now"><div class="bh"><h2>آخر المنشورا�
 feedrow = f'<section class="blk"><div class="bh"><h2>الفيد</h2><a href="@@/feed/">افتحه بملء الشاشة{ic("more",16)}</a></div><div class="rail">{"".join(feed_tile(p, n) for n, p in enumerate(FT))}</div></section>'
 links = ''.join(f'<a class="reach" href="{e(S[k])}" target="_blank" rel="noopener">{ic(ico,24)}{l}</a>' for k, ico, l in [('whatsapp_group', 'group', 'مجموعة الواتساب'), ('telegram_channel', 'channel', 'قناة التنبيهات'), ('whatsapp', 'whatsapp', 'راسلنا واتساب'), ('telegram', 'telegram', 'تيليجرام')] if S.get(k))
 bkrow = f'<section class="blk"><div class="bh"><h2>كتب التمريض المترجمة</h2><a href="@@/{HUB}/">كل الكتب ({len(BOOKS)}){ic("more",16)}</a></div><div class="rail bkr">' + ''.join(bktile(p) for p in BOOKS) + '</div></section>' if BOOKS and HUB else ''
+KITL = re.findall(r'^([a-z]+):\{n:"([^"]+)",g:"([^"]+)",ic:"[^"]+",d:"([^"]+)"', open(f'{R}/assets/site/kits.js', encoding='utf8').read(), re.M)
+sitesrow = f'<section class="blk"><div class="bh"><h2>أنشئ موقعك مجاناً</h2><a href="@@/sites/">كل القوالب{ic("more",16)}</a></div><div class="rail ktr">' + ''.join(f'<a href="@@/sites/#{k}"><img src="@@/assets/site/t/{k}.webp" alt="" width="330" height="440" loading="lazy"><b>{n}</b></a>' for k, n, g, d in KITL if k in ('rest', 'store', 'salon', 'cv', 'org', 'craft', 'market', 'links')) + '</div></section>' if OPEN else ''
 home = f'''<h1 class="sr">{S["full_title"]}</h1><section class="slider" aria-label="أبرز المنشورات"><div class="track">{"".join(hero_card(p) for p in slides)}</div><div class="dots" aria-hidden="true">{"".join("<i></i>" for _ in slides)}</div></section>
-<a class="wxh" id="wxh" href="@@/weather/">{ic("weather",40)}<span><b>الطقس الآن</b><small>غزة وكل دول العالم</small></span></a>{latest}<nav class="apps" id="apps" aria-label="عجلة الأقسام">{apps}</nav><div class="open">{gsearch}</div>{feedrow}
+<a class="wxh" id="wxh" href="@@/weather/">{ic("weather",40)}<span><b>الطقس الآن</b><small>غزة وكل دول العالم</small></span></a>{latest}<nav class="apps" id="apps" aria-label="عجلة الأقسام">{apps}</nav><div class="open">{gsearch}</div>{sitesrow}{feedrow}
 {block("aid", "list")}{block("nursing", "list", "شروحات التمريض")}{bkrow}<a class="note" href="@@/warning/">{ic("warning",24)}<span>احذر من الروابط المزيفة. تعرّف كيف تتحقق قبل ما تدخل بياناتك.</span></a>{block("edu", "rail")}{block("news", "list")}{block("sims", "shop")}{block("grants", "rail")}{block("orgs", "logos")}{block("topup", "shop", "شحن الرصيد والحزم")}{block("wallets", "logos")}{block("unis", "logos")}{block("books", "rail")}{block("ai", "shop")}
 <section class="blk"><div class="bh"><h2>خليك على تواصل</h2></div><div class="reaches">{links}</div></section>'''
 home_ld = [{'@type': 'WebSite', 'name': S['title'], 'alternateName': S['full_title'], 'url': BASE + '/', 'inLanguage': 'ar'},
@@ -437,7 +441,7 @@ for k, t, d, i, o in ALL:
     if k in ('sims', 'topup') and cmp_items(k): body += '<section class="rel"><h2>مقارنة الأسعار</h2>' + ptable(cmp_items(k)) + '</section>'
     if k == 'sims' and S.get('sims_store'): body = sims_page() or body
     write(f'{k}/index.html', layout(t, d, body, '../', f'{k}/', k, [crumbs([('الرئيسية', BASE + '/'), (t, f'{BASE}/{k}/')])])); built.append(k)
-FN = {k: n for k, n in WH}
+FN = {k: n for k, n in WH if k != 'sites'}
 fbody = f'''<h1 class="sr">الفيد: كل منشورات {S["title"]}</h1><div class="fd" id="fd"><div class="fsc" id="fsc" tabindex="0" aria-label="المنشورات"></div><nav class="ftb" id="ftb" aria-label="أقسام الفيد"></nav></div>
 <noscript><p>الفيد بحاجة لتفعيل جافاسكربت. <a href="../">ارجع للرئيسية</a></p></noscript>
 <script>window.FEED=''' + json.dumps({'b': BASE, 'w': NUM, 'n': {k: FN[k] for k in SD}, 'ic': {k: PH[k] for k in list(SD) + ['save', 'share', 'chat']}, 'p': [feed_item(p) for p in FEED]}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + f'</script><script src="../assets/feed.js?v={VER}"></script>'
@@ -618,7 +622,47 @@ wbody = f'''<article class="wxp"><h1>الطقس في العالم</h1><div class
 write('weather/index.html', layout('الطقس اليوم في غزة وكل دول العالم', 'حالة الطقس الآن في غزة وفلسطين وكل دول العالم: الحرارة والمطر والريح ساعة بساعة، وتوقعات 9 أيام مع تنبيهات لأهل الخيام.', wbody, '../', 'weather/', 'weather')); built.append('weather')
 write('eligibility/index.html', layout('هل أستحق؟', 'اختر وضعك لنعرض لك روابط المساعدات والمنح المناسبة.', ebody, '../', 'eligibility/', 'eligibility')); built.append('eligibility')
 write('go/index.html', layout('الرابط', 'صفحة الرابط الرسمي.', f'<div id="gopg"><article class="article"><p class="crumb"><a href="@@/">الرئيسية</a></p><h1 id="goh">لحظة...</h1></article></div><section class="blk" id="gomore" hidden><div class="bh"><h2>شوف كمان</h2></div><div class="rail lites">{"".join(post(p, "lite") for p in LAST)}</div></section><noscript><p>هذه الصفحة بحاجة لتفعيل جافاسكربت.</p></noscript>', '../', 'go/', xjs=f'<script src="../assets/go.js?v={VER}"></script>'))
-write('404.html', layout('الصفحة غير موجودة', S['description'], '<article class="article"><h1>الصفحة غير موجودة</h1><p><a href="/">العودة للرئيسية</a></p></article>', '/', '404.html'))
+# مواقع المستخدمين (server/sites.sql): كل موقع إله صفحة ثابتة للمشاركة، والمحتوى بييجي مباشرة من قاعدة البيانات
+SV = zlib.crc32(b''.join(open(f'{R}/assets/site/{f}', 'rb').read() for f in ('site.js', 'site.css', 'kits.js', 'icons.js', 'boot.js', 'builder.js', 'builder.css'))) % 100000
+def shell(t, desc, path, robots='noindex,follow', noscript=''):
+    return f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{e(t)}</title><meta name="description" content="{e(desc)}"><meta name="robots" content="{robots}"><link rel="canonical" href="{BASE}/{path}"><meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{BASE}/{path}"><meta property="og:image" content="{BASE}/assets/og.png"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: {SBC["u"]}; connect-src 'self' {SBC["u"]}; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><link rel="icon" href="/assets/mark.webp"><link rel="stylesheet" href="/assets/site/site.css?v={SV}"></head><body><div id="site" data-u="{e(SBC["u"])}" data-k="{e(SBC["k"])}"></div><noscript><h1>{e(t)}</h1><p>{e(desc)}</p></noscript>{"".join(f'<script src="/assets/site/{f}.js?v={SV}"></script>' for f in ("icons", "kits", "site", "boot"))}</body></html>'''
+if ON:
+    write('s/index.html', shell('موقع على منصة أبو إياد', 'موقع أُنشئ على منصة أبو إياد الرقمية.', 's/')); USITES = None
+    try:
+        import urllib.request
+        q_ = urllib.request.Request(SBC['u'] + '/rest/v1/rpc/sites_list', b'{}', {'apikey': SBC['k'], 'Content-Type': 'application/json'})
+        USITES = json.load(urllib.request.urlopen(q_, timeout=20))
+    except Exception as x: print('sites_list:', type(x).__name__)
+    if USITES is not None:
+        keep = {u['s'] for u in USITES if re.fullmatch(r'[a-z0-9][a-z0-9-]{1,28}[a-z0-9]', u['s'])}
+        for f in glob.glob(f'{R}/s/*/'):
+            if os.path.basename(f[:-1]) not in keep: shutil.rmtree(f)
+        for u in USITES:
+            if u['s'] in keep:
+                os.makedirs(f'{R}/s/{u["s"]}', exist_ok=True); open(f'{R}/s/{u["s"]}/index.html', 'w', encoding='utf8').write(shell(u['n'], u['d'] or u['n'], f's/{u["s"]}/', 'index,follow' if u['i'] else 'noindex,follow'))
+                if u['i']: URLS.append(f'{BASE}/s/{u["s"]}/'); MOD[f'{BASE}/s/{u["s"]}/'] = u['u']
+if ON:
+    import collections
+    gr = collections.OrderedDict()
+    for k, n, g, d in KITL: gr.setdefault(g, []).append((k, n, d))
+    kc = lambda k, n, d: f'<article class="kt" id="{k}"><a href="/s/?demo={k}"><img src="@@/assets/site/t/{k}.webp" alt="شكل قالب {n}" width="330" height="440" loading="lazy"></a><h3>{n}</h3><p>{d}</p><div><a class="btn" href="@@/builder/?kit={k}">استخدمه</a><a class="btn alt" href="/s/?demo={k}">جرّبه</a></div></article>'
+    qa = [('الموقع مجاني فعلاً؟', 'نعم. كل حساب إله موقع واحد كامل مجاناً، ومعه لوحة التحكم والطلبات. الموقع الإضافي مدفوع، والاتفاق عليه بواتساب.'),
+          ('بقدر أعمله من الجوال؟', 'نعم. كل شي بينعمل من الجوال: النصوص والصور والألوان والمنتجات والمنشورات.'),
+          ('شو بيكون رابط موقعي؟', 'رابط باسمك على المنصة، مثل: ' + BASE.split('//')[1] + '/s/my-shop، ومعه باركود جاهز للطباعة.'),
+          ('كيف بتوصلني الطلبات؟', 'كل طلب بينحفظ بلوحة موقعك، والزبون بيقدر يبعتلك نسخة منه بواتساب.'),
+          ('كيف بيدفع الزبون؟', 'بينك وبينه مباشرة، مثل الدفع عند الاستلام أو المحفظة. المنصة ما بتستلم أي مبلغ وما بتاخد نسبة.'),
+          ('موقعي بيظهر بقوقل؟', 'رابطك بيشتغل فوراً مع أي حدا بتبعتله إياه. الظهور بقوقل بيتفعّل بعد مراجعة إدارة المنصة، وقوقل بعدها هو اللي بيقرر.')]
+    body = f'''<section class="kth"><div><h1>موقعك جاهز اليوم، ومن جوالك</h1><p>متجر، مطعم، عيادة، مؤسسة أو صفحة شخصية. اختار القالب، حط معلوماتك، وانشر.</p><p class="kta"><a class="btn" href="#kits">اختار قالبك</a><a class="btn alt" href="@@/builder/">مواقعي</a></p></div><div class="ktf" aria-hidden="true">{"".join(f'<img src="@@/assets/site/t/{k}.webp" alt="" width="330" height="440">' for k in ("craft", "market", "cv"))}</div></section>
+<section class="blk"><h2 class="h">كيف بتعمله</h2><ol class="kst"><li><b>سجّل بإيميلك</b>حساب مجاني على المنصة، وبتأكده من رسالة بتوصلك.</li><li><b>اختار قالب واسم</b>{len(KITL)} قالب جاهز، وكل واحد كامل بأقسامه.</li><li><b>عدّل وانشر</b>بتضغط على الجزء اللي بدك تغيّره، وبتشوف التعديل قدامك.</li></ol></section>
+<section class="blk" id="kits"><h2 class="h">اختار قالبك</h2><div class="kts">{"".join(kc(*x) for l in gr.values() for x in l)}</div></section>
+<section class="blk"><h2 class="h">شو بيطلعلك باللوحة</h2><ul class="kfe">{"".join(f'<li>{ic("check", 22)}<span><b>{a}</b>{b}</span></li>' for a, b in [("منتجات وسلة وطلبات", "صور وأسعار وقياسات وخصومات وأجرة توصيل."), ("منشورات وأخبار", "كل منشور إله صفحة ورابط خاص."), ("تصميم على ذوقك", "الألوان والخطوط وشكل الواجهة والنقشات وترتيب الأقسام."), ("وارد وزيارات", "الطلبات والرسائل بمكان واحد، وعدد زوار كل يوم."), ("رابط وباركود", "شاركه أو اطبعه وعلّقه بالمحل."), ("حقوقك محفوظة", "اسمك وحقوقك بأسفل موقعك، ومعها إنه أُنشئ على منصتنا.")])}</ul></section>
+<section class="blk"><h2 class="h">أسئلة بتتكرر</h2>{"".join(f"<details class='kq'><summary>{a}</summary><p>{b}</p></details>" for a, b in qa)}</section>
+<article class="article" id="terms"><h2>شروط المواقع</h2><ol><li>صاحب الموقع مسؤول لحاله عن المحتوى والمنتجات والأسعار والتعامل مع زباينه. المنصة بتوفر الأداة بس، ومش طرف بأي بيع أو دفع.</li><li>ممنوع انتحال اسم جهة رسمية أو مؤسسة أو شركة أو شخص، وممنوع تجميع تسجيلات مساعدات باسم مؤسسات.</li><li>ممنوع طلب كلمات سر أو رموز تحقق أو أرقام بطاقات من الزوار.</li><li>ممنوع بيع إشي مخالف للقانون، أو نشر محتوى مسيء، أو صور ونصوص ما معك إذن فيها.</li><li>إدارة المنصة بتقدر توقف أي موقع بيخالف الشروط. كل موقع بأسفله زر «بلّغ عن الموقع».</li><li>بيانات الزباين (الاسم والرقم والعنوان) بتستخدمها لتنفيذ الطلب بس، وما بتشاركها مع حدا.</li><li>محتواك إلك. بتقدر تعدله أو توقف نشره أو تحذفه من لوحتك متى ما بدك.</li></ol></article>'''
+    write('sites/index.html', layout('أنشئ موقعك أو متجرك مجاناً', f'اعمل موقع إلكتروني أو متجر أو صفحة شخصية مجاناً من جوالك: {len(KITL)} قالب عربي جاهز مع لوحة تحكم وطلبات بواتساب.', body, '../', 'sites/', 'sites', [crumbs([('الرئيسية', BASE + '/'), ('أنشئ موقعك', BASE + '/sites/')])])); built.append('sites')
+    write('builder/index.html', f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="robots" content="noindex,nofollow"><title>مواقعي | {e(S["title"])}</title><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-{base64.b64encode(hashlib.sha256(SBJS.encode()).digest()).decode()}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: {SBC["u"]}; connect-src 'self' {SBC["u"]}; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>{SBJS}</script><link rel="icon" href="../assets/favicon-32.png"><link rel="stylesheet" href="../assets/site/builder.css?v={SV}"></head><body class="bdy"><div id="bd"><p class="ld">لحظة...</p></div><noscript><p>اللوحة بحاجة لتفعيل جافاسكربت.</p></noscript><div id="toast" role="status"></div>
+{"".join(f'<script src="../assets/{f}.js?v={SV}"></script>' for f in ("auth", "site/icons", "site/kits", "site/site", "site/builder"))}</body></html>'''); built.append('builder')
+write('404.html', layout('الصفحة غير موجودة', S['description'], '<script>var m=/^\\/s\\/([a-z0-9-]{3,30})\\/?$/.exec(location.pathname);if(m)location.replace("/s/?x="+m[1]+location.hash)</script><article class="article"><h1>الصفحة غير موجودة</h1><p><a href="/">العودة للرئيسية</a></p></article>', '/', '404.html'))
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{e(u)}</loc>' + (f'<lastmod>{MOD[u]}</lastmod>' if u in MOD else '') + '</url>' for u in URLS if u[len(BASE) + 1:] not in NOIDX) + '</urlset>')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
 json.dump(built, open(man, 'w')); print('built', len(posts), 'posts,', len(closed), 'closed')

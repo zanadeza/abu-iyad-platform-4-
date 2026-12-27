@@ -1,5 +1,5 @@
 /* صفحة حسابي: دخول، تسجيل، محفوظات، تعليقات، اقتراحات */
-(function(){"use strict";var A=window.AB,d=document,box=d.getElementById("acc"),E=A.esc,root=d.body.dataset.root||"",D=null,q0=new URLSearchParams(location.search).get("next")||"",next=/^\d+$/.test(q0)||q0==="panel"?q0:"",rec=null;
+(function(){"use strict";var A=window.AB,d=document,box=d.getElementById("acc"),E=A.esc,root=d.body.dataset.root||"",D=null,q0=new URLSearchParams(location.search).get("next")||"",next=/^\d+$/.test(q0)||q0==="panel"||q0==="builder"?q0:"",rec=null;
 var ST={pending:"بانتظار الموافقة",approved:"منشور",rejected:"مرفوض",done:"تمت المعالجة"};
 function note(t,bad){var n=d.getElementById("say");if(n){n.textContent=t||"";n.className="say"+(bad?" bad":"")}}
 function go(b,p){b.disabled=true;note("");return p.then(function(x){b.disabled=false;return x},function(e){b.disabled=false;note(A.msg(e),true);return Promise.reject(e)})}
@@ -24,6 +24,7 @@ function bye(){d.getElementById("out").onclick=function(){try{localStorage.remov
 function li(p,x){var t=D[p];return'<li><a href="'+root+p+'/">'+E(t?t.t:"منشور "+p)+"</a>"+(x||"")+"</li>"}
 function draw(u,s){try{localStorage.setItem("ab-sv",JSON.stringify(s.saves))}catch(e){}
  box.innerHTML='<h1>أهلاً '+E(u.name)+"</h1>"+(u.role!=="user"?'<a class="btn" href="'+root+'panel/">افتح لوحة التحكم</a>':"")+'<p id="say" class="say" role="status"></p>'+
+ '<h2>موقعي الإلكتروني</h2><p class="sub">أنشئ متجر أو صفحة لشغلك مجاناً، وعدّلها من جوالك.</p><a class="btn alt2" href="'+root+'builder/">افتح مواقعي</a>'+
  '<h2>المحفوظات ('+s.saves.length+')</h2><ul class="ls">'+(s.saves.map(function(p){return li(p,'<button type="button" data-un="'+p+'">شيلها</button>')}).join("")||'<li class="no">ما حفظت إشي لسا. افتح أي منشور واضغط "احفظ بحسابي".</li>')+"</ul>"+
  '<h2>اقترح منشور أو رابط</h2><form id="sg" class="frm">'+fld("t","شو الموضوع؟","text",'required minlength="3" maxlength="160"')+fld("u","الرابط (إذا في)","url",'dir="ltr" placeholder="https://" maxlength="500"')+'<label class="fl"><span>تفاصيل بتساعدنا</span><textarea name="n" rows="3" maxlength="1000"></textarea></label><button class="btn">ابعت الاقتراح</button></form>'+
  (s.suggestions.length?'<h2>اقتراحاتي</h2><ul class="ls">'+s.suggestions.map(function(x){return"<li><span>"+E(x.title)+"</span><em>"+ST[x.status]+"</em></li>"}).join("")+"</ul>":"")+
@@ -36,5 +37,5 @@ function draw(u,s){try{localStorage.setItem("ab-sv",JSON.stringify(s.saves))}cat
  d.getElementById("sg").onsubmit=function(e){e.preventDefault();var f=e.target;go(f.querySelector(".btn"),A.rpc("suggest",{p_title:f.t.value,p_url:f.u.value,p_note:f.n.value})).then(function(){start();setTimeout(function(){note("وصل اقتراحك، شكراً إلك")},700)},function(){})};
  d.getElementById("nm").onsubmit=function(e){e.preventDefault();var f=e.target;go(f.querySelector(".btn"),A.rpc("set_name",{p_name:f.n.value})).then(start,function(){})};
  var x=d.getElementById("del");if(x)x.onclick=function(){if(x.dataset.ok){go(x,A.fn("bye")).then(function(){A.out();door("in","انحذف حسابك وكل بياناته.")},function(){})}else{x.dataset.ok=1;x.textContent="متأكد؟ اضغط كمان مرة للحذف النهائي"}}}
-A.back().then(function(r){if(r&&r.next)next=/^\d+$|^panel$/.test(r.next)?r.next:"";if(r&&r.ok==="pw"){rec=r.t;door("pw")}else if(r&&r.ok==="confirmed")door("in","تأكد إيميلك. ادخل هلأ.");else if(r&&/bad|google|cancel/.test(r.ok)){door("in");note(r.ok==="google"?"الدخول بحساب Google مش زابط هلأ. ادخل بالإيميل، أو جرّب بعد شوي.":r.ok==="cancel"?"انلغى الدخول بحساب Google.":"الرابط انتهت صلاحيته. اطلب رابط جديد.",true)}else A.ses()?start():door("in")}).catch(function(e){door("in");note(A.msg(e),true)});
+A.back().then(function(r){if(r&&r.next)next=/^\d+$|^(panel|builder)$/.test(r.next)?r.next:"";if(r&&r.ok==="pw"){rec=r.t;door("pw")}else if(r&&r.ok==="confirmed")door("in","تأكد إيميلك. ادخل هلأ.");else if(r&&/bad|google|cancel/.test(r.ok)){door("in");note(r.ok==="google"?"الدخول بحساب Google مش زابط هلأ. ادخل بالإيميل، أو جرّب بعد شوي.":r.ok==="cancel"?"انلغى الدخول بحساب Google.":"الرابط انتهت صلاحيته. اطلب رابط جديد.",true)}else A.ses()?start():door("in")}).catch(function(e){door("in");note(A.msg(e),true)});
 })();
