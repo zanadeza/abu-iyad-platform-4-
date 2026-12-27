@@ -66,10 +66,57 @@ async function check() {
 }
 async function status() {
   if (!TOKEN()) return { step: "token" }; const b = await tg("getMe"); if (!b.ok) return { step: "token", bad: b.error_code ? 1 : 2 };
-  const s = await rpc("svc_tg_state"); return { step: "ok", bot: b.result.username, chats: s.chats, bad: s.bad || "" };
+  const s = await rpc("svc_tg_state"); return { step: "ok", bot: b.result.username, chats: s.chats, bad: s.bad || "", wx: s.conf.wx_off !== "1", sun: gz(sunset(gz(Date.now()).d)).m };
+}
+// ===== نشرة الطقس: الصبح الساعة 7 وعند المغرب بتوقيت غزة =====
+const WXH = { lat: 31.5, lon: 34.47 }, MORN = 7 * 60;
+const gz = (t) => { const o = {}; for (const p of new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Gaza", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t))) o[p.type] = p.value; return { d: `${o.year}-${o.month}-${o.day}`, h: +o.hour, m: +o.hour * 60 + +o.minute }; };
+const plus = (d, n) => new Date(Date.parse(d + "T12:00Z") + n * 864e5).toISOString().slice(0, 10);
+const dn = (d) => new Intl.DateTimeFormat("ar", { weekday: "long", timeZone: "UTC" }).format(new Date(d + "T12:00Z")) + " " + +d.slice(8) + "/" + +d.slice(5, 7);
+// وقت الغروب في غزة (دقيق لدقيقة أو دقيقتين)
+function sunset(d) {
+  const R = Math.PI / 180, day = Date.parse(d + "T12:00Z") / 864e5 + 2440587.5, n = Math.round(day - 2451545), J = n - WXH.lon / 360, M = (357.5291 + 0.98560028 * J) % 360, C = 1.9148 * Math.sin(M * R) + 0.02 * Math.sin(2 * M * R) + 0.0003 * Math.sin(3 * M * R), L = (M + C + 282.9372) % 360, tr = 2451545 + J + 0.0053 * Math.sin(M * R) - 0.0069 * Math.sin(2 * L * R), dl = Math.asin(Math.sin(L * R) * Math.sin(23.44 * R)), w = Math.acos((Math.sin(-0.833 * R) - Math.sin(WXH.lat * R) * Math.sin(dl)) / (Math.cos(WXH.lat * R) * Math.cos(dl))) / R;
+  return (tr + w / 360 - 2440587.5) * 864e5;
+}
+// أي نشرة وقتها هلأ؟ في مهلة 3 ساعات لو تعطل المصدر
+function slot(now) { const g = gz(now), s = sunset(g.d); return g.m >= MORN && g.m < MORN + 180 ? g.d + "-m" : now >= s && now < s + 108e5 ? g.d + "-e" : ""; }
+function sky(c) {
+  const n = /_night/.test(c), b = String(c || "").replace(/_.*/, "");
+  if (b === "clearsky") return n ? ["🌙", "سماء صافية"] : ["☀️", "مشمس"]; if (b === "fair") return n ? ["🌙", "صافٍ غالباً"] : ["🌤️", "مشمس غالباً"];
+  if (b === "partlycloudy") return ["⛅", "غائم جزئياً"]; if (b === "cloudy") return ["☁️", "غائم"]; if (b === "fog") return ["🌫️", "ضباب"]; if (/thunder/.test(b)) return ["⛈️", "عواصف رعدية"];
+  const l = /^light/.test(b) ? 1 : /^heavy/.test(b) ? 2 : 0; if (/sleet/.test(b)) return ["🌨️", "مطر وثلج"]; if (/snow/.test(b)) return ["❄️", "ثلج"];
+  return /showers/.test(b) ? ["🌦️", "زخات مطر" + ["", " خفيفة", " غزيرة"][l]] : /rain/.test(b) ? ["🌧️", "مطر" + ["", " خفيف", " غزير"][l]] : ["🌤️", "متقلب"];
+}
+// ملخص فترة: حرارة وريح ومطر، وأوضح حالة فيها
+function span(ts, a, b) {
+  const x = ts.map((t) => ({ t: Date.parse(t.time), i: t.data.instant.details, n: t.data.next_1_hours || t.data.next_6_hours, six: !t.data.next_1_hours })).filter((t) => t.t >= a && t.t < b); if (x.length < 3) return null;
+  const T = x.map((q) => q.i.air_temperature), R = x.map((q) => q.n?.details?.precipitation_amount || 0), W = x.reduce((p, q) => q.i.wind_speed > p.i.wind_speed ? q : p), sum = R.reduce((p, q) => p + q, 0), wet = x.filter((q, k) => R[k] >= 0.2);
+  const cnt = {}; for (const q of x) { const c = q.n?.summary?.symbol_code; if (c) { const w = sum >= 1 && !/rain|snow|sleet|thunder/.test(c) ? 0.1 : 1; cnt[c] = (cnt[c] || 0) + w; } }
+  return { lo: Math.round(Math.min(...T)), hi: Math.round(Math.max(...T)), w: Math.round(W.i.wind_speed * 3.6), wt: W.t, r: sum, rs: wet[0] && !wet[0].six ? wet[0].t : 0, th: x.some((q) => /thunder/.test(q.n?.summary?.symbol_code || "")), k: sky(Object.entries(cnt).sort((p, q) => q[1] - p[1])[0]?.[0]) };
+}
+const hr = (t) => { const h = gz(t).h; return `${h % 12 || 12} ${h < 4 ? "بالليل" : h < 11 ? "الصبح" : h < 15 ? "الظهر" : h < 18 ? "العصر" : "المسا"}`; }, mm = (x) => (x < 10 ? Math.round(x * 10) / 10 : Math.round(x)) + " ملم";
+const body = (s, night) => [`🌡️ الحرارة: ${night ? `أقلها ${s.lo}°` : `من ${s.lo}° إلى ${s.hi}°`}`, `💨 الريح: حتى ${s.w} كم/س${s.w >= 30 ? `، وأقواها حوالي ${hr(s.wt)}` : ""}`, s.r >= 0.5 ? `☔ المطر: نحو ${mm(s.r)}${s.rs ? `، بيبدأ حوالي ${hr(s.rs)}` : ""}` : "☔ المطر: ما في مطر متوقع"].join("\n");
+function brief(j, now, kind) {
+  const ts = j.properties.timeseries, g = gz(now), at = (d, h) => { const a = Date.parse(`${d}T${String(h).padStart(2, "0")}:00Z`); return a - (gz(a).h - h + (gz(a).d > d ? 24 : 0)) * 36e5; }, tm = plus(g.d, 1);
+  const A = kind === "m" ? [[`طقس اليوم، ${dn(g.d)}`, span(ts, at(g.d, g.h), at(tm, 0))]] : [["الليلة", span(ts, at(g.d, g.h), at(tm, 6)), 1], [`بكرا، ${dn(tm)}`, span(ts, at(tm, 6), at(plus(tm, 1), 0))]];
+  if (A.some((x) => !x[1])) return ""; const all = A.map((x) => x[1]), mx = (f) => Math.max(...all.map(f)), tips = [];
+  if (mx((s) => s.w) >= 40) tips.push("شدّوا حبال الخيام وثبّتوا الشوادر، وابعدوا عن الجدران المتصدّعة"); if (mx((s) => s.r) >= 5) tips.push("ارفعوا الفراش والأكل والأوراق عن الأرض، وافتحوا مجرى للمي حول الخيمة");
+  if (all.some((s) => s.th)) tips.push("وقت الرعد ادخلوا مكان مسقوف، وابعدوا عن الأعمدة والأسلاك"); if (Math.min(...all.map((s) => s.lo)) <= 8) tips.push("دفّوا الأطفال وكبار السن، ولا تشعلوا فحم أو نار داخل خيمة أو غرفة مسكّرة"); if (mx((s) => s.hi) >= 35) tips.push("اشربوا مي كثير، وابعدوا عن الشمس وقت الظهر");
+  return [kind === "m" ? "☀️ <b>صباح الخير</b>" : "🌆 <b>مساء الخير</b>", "📍 غزة", ...A.map(([h, s, n]) => `<b>${h}: ${s.k[1]} ${s.k[0]}</b>\n${body(s, n)}`), ...(tips.length ? ["⛺ <b>انتبهوا:</b>\n" + tips.map((t) => "• " + t).join("\n")] : []), "<i>التوقعات ممكن تتغير، والهبّات أقوى من سرعة الريح المكتوبة. المصدر: MET Norway، رخصة CC BY 4.0</i>"].join("\n\n").replace("\n\n📍", "\n📍");
+}
+async function met() {
+  const r = await fetch(`${env("MET_API") || "https://api.met.no"}/weatherapi/locationforecast/2.0/compact?lat=${WXH.lat}&lon=${WXH.lon}`, { headers: { "User-Agent": "abuiyad1.com/1.0 https://abuiyad1.com/contact/" }, signal: AbortSignal.timeout(10000) }); if (!r.ok) throw new Error("met " + r.status); return r.json();
+}
+const WXU = `${SITE}/weather/`, WXL = "الطقس ساعة بساعة";
+async function weather(conf, now = Date.now()) {
+  const s = conf.wx_off === "1" ? "" : slot(now); if (!s || conf.wx_last === s || new Date(now).getMinutes() % 10 > 1 && conf.wx_try === s) return 0;
+  await rpc("svc_tg_conf", { p_k: "wx_try", p_v: s }); const t = brief(await met(), now, s.slice(-1)); if (!t) throw new Error("short forecast");
+  return rpc("svc_tg_wx", { p_slot: s, p_text: t, p_url: WXU, p_label: WXL });
 }
 const act = {
   status,
+  async wx(d) { await rpc("svc_tg_conf", { p_k: "wx_off", p_v: d.on ? "0" : "1" }); return status(); },
+  async wxtest() { const s = await rpc("svc_tg_state"), me = s.chats.find((c) => c.kind === "me"); if (!me) throw new Bad("tg_rights"); let t; try { t = brief(await met(), Date.now(), gz(Date.now()).h < 14 ? "m" : "e"); } catch { t = ""; } if (!t) throw new Bad("tg_net", 502); const r = await send({ chat: me.chat, text: t, url: WXU, label: WXL }); if (!r.ok) throw new Bad("tg_net", 502); return { ok: true }; },
   async link() {
     const b = await tg("getMe"); if (!b.ok) throw new Bad("tg_token", 502); const c = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, "0")).join("");
     await rpc("svc_tg_conf", { p_k: "tg_code", p_v: `${c}|${Date.now() + 20 * 6e4}` }); const u = "https://t.me/" + b.result.username;
@@ -89,7 +136,7 @@ Deno.serve(async (req) => {
     if (req.method !== "POST") throw new Bad("method", 405); let d; try { d = await req.json(); } catch { throw new Bad("bad_json"); }
     if (d?.action === "tick") {
       const k = req.headers.get("x-tg-key") || ""; if (k.length < 40) throw new Bad("forbidden", 403); const s = await rpc("svc_tg_state"); if (k !== s.conf.tg_key) throw new Bad("forbidden", 403);
-      let n = 0; try { n = await posts(s.conf); } catch (e) { console.error("posts", e.message); } return out({ queued: n, sent: TOKEN() ? await drain() : 0 });
+      let n = 0; try { n = await posts(s.conf); } catch (e) { console.error("posts", e.message); } try { n += await weather(s.conf); } catch (e) { console.error("weather", e.message); } return out({ queued: n, sent: TOKEN() ? await drain() : 0 });
     }
     if (!d || !Object.hasOwn(act, d.action)) throw new Bad("bad_action"); await owner(req); return out(await act[d.action](d));
   } catch (e) { if (!(e instanceof Bad)) console.error(e.message); return out({ error: e instanceof Bad ? e.message : "server" }, e.status || 500); }

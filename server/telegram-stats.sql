@@ -88,6 +88,14 @@ create function public.svc_tg_take() returns json language sql security definer 
 create function public.svc_tg_done(p_id bigint, p_err text, p_wait int default 0) returns void language sql security definer set search_path = '' as $$
   update private.tg_out set sent = (p_err = ''), err = left(p_err, 300), next = case when p_wait > 0 then now() + make_interval(secs => p_wait) else next end where id = p_id $$;
 
+-- نشرة الطقس: كل نشرة (صبح أو مغرب) بتنحط بالدور مرة وحدة بس
+create function public.svc_tg_wx(p_slot text, p_text text, p_url text, p_label text) returns int language plpgsql security definer set search_path = '' as $$
+declare n int; begin
+  insert into private.conf values ('wx_last', p_slot) on conflict (k) do update set v = excluded.v where private.conf.v <> excluded.v; if not found then return 0; end if;
+  insert into private.tg_out(chat, text, url, label) select chat, left(p_text, 3500), p_url, p_label from private.tg_chats where kind <> 'me' and "on"; get diagnostics n = row_count; return n; end $$;
+revoke execute on function public.svc_tg_wx(text,text,text,text) from public, anon, authenticated;
+grant execute on function public.svc_tg_wx(text,text,text,text) to service_role;
+
 -- ===== عدّاد الزيارات: أرقام مجمّعة فقط، بدون عنوان الجهاز أو أي شي عن الشخص =====
 create function public.hit(p_page int, p_new boolean, p_src text) returns void language plpgsql security definer set search_path = '' as $$
 begin
