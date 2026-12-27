@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-jhco.webp
 icon: package
 title: 'الكرتونة الأردنية (المساعدات الأردنية): طريقة الاستلام والتسجيل'
 section: aid

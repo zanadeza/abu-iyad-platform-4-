@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-gulf-charities.webp
 icon: handshake
 id: 27389
 title: مؤسسات خيرية من السعودية والبحرين وعُمان تدعم غزة

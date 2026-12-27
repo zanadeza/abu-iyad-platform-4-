@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-penny-appeal.webp
 icon: coins
 id: 27377
 title: 'بيني أبيل (Penny Appeal) في فلسطين: غذاء ومياه ودعم مستشفيات'

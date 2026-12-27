@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-pchr.webp
 icon: shield-check
 id: 27399
 title: 'المركز الفلسطيني لحقوق الإنسان (PCHR): مساعدة قانونية لأهل غزة'

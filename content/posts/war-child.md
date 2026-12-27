@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-war-child.webp
 icon: student
 id: 27369
 title: 'وور تشايلد (War Child): دعم نفسي وتعليم لأطفال غزة'

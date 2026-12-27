@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-mezan.webp
 icon: scales
 id: 27400
 title: 'مركز الميزان لحقوق الإنسان: محامون وتوثيق في غزة'

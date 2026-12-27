@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-egyptian-rc.webp
 icon: truck
 id: 27385
 title: الهلال الأحمر المصري وقوافل «زاد العزة» إلى غزة

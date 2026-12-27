@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-church-aid.webp
 icon: church
 id: 27374
 title: 'مؤسسات الإغاثة الكنسية في غزة: دان تشيرش إيد وهيكس وكريستيان إيد وغيرها'

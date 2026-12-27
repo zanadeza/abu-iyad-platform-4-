@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-iom.webp
 icon: tent
 id: 27395
 title: 'المنظمة الدولية للهجرة (IOM) في غزة: خيام وشوادر ومواد إيواء'

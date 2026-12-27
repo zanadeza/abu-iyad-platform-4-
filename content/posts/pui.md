@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-pui.webp
 icon: bandaids
 id: 27367
 title: الإغاثة الأولية الدولية (Première Urgence Internationale) في غزة

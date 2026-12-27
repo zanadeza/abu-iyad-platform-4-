@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-humanity-first.webp
 icon: baby-carriage
 id: 27378
 title: 'هيومانيتي فيرست (Humanity First) في غزة: حفاضات ومياه وغذاء'

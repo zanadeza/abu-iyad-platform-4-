@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-ilo-pef.webp
 icon: briefcase
 id: 27392
 title: 'التشغيل الطارئ في غزة: صندوق التشغيل الفلسطيني ومنظمة العمل الدولية'

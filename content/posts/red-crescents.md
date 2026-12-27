@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-red-crescents.webp
 icon: moon
 id: 27390
 title: 'الهلال الأحمر في الدول العربية والاتحاد الدولي: من يساعد غزة وكيف'

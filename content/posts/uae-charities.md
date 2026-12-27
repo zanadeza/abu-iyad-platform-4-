@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-uae-charities.webp
 icon: globe-hemisphere-east
 id: 27387
 title: 'الجمعيات الإماراتية في غزة: دار البر والشارقة الخيرية ودبي الخيرية وخليفة الإنسانية'

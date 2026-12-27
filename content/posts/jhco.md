@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-jhco.webp
 icon: airplane-tilt
 id: 27386
 title: 'الهيئة الخيرية الأردنية الهاشمية: المساعدات الأردنية إلى غزة'

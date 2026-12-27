@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-kuwait-charities.webp
 icon: jar
 id: 27388
 title: 'الجمعيات الكويتية في غزة: النوري والنجاة والهيئة الخيرية والعون المباشر'

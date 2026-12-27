@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-ihh.webp
 icon: bowl-food
 id: 27380
 title: 'هيئة الإغاثة الإنسانية التركية (İHH) في غزة: وجبات وأيتام وخيام'

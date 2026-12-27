@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-ksach-saudi.webp
 icon: hand-coins
 title: 'الحملة السعودية لإغاثة قطاع غزة: رابط التسجيل وتحديث البيانات'
 section: aid

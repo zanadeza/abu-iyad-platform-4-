@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-muslim-charities.webp
 icon: mosque
 id: 27379
 title: مؤسسات إغاثة إسلامية من أمريكا وأوروبا وكندا تعمل لغزة

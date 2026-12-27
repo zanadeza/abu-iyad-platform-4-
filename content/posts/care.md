@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-care.webp
 icon: drop
 id: 27371
 title: 'كير (CARE) في غزة: صحة ومياه ودعم للنساء'

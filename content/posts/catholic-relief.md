@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-catholic-relief.webp
 icon: hand-heart
 title: الإغاثة الكاثوليكية (Catholic Relief Services)
 section: orgs

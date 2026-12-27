@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-moh.webp
 icon: identification-card
 id: 27402
 title: 'وزارة الصحة الفلسطينية: الجرحى والتحويلات والمفقودون في غزة'

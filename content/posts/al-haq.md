@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-al-haq.webp
 icon: gavel
 id: 27401
 title: 'مؤسسة الحق (Al-Haq) وأطباء لحقوق الإنسان: جهات حقوقية تتابع قضايا غزة'

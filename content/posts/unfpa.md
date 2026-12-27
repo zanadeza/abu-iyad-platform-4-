@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-unfpa.webp
 icon: baby
 id: 27393
 title: 'صندوق الأمم المتحدة للسكان (UNFPA) في غزة: للحوامل والنساء'

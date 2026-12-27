@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-fao.webp
 icon: plant
 id: 27391
 title: 'منظمة الأغذية والزراعة (FAO): مساعدات نقدية لمزارعي ومربي المواشي في غزة'

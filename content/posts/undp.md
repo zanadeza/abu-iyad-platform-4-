@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-undp.webp
 icon: crane-tower
 id: 27396
 title: 'برنامج الأمم المتحدة الإنمائي (UNDP) في غزة: ركام ومياه وتشغيل'

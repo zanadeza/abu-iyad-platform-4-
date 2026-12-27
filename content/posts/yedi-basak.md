@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-yedi-basak.webp
 icon: sneaker
 id: 27383
 title: 'جمعية يدي باشاك (Yedi Başak): شفط مياه الخيام وأحذية الأطفال في غزة'

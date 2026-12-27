@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-egycom-form.webp
 icon: tent
 title: 'اللجنة المصرية: رابط تسجيل الأسر التي لم تستفد من مساعداتها سابقاً'
 section: aid

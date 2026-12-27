@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-medical-supply.webp
 icon: syringe
 id: 27403
 title: 'منظمات طبية تموّل مستشفيات غزة: دايركت ريليف وأمريكيرز وغيرهما'

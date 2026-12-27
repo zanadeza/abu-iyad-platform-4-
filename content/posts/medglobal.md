@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-medglobal.webp
 icon: heart
 id: 27364
 title: 'ميدجلوبال (MedGlobal) في غزة: علاج وتغذية للأطفال والحوامل'

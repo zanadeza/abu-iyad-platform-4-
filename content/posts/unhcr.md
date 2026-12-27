@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-unhcr.webp
 icon: map-trifold
 id: 27397
 title: هل تسجّل مفوضية اللاجئين (UNHCR) أهل غزة؟ الفرق بينها وبين الأونروا

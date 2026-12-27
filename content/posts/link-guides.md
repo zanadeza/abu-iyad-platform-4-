@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-link-guides.webp
 icon: link
 id: 27361
 title: 'أدلة روابط المساعدات في غزة: روابط غزة وإمداد غزة وقائمة فضل الدحشان'

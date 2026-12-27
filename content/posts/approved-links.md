@@ -1,4 +1,5 @@
 ---
+logo: assets/img/mosd.webp
 icon: shield-check
 id: 27360
 title: الروابط الرسمية المعتمدة والصفحات الوهمية للمساعدات في غزة

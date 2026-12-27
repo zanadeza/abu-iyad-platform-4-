@@ -1,4 +1,5 @@
 ---
+logo: assets/img/lg-un-women.webp
 icon: users-three
 id: 27394
 title: 'هيئة الأمم المتحدة للمرأة (UN Women) في غزة: نقد ودعم للأرامل والمعيلات'
