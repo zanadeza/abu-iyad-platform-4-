@@ -629,7 +629,7 @@ def shell(t, desc, path, robots='noindex,follow', noscript=''):
 if ON:
     write('s/index.html', shell('موقع على منصة أبو إياد', 'موقع أُنشئ على منصة أبو إياد الرقمية.', 's/')); USITES = None
     try:
-        import urllib.request
+        import urllib.request, glob
         q_ = urllib.request.Request(SBC['u'] + '/rest/v1/rpc/sites_list', b'{}', {'apikey': SBC['k'], 'Content-Type': 'application/json'})
         USITES = json.load(urllib.request.urlopen(q_, timeout=20))
     except Exception as x: print('sites_list:', type(x).__name__)
