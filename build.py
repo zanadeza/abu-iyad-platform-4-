@@ -180,6 +180,7 @@ def card_old(p):
 def org_av(p):
     nm = p.get('org') or p['title']
     if p.get('logo'): return f'<img src="@@/{str(p["logo"]).lstrip("/")}" alt="{e(nm)}" loading="lazy">'
+    if p.get('icon') and f't-{p["icon"]}' in PH: return ic(f't-{p["icon"]}', 44)
     return e(re.sub(r'^ال', '', nm.strip())[:1])
 def org_cls(p): return 'c-' + list(SD)[zlib.crc32((p.get('org') or p['title']).encode()) % len(SD)]
 def org_tile(p):
@@ -191,6 +192,7 @@ def ptile(p):
     nm = p.get('short') or p['title']
     if p.get('logo'): av = org_av(p)
     elif o and o.get('logo'): av = org_av(o)
+    elif p.get('icon'): av = org_av(p)
     else: av = i3(s[0], 44)
     price = ''
     if p.get('price1'): price = f'<span class="pr"><b>{e(p["price1"])} {e(cur)}</b>' + (f' <s>بدل {e(p["old_price"])}</s>' if p.get('old_price') else '') + '</span>'

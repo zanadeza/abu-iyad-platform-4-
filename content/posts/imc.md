@@ -1,4 +1,5 @@
 ---
+icon: hospital
 id: 27362
 title: 'الهيئة الطبية الدولية (International Medical Corps): مستشفياتها الميدانية في غزة'
 section: orgs

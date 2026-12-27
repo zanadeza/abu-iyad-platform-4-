@@ -1,4 +1,5 @@
 ---
+icon: baby-carriage
 id: 27378
 title: 'هيومانيتي فيرست (Humanity First) في غزة: حفاضات ومياه وغذاء'
 section: orgs

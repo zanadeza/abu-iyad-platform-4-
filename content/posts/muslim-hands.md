@@ -1,4 +1,5 @@
 ---
+icon: bread
 id: 27376
 title: 'مسلم هاندز (Muslim Hands) في غزة: خبز ومياه وخيام'
 section: orgs

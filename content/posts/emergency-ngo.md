@@ -1,4 +1,5 @@
 ---
+icon: ambulance
 id: 27366
 title: 'إيميرجنسي (EMERGENCY) الإيطالية: علاج مجاني في غزة'
 section: orgs

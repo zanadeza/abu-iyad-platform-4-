@@ -1,4 +1,5 @@
 ---
+icon: pill
 id: 27363
 title: 'بروجكت هوب (Project HOPE): سبع عيادات مجانية في غزة'
 section: orgs

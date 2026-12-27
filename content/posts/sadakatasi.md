@@ -1,4 +1,5 @@
 ---
+icon: hand-coins
 id: 27382
 title: 'جمعية صدقة طاشي (Sadakataşı) في غزة: وجبات وإفطارات ومياه'
 section: orgs

@@ -1,4 +1,5 @@
 ---
+icon: gender-female
 id: 27372
 title: أكشن إيد (ActionAid) وأليانثا الإسبانية في فلسطين
 section: orgs

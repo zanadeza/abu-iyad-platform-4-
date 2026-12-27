@@ -1,4 +1,5 @@
 ---
+icon: stethoscope
 id: 27365
 title: أطباء العالم (Médecins du Monde / Doctors of the World) في غزة
 section: orgs

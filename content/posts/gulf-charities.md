@@ -1,4 +1,5 @@
 ---
+icon: handshake
 id: 27389
 title: مؤسسات خيرية من السعودية والبحرين وعُمان تدعم غزة
 section: orgs

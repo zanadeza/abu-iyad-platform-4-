@@ -1,4 +1,5 @@
 ---
+icon: users-three
 id: 27394
 title: 'هيئة الأمم المتحدة للمرأة (UN Women) في غزة: نقد ودعم للأرامل والمعيلات'
 section: orgs

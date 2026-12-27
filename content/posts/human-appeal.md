@@ -1,4 +1,5 @@
 ---
+icon: house-line
 id: 27375
 title: 'هيومن أبيل (Human Appeal) في غزة: خيام وأيتام وترميم'
 section: orgs

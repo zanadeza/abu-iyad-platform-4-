@@ -1,4 +1,5 @@
 ---
+icon: first-aid-kit
 id: 27373
 title: 'كاريتاس القدس (Caritas): نقاط طبية ومساعدات نقدية في غزة'
 section: orgs

@@ -1,4 +1,5 @@
 ---
+icon: hand-heart
 title: الإغاثة الكاثوليكية (Catholic Relief Services)
 section: orgs
 org: الإغاثة الكاثوليكية (CRS)

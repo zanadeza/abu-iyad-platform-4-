@@ -1,4 +1,5 @@
 ---
+icon: shield-check
 id: 27399
 title: 'المركز الفلسطيني لحقوق الإنسان (PCHR): مساعدة قانونية لأهل غزة'
 section: orgs

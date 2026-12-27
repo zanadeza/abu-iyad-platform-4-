@@ -1,4 +1,5 @@
 ---
+icon: star-and-crescent
 id: 27384
 title: 'الجمعيات التركية العاملة في غزة: دليل لكل جمعية وموقعها'
 section: orgs

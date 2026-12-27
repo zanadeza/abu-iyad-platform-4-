@@ -1,4 +1,5 @@
 ---
+icon: tree-structure
 id: 27398
 title: كيف تتوزع مساعدات غزة بين المؤسسات؟ شرح أوتشا ومجموعات التنسيق (Clusters)
 section: orgs

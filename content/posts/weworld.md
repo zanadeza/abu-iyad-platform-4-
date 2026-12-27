@@ -1,4 +1,5 @@
 ---
+icon: book-open-text
 id: 27370
 title: 'وي وورلد (WeWorld-GVC): مياه ونظافة ومساحات تعليم في غزة'
 section: orgs

@@ -1,4 +1,5 @@
 ---
+icon: drop
 id: 27371
 title: 'كير (CARE) في غزة: صحة ومياه ودعم للنساء'
 section: orgs

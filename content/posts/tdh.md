@@ -1,4 +1,5 @@
 ---
+icon: person-simple-walk
 id: 27368
 title: 'أرض الإنسان (Terre des hommes): حماية الأطفال في غزة'
 section: orgs

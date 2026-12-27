@@ -1,4 +1,5 @@
 ---
+icon: student
 id: 27369
 title: 'وور تشايلد (War Child): دعم نفسي وتعليم لأطفال غزة'
 section: orgs

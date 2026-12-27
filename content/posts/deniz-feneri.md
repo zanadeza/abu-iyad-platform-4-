@@ -1,4 +1,5 @@
 ---
+icon: cooking-pot
 id: 27381
 title: 'جمعية دنيز فنري (Deniz Feneri): مطابخ في شمال ووسط وجنوب غزة'
 section: orgs
