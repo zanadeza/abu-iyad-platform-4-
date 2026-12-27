@@ -561,12 +561,12 @@ def asksecs(b):
         m = re.match(r'(#{2,4})\s*(.*)', l)
         if m:
             t = '\n'.join(x for x in buf if x); 
-            if t or subs is not None and h: out.append([h, t[:1100]])
+            if t or subs is not None and h: out.append([h, t[:3000]])
             h, buf = re.sub(r'^[^\w]+', '', askline(m[2])).strip(), []
             if len(m[1]) == 2: subs = len(out) if h else None
             elif subs is not None and subs < len(out) and len(out[subs][1]) < 160: out[subs][1] = (out[subs][1] + '\n- ' + h).strip()
         else: buf.append(askline(l))
-    return [x for x in out if x[1]][:16]
+    return [x for x in out if x[1]]
 ask = []
 for p in posts:
     a = p.get('aliases'); a = ' '.join(a) if isinstance(a, list) else (a or ''); shop = p['section'] in SHOPK
@@ -578,7 +578,8 @@ for p in posts:
 for f_ in sorted(os.listdir(f'{R}/content/pages')):
     d_, b_ = read(f'{R}/content/pages/{f_}')
     if f_[:-3] in ('about', 'privacy', 'refund', 'terms', 'warning'): ask.append({'id': f_[:-3], 't': clean(d_.get('title', f_[:-3])), 'u': f_[:-3] + '/', 'k': 'page', 'x': asksecs(b_)})
-write('assets/ask-data.js', 'window.ASK=' + json.dumps({'s': SYN, 'd': ask}, ensure_ascii=False, separators=(',', ':')) + ';')
+TR = yaml.safe_load(open(f'{R}/content/ask.yml', encoding='utf8'))  # تدريب المساعد
+write('assets/ask-data.js', 'window.ASK=' + json.dumps({'s': SYN, 'd': ask, 'w': [[str(k), str(v)] for k, v in TR['words'].items()], 'y': [[x['q'] if isinstance(x['q'], list) else [x['q']], x['a'], x.get('l') or [], x.get('c') or 0] for x in TR['say']], 'g': {str(k): [str(i) for i in v] for k, v in TR['pages'].items()}}, ensure_ascii=False, separators=(',', ':')) + ';')
 chips = '<button class="chip on" data-f="">الكل</button>' + ''.join(f'<button class="chip" data-f="{k}">{t_}</button>' for k, t_, d_, i_, o_ in ALL) + '<button class="chip" data-f="page">الصفحات</button><button class="chip" id="gopen" aria-pressed="false">مفتوح الآن فقط</button>'
 sbody = f'''<section class="hero c-search"><h1><span class="ico">{i3("search",46,False)}</span>البحث في الموقع</h1><p>ابحث بالعربي أو الإنجليزي: اسم مؤسسة، وظيفة، نوع مساعدة، رقم منشور، أو الصق رابطاً للتحقق منه.</p>
 <div class="sbox"><input id="gq" data-gs="page" type="search" placeholder="اكتب للبحث..." aria-label="بحث" autocomplete="off"></div><div class="chips" id="gchips">{chips}</div></section>
