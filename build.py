@@ -32,7 +32,7 @@ e = lambda x: html.escape(str(x if x is not None else ''), quote=True)
 ds = lambda v: str(v)[:10] if v else ''
 PH = json.load(open(f'{R}/icons.json'))  # Phosphor Icons, MIT
 def ic(n, s=22): return f'<svg class="ic" width="{s}" height="{s}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">{PH.get(n) or PH["info"]}</svg>'
-VER = zlib.crc32(b''.join(open(f'{R}/assets/{f}', 'rb').read() for f in ('style.css', 'app.js', 'feed.js', 'auth.js', 'talk.js', 'account.js', 'panel.js', 'panel.css', 'sims.js'))) % 100000  # يجبر المتصفح يجيب التصميم الجديد
+VER = zlib.crc32(b''.join(open(f'{R}/assets/{f}', 'rb').read() for f in ('style.css', 'app.js', 'feed.js', 'auth.js', 'talk.js', 'account.js', 'panel.js', 'panel.css', 'sims.js', 'weather.js'))) % 100000  # يجبر المتصفح يجيب التصميم الجديد
 def i3(k, s=28, lazy=True, vt=''): return ic(k, s)
 def read(p):
     t = open(p, encoding='utf8').read()
@@ -89,7 +89,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     can = BASE + '/' + path; URLS.append(can)
     def li(k, t, i, href): return f'<a href="{href}" class="{"on" if cur == k else ""} c-{k}"{f' data-n="{CNT[k]}"' if CNT.get(k) else ""}>{i3("check" if k == "eligibility" else k,22)}<span>{t}</span></a>'
     son = ' on' if cur == 'account' else ''
-    side = (f'<a class="sme{son}" id="sme" href="{pre}account/">{ic("account",24)}<span>تسجيل الدخول أو إنشاء حساب</span></a>' if OPEN else '') + li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
+    side = (f'<a class="sme{son}" id="sme" href="{pre}account/">{ic("account",24)}<span>تسجيل الدخول أو إنشاء حساب</span></a>' if OPEN else '') + li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + li('weather', 'الطقس', 'weather', pre + 'weather/') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
     side += '<p class="gl">الأقسام</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[1:]) + li('archive', 'الأرشيف (المغلقة)', 'archive', pre + 'archive/')
     side += '<p class="gl">المتجر</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SHOP)
     side += '<p class="gl">المزيد</p>' + li('warning', 'احذر من الروابط المزيفة', 'alert', pre + 'warning/') + li('settings', 'الإعدادات', 'set', pre + 'settings/') + li('contact', 'طرق التواصل', 'chat', pre + 'contact/') + li('terms', 'سياسة الاستخدام', 'file', pre + 'terms/') + li('refund', 'الضمان والاسترجاع', 'shield', pre + 'refund/') + li('privacy', 'سياسة الخصوصية', 'shield', pre + 'privacy/') + li('about', 'من نحن', 'info', pre + 'about/')
@@ -101,6 +101,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     dock = ''.join(f'<a href="{pre}{h}"{" class=on aria-current=page" if cur == k else ""}>{i3(k,23,False)}<span>{n}</span></a>' for k, n, h in [('home', 'الرئيسية', ''), ('aid', 'المساعدات', 'aid/'), ('feed', 'الفيد', 'feed/'), ('sims', 'الشرائح', 'sims/')]) + f'<button type="button" id="menu2">{ic("grid",23)}<span>الأقسام</span></button>'
     strip = f'<a href="{pre}"{" class=on" if cur == "home" else ""}>الرئيسية</a>' + ''.join(f'<a href="{pre}{k}/"{" class=on" if cur == k else ""}>{SD[k][1] if k != "topup" else "شحن الرصيد"}</a>' for k in ['aid', 'news', 'nursing', 'edu', 'grants', 'unis', 'orgs', 'wallets', 'books'] + SHOPK_ORDER)
     if HUB: strip = strip.replace(f'<a href="{pre}edu/"', f'<a href="{pre}{HUB}/"{" class=on" if path == HUB + "/" else ""}>كتب التمريض</a><a href="{pre}edu/"', 1).replace(f'<a href="{pre}nursing/" class=on>', f'<a href="{pre}nursing/">' if path == HUB + '/' else f'<a href="{pre}nursing/" class=on>', 1)
+    strip = strip.replace('</a>', '</a>' + f'<a href="{pre}weather/"{" class=on" if cur == "weather" else ""}>الطقس</a>', 1)
     backbtn = '' if cur == 'home' else f'<a id="back" class="ib" href="{pre}" aria-label="رجوع">{ic("back",22)}<span>رجوع</span></a>'
     mebtn = f'<a class="me" id="me" href="{pre}account/">{ic("account",22)}<span>دخول</span></a>' if OPEN else ''
     ogimg = f'<meta property="og:image" content="{e(img)}">' if img else f'<meta property="og:image" content="{BASE}/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
@@ -379,12 +380,12 @@ feedrow = f'<section class="blk"><div class="bh"><h2>الفيد</h2><a href="@@/
 links = ''.join(f'<a class="reach" href="{e(S[k])}" target="_blank" rel="noopener">{ic(ico,24)}{l}</a>' for k, ico, l in [('whatsapp_group', 'group', 'مجموعة الواتساب'), ('telegram_channel', 'channel', 'قناة التنبيهات'), ('whatsapp', 'whatsapp', 'راسلنا واتساب'), ('telegram', 'telegram', 'تيليجرام')] if S.get(k))
 bkrow = f'<section class="blk"><div class="bh"><h2>كتب التمريض المترجمة</h2><a href="@@/{HUB}/">كل الكتب ({len(BOOKS)}){ic("more",16)}</a></div><div class="rail bkr">' + ''.join(bktile(p) for p in BOOKS) + '</div></section>' if BOOKS and HUB else ''
 home = f'''<h1 class="sr">{S["full_title"]}</h1><section class="slider" aria-label="أبرز المنشورات"><div class="track">{"".join(hero_card(p) for p in slides)}</div><div class="dots" aria-hidden="true">{"".join("<i></i>" for _ in slides)}</div></section>
-{latest}<nav class="apps" id="apps" aria-label="عجلة الأقسام">{apps}</nav><div class="open">{gsearch}</div>{feedrow}
+<a class="wxh" id="wxh" href="@@/weather/">{ic("weather",40)}<span><b>الطقس الآن</b><small>غزة وكل دول العالم</small></span></a>{latest}<nav class="apps" id="apps" aria-label="عجلة الأقسام">{apps}</nav><div class="open">{gsearch}</div>{feedrow}
 {block("aid", "list")}{block("nursing", "list", "شروحات التمريض")}{bkrow}<a class="note" href="@@/warning/">{ic("warning",24)}<span>احذر من الروابط المزيفة. تعرّف كيف تتحقق قبل ما تدخل بياناتك.</span></a>{block("edu", "rail")}{block("news", "list")}{block("sims", "shop")}{block("grants", "rail")}{block("orgs", "logos")}{block("topup", "shop", "شحن الرصيد والحزم")}{block("wallets", "logos")}{block("unis", "logos")}{block("books", "rail")}{block("ai", "shop")}
 <section class="blk"><div class="bh"><h2>خليك على تواصل</h2></div><div class="reaches">{links}</div></section>'''
 home_ld = [{'@type': 'WebSite', 'name': S['title'], 'alternateName': S['full_title'], 'url': BASE + '/', 'inLanguage': 'ar'},
            {'@type': 'Organization', 'name': S['title'], 'url': BASE + '/', 'sameAs': [x for x in [S.get('telegram_channel'), S.get('telegram'), S.get('facebook'), S.get('instagram')] if x]}]
-write('index.html', layout(S['full_title'], S['description'], home, '', '', 'home', home_ld, True))
+write('index.html', layout(S['full_title'], S['description'], home, '', '', 'home', home_ld, True, xjs=f'<script defer src="assets/weather.js?v={VER}"></script>'))
 for k, t, d, i, o in ALL:
     items = sorted([p for p in visible if p['section'] == k], key=lambda p: p.get('order') or 9999)
     if k == 'nursing': items.sort(key=lambda p: bool(p.get('shelf')))
@@ -551,6 +552,16 @@ write('search/index.html', layout('البحث', 'ابحث في كل أقسام �
 SIT = [('family', 'أسرة تحتاج مساعدة غذائية أو نقدية'), ('displaced', 'أسرة نازحة أو في مركز إيواء'), ('pregnant', 'حامل أو مرضعة'), ('child', 'لدي أطفال دون الخامسة'), ('gas', 'أحتاج غاز طهي'), ('tawjihi', 'طالب توجيهي'), ('university', 'طالب جامعي'), ('grad', 'أبحث عن منحة للدراسة بالخارج'), ('wallet', 'أريد محفظة إلكترونية أو بنك')]
 sit_chips = ''.join(f'<button class="chip" data-s="{k}" aria-pressed="false">{l}</button>' for k, l in SIT)
 ebody = f'<section class="hero c-eligibility"><h1><span class="ico">{i3("check",46,False)}</span>هل أستحق؟</h1><p>اختر وضعك (يمكنك اختيار أكثر من واحد) لنعرض لك الروابط المناسبة. هذه إرشادات عامة، والقرار النهائي دائماً للجهة صاحبة المساعدة.</p><div class="chips" id="sit">{sit_chips}</div></section><p id="ecount" class="cnt" aria-live="polite"></p><div class="stack" id="eres"><p class="empty">اختر وضعك من الأزرار بالأعلى.</p></div><script src="../assets/eligible.js"></script>'
+# الطقس لكل دول العالم
+WX = json.load(open(f'{R}/weather.json')); WG = [('ar', 'الدول العربية'), ('as', 'آسيا'), ('eu', 'أوروبا'), ('af', 'أفريقيا'), ('am', 'الأمريكتان'), ('oc', 'أستراليا والمحيط الهادئ')]
+wxl = lambda c: f'<a href="#{c[0]}">{e(c[1])}<small>{e(c[3][0][0])}</small></a>' + ('<span>' + ''.join(f'<a href="#{c[0]}-{n}">{e(x[0])}</a>' for n, x in enumerate(c[3][1:], 1)) + '</span>' if len(c[3]) > 1 and c[2] == 'ar' and c[0] != 'PS' else '')
+wbody = f'''<article class="wxp"><h1>الطقس في العالم</h1><div class="wx-find"><input id="wxq" type="search" placeholder="اكتب اسم مدينة أو دولة" aria-label="ابحث عن مدينة أو دولة" autocomplete="off"><button type="button" class="btn alt" id="wxg">{ic("pin",20)}<span>موقعي</span></button><div id="wxs" class="wx-sug" hidden></div></div>
+<nav class="wx-chips" aria-label="مدن فلسطين">{"".join(f'<a href="#PS{f"-{n}" if n else ""}">{e(x[0].split("،")[0])}</a>' for n, x in enumerate(WX["c"][0][3]))}</nav>
+<section id="wx" aria-live="polite"><div class="wx-now wx-ld"><p>لحظة...</p></div></section><noscript><p>الطقس بحاجة لتفعيل جافاسكربت.</p></noscript>
+<h2 class="h">كل دول العالم</h2><p>اختار الدولة لتشوف طقس عاصمتها أو أكبر مدنها. ولأي مدينة ثانية، اكتب اسمها فوق.</p>{"".join(f'<details class="wx-reg"{" open" if k == "ar" else ""}><summary>{t} <small>({sum(c[2] == k for c in WX["c"])})</small></summary><div>' + "".join("<div>" + wxl(c) + "</div>" for c in WX["c"] if c[2] == k) + "</div></details>" for k, t in WG)}
+<div class="note">{ic("info",20)}<span>هذه توقعات عامة وقد تتغير. سرعة الريح هي المتوسط، والهبّات أقوى منها. في العواصف، تابع تعليمات الدفاع المدني والأرصاد الجوية في بلدك.</span></div></article>
+<script>window.WX={json.dumps(WX, ensure_ascii=False, separators=(",", ":"))}</script><script src="../assets/weather.js?v={VER}"></script>'''
+write('weather/index.html', layout('الطقس اليوم في غزة وكل دول العالم', 'حالة الطقس الآن في غزة وفلسطين وكل دول العالم: الحرارة والمطر والريح ساعة بساعة، وتوقعات 9 أيام مع تنبيهات لأهل الخيام.', wbody, '../', 'weather/', 'weather')); built.append('weather')
 write('eligibility/index.html', layout('هل أستحق؟', 'اختر وضعك لنعرض لك روابط المساعدات والمنح المناسبة.', ebody, '../', 'eligibility/', 'eligibility')); built.append('eligibility')
 write('404.html', layout('الصفحة غير موجودة', S['description'], '<article class="article"><h1>الصفحة غير موجودة</h1><p><a href="/">العودة للرئيسية</a></p></article>', '/', '404.html'))
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{e(u)}</loc>' + (f'<lastmod>{MOD[u]}</lastmod>' if u in MOD else '') + '</url>' for u in URLS if u[len(BASE) + 1:] not in NOIDX) + '</urlset>')
