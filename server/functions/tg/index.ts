@@ -69,7 +69,7 @@ async function status() {
   const s = await rpc("svc_tg_state"); return { step: "ok", bot: b.result.username, chats: s.chats, bad: s.bad || "", wx: s.conf.wx_off !== "1", sun: gz(sunset(gz(Date.now()).d)).m };
 }
 // ===== نشرة الطقس: الصبح الساعة 7 وعند المغرب بتوقيت غزة =====
-const WXH = { lat: 31.5, lon: 34.47 }, MORN = 7 * 60;
+const WXH = { lat: 31.5, lon: 34.47 }, WXR = [["الشمال", 31.53, 34.48], ["دير البلح", 31.42, 34.35], ["خان يونس", 31.35, 34.31], ["رفح", 31.29, 34.26]], MORN = 7 * 60;
 const gz = (t) => { const o = {}; for (const p of new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Gaza", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t))) o[p.type] = p.value; return { d: `${o.year}-${o.month}-${o.day}`, h: +o.hour, m: +o.hour * 60 + +o.minute }; };
 const plus = (d, n) => new Date(Date.parse(d + "T12:00Z") + n * 864e5).toISOString().slice(0, 10);
 const dn = (d) => new Intl.DateTimeFormat("ar", { weekday: "long", timeZone: "UTC" }).format(new Date(d + "T12:00Z")) + " " + +d.slice(8) + "/" + +d.slice(5, 7);
@@ -96,27 +96,33 @@ function span(ts, a, b) {
 }
 const hr = (t) => { const h = gz(t).h; return `${h % 12 || 12} ${h < 4 ? "بالليل" : h < 11 ? "الصبح" : h < 15 ? "الظهر" : h < 18 ? "العصر" : "المسا"}`; }, mm = (x) => (x < 10 ? Math.round(x * 10) / 10 : Math.round(x)) + " ملم";
 const body = (s, night) => [`🌡️ الحرارة: ${night ? `أقلها ${s.lo}°` : `من ${s.lo}° إلى ${s.hi}°`}`, `💨 الريح: حتى ${s.w} كم/س${s.w >= 30 ? `، وأقواها حوالي ${hr(s.wt)}` : ""}`, s.r >= 0.5 ? `☔ المطر: نحو ${mm(s.r)}${s.rs ? `، بيبدأ حوالي ${hr(s.rs)}` : ""}` : "☔ المطر: ما في مطر متوقع"].join("\n");
-function brief(j, now, kind) {
+function brief(j, now, kind, more = []) {
   const ts = j.properties.timeseries, g = gz(now), at = (d, h) => { const a = Date.parse(`${d}T${String(h).padStart(2, "0")}:00Z`); return a - (gz(a).h - h + (gz(a).d > d ? 24 : 0)) * 36e5; }, tm = plus(g.d, 1);
   const A = kind === "m" ? [[`طقس اليوم، ${dn(g.d)}`, span(ts, at(g.d, g.h), at(tm, 0))]] : [["الليلة", span(ts, at(g.d, g.h), at(tm, 6)), 1], [`بكرا، ${dn(tm)}`, span(ts, at(tm, 6), at(plus(tm, 1), 0))]];
-  if (A.some((x) => !x[1])) return ""; const all = A.map((x) => x[1]), mx = (f) => Math.max(...all.map(f)), tips = [];
+  const [ra, rb] = kind === "m" ? [at(g.d, g.h), at(tm, 0)] : [at(tm, 6), at(plus(tm, 1), 0)];
+  const RS = [], reg = more.map(([n, q]) => { let s = null; try { s = q && span(q.properties.timeseries, ra, rb); } catch { /* منطقة ناقصة ما بتوقف النشرة */ } if (s) RS.push(s); return s && `• <b>${n}:</b> ${s.lo}° إلى ${s.hi}°، ريح ${s.w} كم/س، ${s.r >= 0.5 ? "مطر " + mm(s.r) : "بدون مطر"}`; }).filter(Boolean);
+  if (A.some((x) => !x[1])) return ""; const all = [...A.map((x) => x[1]), ...RS], mx = (f) => Math.max(...all.map(f)), tips = [];
   if (mx((s) => s.w) >= 40) tips.push("شدّوا حبال الخيام وثبّتوا الشوادر، وابعدوا عن الجدران المتصدّعة"); if (mx((s) => s.r) >= 5) tips.push("ارفعوا الفراش والأكل والأوراق عن الأرض، وافتحوا مجرى للمي حول الخيمة");
   if (all.some((s) => s.th)) tips.push("وقت الرعد ادخلوا مكان مسقوف، وابعدوا عن الأعمدة والأسلاك"); if (Math.min(...all.map((s) => s.lo)) <= 8) tips.push("دفّوا الأطفال وكبار السن، ولا تشعلوا فحم أو نار داخل خيمة أو غرفة مسكّرة"); if (mx((s) => s.hi) >= 35) tips.push("اشربوا مي كثير، وابعدوا عن الشمس وقت الظهر");
-  return [kind === "m" ? "☀️ <b>صباح الخير</b>" : "🌆 <b>مساء الخير</b>", "📍 غزة", ...A.map(([h, s, n]) => `<b>${h}: ${s.k[1]} ${s.k[0]}</b>\n${body(s, n)}`), ...(tips.length ? ["⛺ <b>انتبهوا:</b>\n" + tips.map((t) => "• " + t).join("\n")] : []), "<i>التوقعات ممكن تتغير، والهبّات أقوى من سرعة الريح المكتوبة. المصدر: MET Norway، رخصة CC BY 4.0</i>"].join("\n\n").replace("\n\n📍", "\n📍");
+  return [kind === "m" ? "☀️ <b>صباح الخير</b>" : "🌆 <b>مساء الخير</b>", "📍 مدينة غزة", ...A.map(([h, s, n]) => `<b>${h}: ${s.k[1]} ${s.k[0]}</b>\n${body(s, n)}`), ...(reg.length ? [`🗺️ <b>باقي القطاع ${kind === "m" ? "اليوم" : "بكرا"}:</b>\n` + reg.join("\n")] : []), ...(tips.length ? ["⛺ <b>انتبهوا:</b>\n" + tips.map((t) => "• " + t).join("\n")] : []), "<i>التوقعات ممكن تتغير، والهبّات أقوى من سرعة الريح المكتوبة. المصدر: MET Norway، رخصة CC BY 4.0</i>"].join("\n\n").replace("\n\n📍", "\n📍");
 }
-async function met() {
-  const r = await fetch(`${env("MET_API") || "https://api.met.no"}/weatherapi/locationforecast/2.0/compact?lat=${WXH.lat}&lon=${WXH.lon}`, { headers: { "User-Agent": "abuiyad1.com/1.0 https://abuiyad1.com/contact/" }, signal: AbortSignal.timeout(10000) }); if (!r.ok) throw new Error("met " + r.status); return r.json();
+async function met(la = WXH.lat, lo = WXH.lon) {
+  const r = await fetch(`${env("MET_API") || "https://api.met.no"}/weatherapi/locationforecast/2.0/compact?lat=${la}&lon=${lo}`, { headers: { "User-Agent": "abuiyad1.com/1.0 https://abuiyad1.com/contact/" }, signal: AbortSignal.timeout(10000) }); if (!r.ok) throw new Error("met " + r.status); return r.json();
+}
+async function bulletin(now, kind) {
+  const [m, ...o] = await Promise.allSettled([met(), ...WXR.map((x) => met(x[1], x[2]))]); if (m.status !== "fulfilled") throw m.reason;
+  return brief(m.value, now, kind, WXR.map((x, i) => [x[0], o[i].value]));
 }
 const WXU = `${SITE}/weather/`, WXL = "الطقس ساعة بساعة";
 async function weather(conf, now = Date.now()) {
   const s = conf.wx_off === "1" ? "" : slot(now); if (!s || conf.wx_last === s || new Date(now).getMinutes() % 10 > 1 && conf.wx_try === s) return 0;
-  await rpc("svc_tg_conf", { p_k: "wx_try", p_v: s }); const t = brief(await met(), now, s.slice(-1)); if (!t) throw new Error("short forecast");
+  await rpc("svc_tg_conf", { p_k: "wx_try", p_v: s }); const t = await bulletin(now, s.slice(-1)); if (!t) throw new Error("short forecast");
   return rpc("svc_tg_wx", { p_slot: s, p_text: t, p_url: WXU, p_label: WXL });
 }
 const act = {
   status,
   async wx(d) { await rpc("svc_tg_conf", { p_k: "wx_off", p_v: d.on ? "0" : "1" }); return status(); },
-  async wxtest() { const s = await rpc("svc_tg_state"), me = s.chats.find((c) => c.kind === "me"); if (!me) throw new Bad("tg_rights"); let t; try { t = brief(await met(), Date.now(), gz(Date.now()).h < 14 ? "m" : "e"); } catch { t = ""; } if (!t) throw new Bad("tg_net", 502); const r = await send({ chat: me.chat, text: t, url: WXU, label: WXL }); if (!r.ok) throw new Bad("tg_net", 502); return { ok: true }; },
+  async wxtest() { const s = await rpc("svc_tg_state"), me = s.chats.find((c) => c.kind === "me"); if (!me) throw new Bad("tg_rights"); let t; try { t = await bulletin(Date.now(), gz(Date.now()).h < 14 ? "m" : "e"); } catch { t = ""; } if (!t) throw new Bad("tg_net", 502); const r = await send({ chat: me.chat, text: t, url: WXU, label: WXL }); if (!r.ok) throw new Bad("tg_net", 502); return { ok: true }; },
   async link() {
     const b = await tg("getMe"); if (!b.ok) throw new Bad("tg_token", 502); const c = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, "0")).join("");
     await rpc("svc_tg_conf", { p_k: "tg_code", p_v: `${c}|${Date.now() + 20 * 6e4}` }); const u = "https://t.me/" + b.result.username;
