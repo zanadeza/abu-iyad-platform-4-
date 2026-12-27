@@ -64,7 +64,7 @@ def autodesc(p):
     if p['title'].strip() not in t[:80]: t = p['title'].strip() + ': ' + t
     return t if len(t) <= 160 else t[:157].rsplit(' ', 1)[0] + '...'
 def fix(h, pre): return h.replace('@@/', pre)
-AD = lambda: (f'<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="{S["adsense_client"]}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>' if S.get('adsense_client') else '')
+AD = lambda: (f'<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="{S["adsense_client"]}" data-ad-slot="{S["adsense_slot"]}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>' if S.get('adsense_client') and S.get('adsense_slot') else '')
 SBC = {'u': str(S.get('supabase_url') or '').rstrip('/'), 'k': S.get('supabase_key') or '', 'g': 1 if S.get('google_login') else 0, 'gc': str(S.get('google_client_id') or ''), 'b': os.environ.get('SITE_BASE') or S['url'].rstrip('/')}
 ON = bool(SBC['u'] and SBC['k'])
 HC = f' data-u="{SBC["u"]}" data-k="{SBC["k"]}"' if ON else ''  # عدّاد الزيارات
@@ -93,7 +93,8 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     side += '<p class="gl">الأقسام</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[1:]) + li('archive', 'الأرشيف (المغلقة)', 'archive', pre + 'archive/')
     side += '<p class="gl">المتجر</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SHOP)
     side += '<p class="gl">المزيد</p>' + li('warning', 'احذر من الروابط المزيفة', 'alert', pre + 'warning/') + li('settings', 'الإعدادات', 'set', pre + 'settings/') + li('contact', 'طرق التواصل', 'chat', pre + 'contact/') + li('terms', 'سياسة الاستخدام', 'file', pre + 'terms/') + li('refund', 'الضمان والاسترجاع', 'shield', pre + 'refund/') + li('privacy', 'سياسة الخصوصية', 'shield', pre + 'privacy/') + li('about', 'من نحن', 'info', pre + 'about/')
-    ads = f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={S["adsense_client"]}" crossorigin="anonymous"></script>' if S.get('adsense_client') else ''
+    ads = f'<meta name="google-adsense-account" content="{S["adsense_client"]}">' if S.get('adsense_client') else ''
+    if ads and path not in NOIDX: ads += f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={S["adsense_client"]}" crossorigin="anonymous"></script>'  # بدون إعلانات على الصفحات الخدمية
     schema = ''
     if ld: schema = '<script type="application/ld+json">' + json.dumps([dict({'@context': 'https://schema.org'}, **x) for x in ld], ensure_ascii=False).replace('</', '<\\/') + '</script>'
     guard = f'<script src="{pre}assets/guard.js"></script>' if S.get('protect', True) else ''
