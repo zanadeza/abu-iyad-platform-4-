@@ -302,6 +302,7 @@ for d in sorted(raw, key=lambda x: (0 if x['date'] <= LEGACY_UNTIL else 1, x['sl
 posts.sort(key=lambda x: (x['date'], str(x.get('at') or '')), reverse=True)
 HUB = next((p['path'] for p in posts if p.get('bookshelf')), '')  # صفحة مكتبة كتب التمريض
 orgs = [p for p in posts if p['section'] == 'orgs']
+OGR = [('med', 'منظمات طبية'), ('child', 'الأطفال والتعليم'), ('un', 'وكالات الأمم المتحدة'), ('gov', 'جهات حكومية'), ('rights', 'مساعدة قانونية وحقوق'), ('arab', 'مؤسسات عربية وهلال أحمر'), ('turkey', 'جمعيات تركية'), ('muslim', 'مؤسسات إسلامية دولية'), ('church', 'مؤسسات كنسية تخدم الجميع'), ('relief', 'إغاثة وتنمية')]
 by_slug = {p['slug']: p for p in orgs}; by_name = {p.get('org'): p for p in orgs if p.get('org')}
 def org_of(p):
     if p['section'] == 'orgs': return None
@@ -342,7 +343,7 @@ def block(k, kind='list', title=None):
         lead = next((p for p in c if wp(p)), c[0]); rest = [p for p in c if p is not lead]; more = rest[4:]; rest = rest[:4]
         inner = f'<div class="split">{big(lead)}<div class="mini-list">{"".join(post(p) for p in rest)}</div></div>' + (f'<div class="rail lites{rv}">{"".join(post(p, "lite") for p in more)}</div>' if more else '')
     elif kind == 'rail': inner = f'<div class="rail{rv}">' + ''.join(post(p, 'tall') for p in c) + '</div>'
-    elif kind == 'logos': inner = f'<div class="rail logos{rv}">' + ''.join(org_tile(p) for p in c) + '</div>'
+    elif kind == 'logos': c = [p for p in c if not p.get('group')]; inner = f'<div class="rail logos{rv}">' + ''.join(org_tile(p) for p in c) + '</div>'
     elif kind == 'shop': inner = f'<div class="rail{rv}">' + ''.join(ptile(p) for p in [x for x in c if not empty_shop(x)]) + '</div>'
     return f'<section class="blk">{head}{inner}</section>'
 WH = [('nursing', 'التمريض'), ('aid', 'المساعدات'), ('news', 'آخر الأخبار'), ('eligibility', 'هل أستحق؟'), ('orgs', 'المؤسسات'), ('wallets', 'المحافظ والبنوك'), ('unis', 'الجامعات'), ('books', 'الكتب والروايات'), ('ai', 'اشتراكات الذكاء'), ('topup', 'شحن الرصيد'), ('sims', 'شرائح الإنترنت'), ('grants', 'المنح الدراسية'), ('edu', 'الرزم التعليمية')]
@@ -401,7 +402,10 @@ for k, t, d, i, o in ALL:
     if o: chips += '<button class="chip open-only" aria-pressed="false">مفتوح الآن فقط</button>'
     cards = ''.join(card(p) + (AD() if n == 3 else '') for n, p in enumerate(items)) or '<p class="empty">لا يوجد منشورات بهذا القسم حالياً.</p>'
     if k in TILESEC: cards = ''.join(ptile(p) for p in items) or '<p class="empty">لا يوجد منشورات بهذا القسم حالياً.</p>'
-    strip = '<h2 class="h">المؤسسات</h2><section class="orgs">' + ''.join(org_tile(p) for p in orgs) + '</section>' if orgs and k in ('aid', 'orgs') else ''
+    main_orgs = [p for p in orgs if not p.get('group')]
+    strip = '<h2 class="h">المؤسسات</h2><section class="orgs">' + ''.join(org_tile(p) for p in main_orgs) + '</section>' if orgs and k in ('aid', 'orgs') else ''
+    if k == 'aid' and orgs: strip += f'<a class="note" href="@@/orgs/">{ic("more",24)}<span>كل المؤسسات العاملة في غزة: {len(orgs)} صفحة مقسمة حسب نوع الخدمة.</span></a>'
+    if k == 'orgs': strip += ''.join(f'<h2 class="h">{t}</h2><section class="orgs">' + ''.join(org_tile(p) for p in orgs if p.get('group') == g) + '</section>' for g, t in OGR if any(p.get('group') == g for p in orgs))
     if k == 'orgs' and orgs: cards = ''
     wl = [p for p in visible if p['section'] == 'wallets']
     if k == 'wallets' and wl:
