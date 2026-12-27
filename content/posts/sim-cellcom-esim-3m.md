@@ -1,6 +1,7 @@
 ---
 title: 'Cellcom (سلكوم): شريحة إلكترونية (eSIM) – 3 شهور'
 section: sims
+store: false
 org: Cellcom (سلكوم)
 logo: assets/img/cellcom.webp
 category: eSIM

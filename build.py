@@ -32,7 +32,7 @@ e = lambda x: html.escape(str(x if x is not None else ''), quote=True)
 ds = lambda v: str(v)[:10] if v else ''
 PH = json.load(open(f'{R}/icons.json'))  # Phosphor Icons, MIT
 def ic(n, s=22): return f'<svg class="ic" width="{s}" height="{s}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">{PH.get(n) or PH["info"]}</svg>'
-VER = zlib.crc32(b''.join(open(f'{R}/assets/{f}', 'rb').read() for f in ('style.css', 'app.js', 'feed.js', 'auth.js', 'talk.js', 'account.js', 'panel.js', 'panel.css'))) % 100000  # يجبر المتصفح يجيب التصميم الجديد
+VER = zlib.crc32(b''.join(open(f'{R}/assets/{f}', 'rb').read() for f in ('style.css', 'app.js', 'feed.js', 'auth.js', 'talk.js', 'account.js', 'panel.js', 'panel.css', 'sims.js'))) % 100000  # يجبر المتصفح يجيب التصميم الجديد
 def i3(k, s=28, lazy=True, vt=''): return ic(k, s)
 def read(p):
     t = open(p, encoding='utf8').read()
@@ -215,6 +215,50 @@ def ptable(items):
     def keep(m): return '<tr>' + ''.join(c for n, c in enumerate(re.findall(r'<td>.*?</td>', m.group(1))) if n not in drop) + '</tr>'
     return '<div class="cmpw"><table class="cmp"><thead><tr>' + ''.join(f'<th>{h}</th>' for n, h in enumerate(heads) if n not in drop) + '</tr></thead><tbody>' + re.sub(r'<tr>(.*?)</tr>', keep, rows) + '</tbody></table></div>'
 def cmp_items(k): return sorted([x for x in visible if x['section'] == k and x.get('price1')], key=lambda x: float(x['price1']) if re.fullmatch(r'\d+(\.\d+)?', str(x['price1'])) else 9999)
+# صفحة متجر الشرائح
+SIMC = {'cellcom': ('سلكوم', '#7a2fd0'), 'wecom': ('ويكوم', '#c92800'), 'hot-mobile': ('هوت موبايل', '#23232b'), 'pelephone': ('بيليفون', '#1526cf'), 'partner': ('بارتنر', '#0a756d'), 'aloha': ('ألوها', '#1f2e74'), '019-mobile': ('019 موبايل', '#b3142e'), 'rami-levy': ('رامي ليفي', '#a1186b')}
+SIMREN = lambda sp, k: next((re.sub(r'\D', '', x.split(':', 1)[1]) for x in sp if x.startswith(k + ':')), '')
+def sims_page():
+    it = []
+    for p in visible:
+        if p['section'] != 'sims' or p.get('store') is False or not re.fullmatch(r'\d+(\.\d+)?', str(p.get('price1') or '')): continue
+        sp = [str(x) for x in ([p['specs']] if isinstance(p.get('specs'), str) else p.get('specs') or [])]; tx = p['title'] + ' ' + str(p.get('org', '')) + ' ' + ' '.join(sp)
+        c = re.sub(r'\.\w+$', '', str(p.get('logo') or '').split('/')[-1]); c = c if c in SIMC else next((k for k, v in SIMC.items() if v[0] in tx or k.split('-')[0] in tx.lower()), '')
+        if not c: continue
+        gb = re.search(r'(\d+)\s*(?:جيجا|GB)', ' '.join(sp) + ' ' + p['title'], re.I); pr = float(p['price1'])
+        it.append(dict(p=p, c=c, n=SIMC[c][0], gb=int(gb.group(1)) if gb else 0, pr=int(pr) if pr == int(pr) else pr, pl=not re.search(r'eSIM|إلكترون', str(p.get('category', '')) + p['title'], re.I), m=3 if re.search(r'المدة:\s*3|–\s*3 شهور', ' '.join(sp) + ' ' + p['title']) else 1, r=SIMREN(sp, 'التجديد كل شهر'), r3=SIMREN(sp, 'تجديد 3 شهور')))
+    it.sort(key=lambda x: (x['pr'], -x['gb']))
+    if len(it) < 3: return ''
+    wa = lambda t: f'https://wa.me/{NUM}?text={quote(t)}'
+    ty = lambda x: 'شريحة بلاستيك' if x['pl'] else 'شريحة إلكترونية eSIM'
+    order = lambda x: wa(f'مرحباً، بدي أطلب: {x["p"]["title"]}\nالسعر: {x["pr"]} شيكل\n{BASE}/{x["p"]["path"]}/')
+    big = lambda x: f'<b class="gb"><i>{x["gb"]}</i> جيجا</b>' if x['gb'] else '<b class="gb"><i>3</i> شهور</b>'
+    per = lambda x: ('لثلاثة شهور، يعني نحو ' + str(round(x['pr'] / 3)) + ' بالشهر') if x['m'] == 3 else 'شامل الشريحة وأول شهر'
+    pick = []
+    for f, w in ((lambda x: not x['pl'] and x['gb'] == 500, 'الأرخص مع 500 جيجا'), (lambda x: x['pl'] and x['c'] == 'wecom', 'أرخص تجديد'), (lambda x: x['m'] == 3, '3 شهور مرة وحدة'), (lambda x: x['pl'] and x['c'] == 'cellcom', 'شريحة جديدة')):
+        x = next((x for x in it if f(x) and x not in [q for q, _ in pick]), None)
+        if x: pick.append((x, w))
+    offer = ''.join(f'<li class="of" style="--k:{SIMC[x["c"]][1]}"><div class="oh"><img src="@@/assets/img/{x["c"]}.webp" alt="" width="52" height="52"><div><b>{x["n"]}</b><small>{"شريحة بلاستيك" if x["pl"] else "شريحة eSIM"}</small></div><em>{w}</em></div>{big(x)}<div class="ob"><div><strong>{x["pr"]} شيكل</strong><small>{per(x)}</small></div><a href="{order(x)}" target="_blank" rel="noopener">اطلبها</a></div></li>' for x, w in pick)
+    def chips_(x):
+        l = ([f'التجديد {x["r"]} شيكل'] if x['r'] else []) + ([f'3 شهور بـ{x["r3"]} شيكل'] if x['r3'] else []) + (['اسأل عن حجم الحزمة'] if not x['gb'] else [])
+        return '<ul class="sf">' + ''.join(f'<li>{y}</li>' for y in l) + '</ul>' if l else ''
+    cos = [c for c in SIMC if any(x['c'] == c for x in it)]
+    card = ''.join(f'<li class="sc" style="--k:{SIMC[x["c"]][1]}" data-t="{"p" if x["pl"] else "e"}" data-c="{x["c"]}" data-g="{x["gb"]}" data-p="{x["pr"]}"><a class="si" href="@@/{x["p"]["path"]}/"><img src="@@/assets/img/{x["c"]}.webp" alt="" loading="lazy" width="46" height="46"><span><b>{x["n"]}</b><small>{ty(x)}</small></span></a>{big(x)}{chips_(x)}<div class="sp"><strong>{x["pr"]} <small>شيكل، {"شهر" if x["m"] == 1 else "3 شهور"}</small></strong><a href="@@/{x["p"]["path"]}/">التفاصيل</a><a class="so" href="{order(x)}" target="_blank" rel="noopener">{ic("whatsapp",20)}اطلبها</a></div></li>' for x in it)
+    ren = [x for x in it if x['r']]; ren.sort(key=lambda x: int(x['r']))
+    rens = ''.join(f'<label class="rr" style="--k:{SIMC[x["c"]][1]}"><input type="radio" name="rn" value="{x["n"]}، شهر بـ{x["r"]} شيكل"><img src="@@/assets/img/{x["c"]}.webp" alt="" loading="lazy" width="38" height="38"><span>{x["n"]}</span><b>{x["r"]} شيكل<small>شهر</small></b></label>' + (f'<label class="rr" style="--k:{SIMC[x["c"]][1]}"><input type="radio" name="rn" value="{x["n"]}، 3 شهور بـ{x["r3"]} شيكل"><img src="@@/assets/img/{x["c"]}.webp" alt="" loading="lazy" width="38" height="38"><span>{x["n"]}</span><b>{x["r3"]} شيكل<small>3 شهور</small></b></label>' if x['r3'] else '') for x in ren)
+    lo = min(x['pr'] for x in it if x['m'] == 1)
+    return f'''<div class="store"><header class="sthd"><h1>شرائح الإنترنت</h1><p>إنترنت من {lo} شيكل بالشهر. شرائح جديدة ومفعّلة، والطلب عبر واتساب.</p></header>
+<section aria-label="عروض مميزة"><ul class="ofs" id="ofs">{offer}</ul><div class="dots" id="dots" aria-hidden="true"></div></section>
+<h2>ماذا تحتاج؟</h2><nav class="need"><a href="#list" data-go="e"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h9v9H4zM19 4h9v9h-9zM4 19h9v9H4zM19 19h4v4h-4zM25 24h3v4h-6v-3h3z"/></svg><b>شريحة إلكترونية</b><small>eSIM تصلك برمز QR</small></a><a href="#list" data-go="p"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 3h12l6 6v20H7zM11 15v9h10v-9z"/></svg><b>شريحة بلاستيك</b><small>جديدة ومفعّلة شهر</small></a><a href="#renew"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5a11 11 0 0 1 9 4.700V5h3v10H18v-3h5a8 8 0 1 0 1 6h3A11 11 0 1 1 16 5z"/></svg><b>تجديد شريحتي</b><small>من {min(int(x["r"]) for x in ren)} شيكل بالشهر</small></a><a href="#net"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 21h5v7H4zM13.500 14h5v14h-5zM23 5h5v23h-5z"/></svg><b>أي شبكة أختار؟</b><small>قبل ما تشتري</small></a></nav>
+<h2 id="list">كل الباقات</h2><div class="seg" role="group" aria-label="نوع الشريحة"><button type="button" data-t="" aria-pressed="true">الكل</button><button type="button" data-t="e" aria-pressed="false">إلكترونية</button><button type="button" data-t="p" aria-pressed="false">بلاستيك</button></div>
+<div class="cos" role="group" aria-label="الشركة"><button type="button" data-c="" aria-pressed="true">كل الشركات</button>{"".join(f'<button type="button" data-c="{c}" aria-pressed="false"><img src="@@/assets/img/{c}.webp" alt="" width="24" height="24">{SIMC[c][0]}</button>' for c in cos)}</div>
+<div class="srt"><p id="cnt" role="status"></p><label>رتّب حسب <select id="srt"><option value="p">الأرخص</option><option value="g">الأكثر جيجا</option></select></label></div>
+<ul class="scs" id="scs">{card}</ul><p class="none" id="nos" hidden>ما في باقة بهالاختيار. جرّب شركة ثانية أو اختار "الكل".</p>
+<section class="ren" id="renew"><h2>جدّد شريحتك</h2><p>اختار شركتك واكتب رقم الشريحة، وبنكمّل معك على واتساب.</p><form id="rf"><div class="rrs">{rens}</div><label class="rn">رقم الشريحة<input id="rnum" type="tel" inputmode="tel" dir="ltr" maxlength="15" placeholder="05X XXX XXXX" autocomplete="off"></label><p class="say bad" id="rsay" role="status"></p><button class="so">{ic("whatsapp",20)}جدّد عبر واتساب</button></form></section>
+<section class="net" id="net"><h2>أي شبكة أختار؟</h2><ol><li><b>اسأل جيرانك.</b> قوة الشبكة بتختلف من منطقة لمنطقة. اسأل أقرب ناس عليك أي شركة أقوى عندهم.</li><li><b>افحص جوالك للشريحة الإلكترونية.</b> اتصل على <bdi dir="ltr">*#06#</bdi>. إذا ظهر رقم EID، فجوالك بيدعمها غالباً. إذا ما ظهر، خد بلاستيك.</li><li><b>مش متأكد؟</b> <a href="{wa("مرحباً، بدي أعرف أي شبكة أنسب لمنطقتي. منطقتي: ")}" target="_blank" rel="noopener">اكتبلنا منطقتك ونوع جوالك</a> قبل ما تدفع.</li></ol></section>
+<section class="how"><h2>كيف تطلب؟</h2><ol><li>اختار الباقة واضغط "اطلبها".</li><li>بنأكدلك التوفر على واتساب، وبتدفع بالمحفظة.</li><li>بتستلم الشريحة أو رمز QR وبتشغّلها.</li></ol></section>{payhtml()}
+<div class="note shopnote">{ic("info",20)}<span>هذا متجر الموقع ولا علاقة له بالمساعدات أو بأي مؤسسة. نحن غير تابعين للشركات المذكورة، والأسماء والشعارات لأصحابها. اقرأ <a href="@@/refund/">الضمان والاسترجاع</a>.</span></div></div>
+<script>window.SW="{NUM}"</script><script src="../assets/sims.js?v={VER}"></script>'''
 def tgbtn():
     u = S.get('telegram_channel') or S.get('telegram'); g = S.get('whatsapp_group')
     out = f'<a class="btn alt tgsub" href="{e(u)}" target="_blank" rel="noopener">{ic("send",20)}تنبيهات تيليجرام</a>' if u else ''
@@ -359,6 +403,7 @@ for k, t, d, i, o in ALL:
     shopnote = f'<div class="note shopnote">{ic("info",20)}<span>قسم المتجر منفصل عن قسم المساعدات: الشراء بينك وبين الموقع مباشرة عبر واتساب، ولا علاقة له بأي مؤسسة إغاثية. نحن غير تابعين للشركات المذكورة، والأسماء والشعارات لأصحابها.</span></div>' if k in SHOPK else ''
     body = f'<section class="hero c-{k}"><div class="dome"><img class="dp" src="@@/{spic(k)}" alt="" width="84" height="84"><h1>{t}</h1><p>{d}</p><a class="fbtn" href="@@/feed/?s={k}">{ic("feed",20)}شوفها فيد</a></div>{lsearch}<div class="chips">{chips}</div>{shopnote}{tgbtn() if k in ('news', 'aid', 'grants', 'edu', 'nursing', 'unis') else ""}</section>{payhtml() if k in SHOPK else ""}<div class="none" id="none" hidden>ما في نتائج.</div>{strip}{gmsg}<section class="{"ptiles" if k in TILESEC else "grid"}" id="list"{" data-gate=1" if gate else ""}>{cards}</section>'
     if k in ('sims', 'topup') and cmp_items(k): body += '<section class="rel"><h2>مقارنة الأسعار</h2>' + ptable(cmp_items(k)) + '</section>'
+    if k == 'sims' and S.get('sims_store'): body = sims_page() or body
     write(f'{k}/index.html', layout(t, d, body, '../', f'{k}/', k, [crumbs([('الرئيسية', BASE + '/'), (t, f'{BASE}/{k}/')])])); built.append(k)
 FN = {k: n for k, n in WH}
 fbody = f'''<h1 class="sr">الفيد: كل منشورات {S["title"]}</h1><div class="fd" id="fd"><div class="fsc" id="fsc" tabindex="0" aria-label="المنشورات"></div><nav class="ftb" id="ftb" aria-label="أقسام الفيد"></nav></div>

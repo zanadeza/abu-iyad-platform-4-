@@ -30,3 +30,5 @@ google_login: true
 google_client_id: "428390760375-khruq4o66c0fnst722ndklnqhtad3bgb.apps.googleusercontent.com"
 # يظهر "حسابي" والتعليقات والحفظ للزوار
 accounts_public: true
+# التصميم الجديد لقسم الشرائح (متجر)
+sims_store: false

@@ -1,6 +1,7 @@
 ---
 title: 'Pelephone (بيليفون): شريحة إلكترونية (eSIM) – 3 شهور'
 section: sims
+store: false
 org: Pelephone (بيليفون)
 logo: assets/img/pelephone.webp
 category: eSIM

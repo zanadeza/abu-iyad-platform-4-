@@ -1,6 +1,7 @@
 ---
 title: 'HOT mobile (هوت موبايل): شريحة بلاستيك – 3 شهور'
 section: sims
+store: false
 org: HOT mobile (هوت موبايل)
 logo: assets/img/hot-mobile.webp
 category: بلاستيك
