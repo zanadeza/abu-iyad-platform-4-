@@ -7,7 +7,7 @@ pay: true
 aliases: تفعيل محفظة جوال باي Jawwal Pay activation توثيق المحفظة
 buttons:
 - label: تواصل معنا عبر واتساب لتفعيل المحفظة
-  url: https://wa.me/972598964705?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D9%85%D8%AD%D9%81%D8%B8%D8%A9%20%D8%AC%D9%88%D8%A7%D9%84%20%D8%A8%D8%A7%D9%8A
+  url: https://wa.me/972595806913?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D9%85%D8%AD%D9%81%D8%B8%D8%A9%20%D8%AC%D9%88%D8%A7%D9%84%20%D8%A8%D8%A7%D9%8A
 - label: تحميل جوال باي بلس (Google Play)
   url: https://play.google.com/store/apps/details?id=ps.Jawwal.JawwalPayNewPlus
 - label: تحميل جوال باي (Google Play)
