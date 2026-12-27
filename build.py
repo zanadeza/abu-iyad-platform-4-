@@ -65,7 +65,7 @@ def autodesc(p):
     return t if len(t) <= 160 else t[:157].rsplit(' ', 1)[0] + '...'
 def fix(h, pre): return h.replace('@@/', pre)
 AD = lambda: (f'<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="{S["adsense_client"]}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>' if S.get('adsense_client') else '')
-SBC = {'u': str(S.get('supabase_url') or '').rstrip('/'), 'k': S.get('supabase_key') or '', 'g': 1 if S.get('google_login') else 0, 'b': os.environ.get('SITE_BASE') or S['url'].rstrip('/')}
+SBC = {'u': str(S.get('supabase_url') or '').rstrip('/'), 'k': S.get('supabase_key') or '', 'g': 1 if S.get('google_login') else 0, 'gc': str(S.get('google_client_id') or ''), 'b': os.environ.get('SITE_BASE') or S['url'].rstrip('/')}
 ON = bool(SBC['u'] and SBC['k'])
 OPEN = ON and bool(S.get('accounts_public'))  # false: اللوحة وصفحة الحساب شغّالات بس مخفيات عن الزوار
 #  # الحسابات ولوحة التحكم تشتغل فقط لما ينحط الرابط والمفتاح العام بـ site.yml

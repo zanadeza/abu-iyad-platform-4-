@@ -25,6 +25,12 @@ A.out=function(){var s=get();put(null);return s?call("/auth/v1/logout?scope=loca
 function b64(u){return btoa(String.fromCharCode.apply(null,u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 A.google=function(next){var v=b64(crypto.getRandomValues(new Uint8Array(48)));sessionStorage.setItem("ab-pk",v);sessionStorage.setItem("ab-nx",next||"");
  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)).then(function(h){location.href=C.u+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(C.b+"/account/")+"&code_challenge="+b64(new Uint8Array(h))+"&code_challenge_method=s256"})};
+/* زر قوقل من عنوان الموقع نفسه. إذا ما تحمّل، بيضل الزر العادي */
+var gs=null;
+function gload(){return gs||(gs=new Promise(function(ok,no){var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client?hl=ar";s.async=true;s.onload=ok;s.onerror=function(){gs=null;no(new Error("net"))};document.head.appendChild(s)}).then(function(){var raw=b64(crypto.getRandomValues(new Uint8Array(32)));
+ return crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw)).then(function(h){var hex=[].map.call(new Uint8Array(h),function(x){return("0"+x.toString(16)).slice(-2)}).join("");
+  google.accounts.id.initialize({client_id:C.gc,nonce:hex,ux_mode:"popup",auto_select:false,callback:function(r){A.gcb&&A.gcb(call("/auth/v1/token?grant_type=id_token",{b:{provider:"google",id_token:r.credential,nonce:raw}}).then(keep))}})})}))}
+A.gbtn=function(el,cb){if(!C.gc||!window.crypto||!crypto.subtle)return Promise.reject(new Error("net"));return gload().then(function(){if(!el.isConnected)return;A.gcb=cb;google.accounts.id.renderButton(el,{type:"standard",theme:"outline",size:"large",text:"signin_with",shape:"rectangular",locale:"ar",width:Math.min(400,Math.max(200,el.clientWidth||320))})})};
 /* الرجوع من قوقل أو من رسالة الإيميل */
 A.back=function(){var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),code=q.get("code"),v=sessionStorage.getItem("ab-pk");
  if(!(code||h.get("access_token")||h.get("error")||q.get("error")))return Promise.resolve(null);

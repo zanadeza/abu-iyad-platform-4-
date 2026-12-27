@@ -26,5 +26,7 @@ whatsapp_group: https://chat.whatsapp.com/ITxRFUtuc1O6r9Hg8AVy3c
 supabase_url: "https://qejwxxugipekrgdlfedl.supabase.co"
 supabase_key: "sb_publishable_sACvpqgYH4mJcFiQwx6JFw_5AKuKRBe"
 google_login: true
+# رقم تطبيق Google (Client ID، عام ومش سري). بيخلي نافذة الدخول تطلع باسم الموقع
+google_client_id: "428390760375-khruq4o66c0fnst722ndklnqhtad3bgb.apps.googleusercontent.com"
 # يظهر "حسابي" والتعليقات والحفظ للزوار
 accounts_public: true

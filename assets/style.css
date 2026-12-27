@@ -307,3 +307,5 @@ button.btn{border:0;cursor:pointer}button.btn.gb{border:1px solid #c7d3e6}.talk 
 @media(max-width:372px){.top .tt .lm{display:none!important}.top:has(#back) .me .ic{display:none}}
 .side nav .sme{justify-content:center;margin:4px 0 12px;background:var(--blue);color:#fff;font-weight:700}.side nav .sme .ic{color:#fff}.side nav .sme.on,.side nav .sme:active{background:var(--deep)}
 .alt .up2{width:100%;min-height:50px;padding:0 20px;background:var(--fill);font-size:1rem}
+
+#gi{display:flex;justify-content:center;margin-top:14px;min-height:0}#gi:empty{margin:0}.btn.gb[hidden]{display:none}
