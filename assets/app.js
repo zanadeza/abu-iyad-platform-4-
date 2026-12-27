@@ -1,5 +1,5 @@
 (function(){
-var d=document,b=d.body,root=d.documentElement;
+var HS=document.currentScript,d=document,b=d.body,root=d.documentElement;
 function $(s){return d.querySelector(s)}
 function $$(s){return [].slice.call(d.querySelectorAll(s))}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -148,4 +148,11 @@ if(full){var ts=$$("#tick a"),k=0,vis=true;
 })();
 /* زر الحساب: "دخول" للزائر و"حسابي" للمسجّل */
 if(lsGet("ab-ses")){var me=$("#me span"),sm=$("#sme span");if(me)me.textContent="حسابي";if(sm)sm.textContent="حسابي"}
+/* عدّاد الزيارات: رقم الصفحة ومن وين إجا الزائر، بدون أي شي عن الشخص. ما بيعدّ المسؤول ولا الروبوتات */
+(function(){var c=HS&&HS.dataset,m=/[?&]f=tg(?:&|$)/.test(location.search);if(m)try{history.replaceState(history.state,"",location.pathname+location.hash)}catch(e){}
+if(!c||!c.u||location.protocol==="file:"||navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent)||lsGet("ab-me"))return;
+var x=/\/(\d{3,5})\/(?:index\.html)?$/.exec(location.pathname),p=x?+x[1]:0,day=new Date().toDateString(),r="";try{r=d.referrer?new URL(d.referrer).hostname:""}catch(e){}
+if(ssGet("h"+p)===day)return;
+setTimeout(function(){if(ssGet("h"+p)===day)return;ssSet("h"+p,day);var n=lsGet("ab-d")!==day;lsSet("ab-d",day);
+ fetch(c.u+"/rest/v1/rpc/hit",{method:"POST",keepalive:true,headers:{apikey:c.k,"Content-Type":"application/json"},body:JSON.stringify({p_page:p,p_new:n,p_src:m||/telegram|^t\.me$/.test(r)?"telegram":/(^|\.)google\./.test(r)?"google":/facebook|^fb\./.test(r)?"facebook":/whatsapp|^wa\.me$/.test(r)?"whatsapp":!r||r===location.hostname?"direct":"other"})}).catch(function(){})},1200)})();
 })();

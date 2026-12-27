@@ -67,6 +67,8 @@ def fix(h, pre): return h.replace('@@/', pre)
 AD = lambda: (f'<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="{S["adsense_client"]}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>' if S.get('adsense_client') else '')
 SBC = {'u': str(S.get('supabase_url') or '').rstrip('/'), 'k': S.get('supabase_key') or '', 'g': 1 if S.get('google_login') else 0, 'gc': str(S.get('google_client_id') or ''), 'b': os.environ.get('SITE_BASE') or S['url'].rstrip('/')}
 ON = bool(SBC['u'] and SBC['k'])
+HC = f' data-u="{SBC["u"]}" data-k="{SBC["k"]}"' if ON else ''  # عدّاد الزيارات
+NEW = {}
 OPEN = ON and bool(S.get('accounts_public'))  # false: اللوحة وصفحة الحساب شغّالات بس مخفيات عن الزوار
 #  # الحسابات ولوحة التحكم تشتغل فقط لما ينحط الرابط والمفتاح العام بـ site.yml
 SBJS = 'window.SB=' + json.dumps(SBC).replace('</', '<\\/') + ';window.SECS=' + json.dumps({k: SD[k][1] for k in ['aid', 'news', 'nursing', 'edu', 'grants', 'unis', 'orgs', 'wallets', 'books', 'sims', 'topup', 'ai']}, ensure_ascii=False)
@@ -113,7 +115,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
 {mast(pre, cur == "home")}
 <nav class="strip" aria-label="الأقسام">{strip}</nav><main class="wrap">{body}</main>
 <nav class="dock" aria-label="تنقل سريع">{dock}</nav><footer class="foot"><p>© {NOW.year} {e(S["full_title"])}. جميع الحقوق محفوظة. يمنع نسخ المحتوى أو إعادة نشره دون إذن.</p><p>موقع مستقل لا يمثل أي مؤسسة. الأسماء والشعارات لأصحابها وتُعرض للتعريف فقط. <a href="{pre}terms/">سياسة الاستخدام</a> · <a href="{pre}refund/">الضمان والاسترجاع</a> · <a href="{pre}privacy/">الخصوصية</a> · <a href="{pre}photos/">مصادر الصور</a> · <a href="{pre}warning/">احذر من الروابط المزيفة</a></p></footer></div>
-<script src="{pre}assets/app.js?v={VER}"></script>{sjs}{xjs}</body></html>'''
+<script src="{pre}assets/app.js?v={VER}"{HC}></script>{sjs}{xjs}</body></html>'''
 MON = 'يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split()
 def when(p): return '' if p['date'] == '2000-01-01' else f"{int(p['date'][8:10])} {MON[int(p['date'][5:7]) - 1]}"
 KNOWN = [('mosd', ('التنمية الاجتماعية', 'التنميه', 'donate.mosd')), ('wfp', ('الأغذية العالمي', 'WFP')), ('faris-shahm', ('الفارس الشهم',)), ('unrwa', ('الأونروا',)), ('unicef', ('اليونيسف',)), ('jawwal', ('جوال (Jawwal)',))]
@@ -427,6 +429,7 @@ for p in posts:
               'jobLocation': {'@type': 'Place', 'address': {'@type': 'PostalAddress', 'addressRegion': 'Gaza Strip', 'addressCountry': 'PS'}}, 'url': can}
         if p.get('close_date'): jp['validThrough'] = ds(p['close_date'])
         ld.append(jp)
+    NEW[p['path']] = (desc, art.get('image'))
     write(f'{p["path"]}/index.html', layout(p['title'], desc, body, '../', f'{p["path"]}/', p['section'], ld, img=art.get('image'), xjs=(SBJ + f'<script src="../assets/auth.js?v={VER}"></script><script src="../assets/talk.js?v={VER}"></script>') if OPEN else '')); built.append(p['path'])
 for p in posts:
     if p.get('legacy') and p['legacy'] != p['path']:
@@ -447,6 +450,9 @@ if ON:
     CATS = []
     for p in posts:
         if p.get('category') and p['category'] not in CATS: CATS.append(p['category'])
+    # خدمة تيليجرام بتقرأ هالملف: آخر المنشورات وأرقام كل الصفحات
+    lp = sorted(posts, key=lambda p: (p['date'], str(p.get('at') or '')), reverse=True); im = lambda v: (v[0] if isinstance(v, list) and v else v) if not isinstance(v, dict) else v.get('url')
+    json.dump({'ids': sorted(int(p['path']) for p in posts), 'posts': [{k: v for k, v in {'i': int(p['path']), 't': str(p['title']), 'd': str(p.get('summary') or NEW.get(p['path'], ('',))[0] or '')[:300], 'g': im(NEW.get(p['path'], ('', ''))[1]) or '', 'q': 1 if p.get('no_tg') else 0}.items() if v} for p in lp[:15]]}, open(f'{R}/assets/new.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     json.dump({'posts': [{k: v for k, v in {'s': p['slug'], 'i': int(p['path']), 't': str(p['title']), 'k': p['section'], 'c': 1 if status(p) == 'closed' else 0, 'h': hashlib.sha256(open(f'{R}/content/posts/{p["slug"]}.md', 'rb').read()).hexdigest()[:10]}.items() if v} for p in sorted(posts, key=lambda p: (p['date'], str(p.get('at') or '')), reverse=True)], 'photos': sorted(PHOTOS), 'cats': CATS}, open(f'{R}/assets/panel.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     os.makedirs(f'{R}/panel', exist_ok=True); open(f'{R}/panel/index.html', 'w').write(f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>لوحة التحكم | {e(S["title"])}</title><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-{base64.b64encode(hashlib.sha256(SBJS.encode()).digest()).decode()}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' {SBC["u"]}; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>{SBJS}</script><link rel="icon" href="../assets/favicon-32.png"><link rel="stylesheet" href="../assets/style.css?v={VER}"><link rel="stylesheet" href="../assets/panel.css?v={VER}"></head><body class="panel" data-root="../">
