@@ -1,0 +1,24 @@
+name: indexnow
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+  push:
+    paths: ["server/indexnow/**"]
+  workflow_dispatch:
+concurrency:
+  group: indexnow
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/cache/restore@v4
+        with: {path: state.txt, key: "indexnow-${{ github.run_id }}", restore-keys: indexnow-}
+      - run: python3 server/indexnow/send.py state.txt
+      - uses: actions/cache/save@v4
+        if: hashFiles('state.txt') != ''
+        with: {path: state.txt, key: "indexnow-${{ github.run_id }}-${{ github.run_attempt }}"}
