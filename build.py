@@ -100,10 +100,11 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     sjs = f'<script src="{pre}assets/search.js"></script>' if js else ''
     dock = ''.join(f'<a href="{pre}{h}"{" class=on aria-current=page" if cur == k else ""}>{i3(k,23,False)}<span>{n}</span></a>' for k, n, h in [('home', 'الرئيسية', ''), ('aid', 'المساعدات', 'aid/'), ('feed', 'الفيد', 'feed/'), ('sims', 'الشرائح', 'sims/')]) + f'<button type="button" id="menu2">{ic("grid",23)}<span>الأقسام</span></button>'
     strip = f'<a href="{pre}"{" class=on" if cur == "home" else ""}>الرئيسية</a>' + ''.join(f'<a href="{pre}{k}/"{" class=on" if cur == k else ""}>{SD[k][1] if k != "topup" else "شحن الرصيد"}</a>' for k in ['aid', 'news', 'nursing', 'edu', 'grants', 'unis', 'orgs', 'wallets', 'books'] + SHOPK_ORDER)
+    if HUB: strip = strip.replace(f'<a href="{pre}edu/"', f'<a href="{pre}{HUB}/"{" class=on" if path == HUB + "/" else ""}>كتب التمريض</a><a href="{pre}edu/"', 1).replace(f'<a href="{pre}nursing/" class=on>', f'<a href="{pre}nursing/">' if path == HUB + '/' else f'<a href="{pre}nursing/" class=on>', 1)
     backbtn = '' if cur == 'home' else f'<a id="back" class="ib" href="{pre}" aria-label="رجوع">{ic("back",22)}<span>رجوع</span></a>'
     mebtn = f'<a class="me" id="me" href="{pre}account/">{ic("account",22)}<span>دخول</span></a>' if OPEN else ''
     ogimg = f'<meta property="og:image" content="{e(img)}">' if img else f'<meta property="og:image" content="{BASE}/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-    return f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>@media(prefers-reduced-motion:no-preference){{@view-transition{{navigation:auto}}}}</style>
+    return f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{{var d=document.documentElement,t=localStorage.getItem("theme"),f=localStorage.getItem("fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f;if(localStorage.getItem("sb")==="off")d.dataset.sb="off"}}catch(e){{}}</script>
 {guard}<title>{e(full)}</title><meta name="description" content="{e(desc)}">{'<meta name="robots" content="noindex,follow">' if path in NOIDX else ''}<link rel="canonical" href="{e(can)}">
 <meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="{e(S["title"])}"><meta property="og:url" content="{e(can)}"><meta name="theme-color" content="#0b57d0"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'"><meta property="og:type" content="{"article" if ld and ld[0].get("@type") == "Article" else "website"}">{ogimg}<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{pre}assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="{pre}assets/favicon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{pre}assets/icon-180.png">
@@ -243,7 +244,7 @@ def sims_page():
         l = ([f'التجديد {x["r"]} شيكل'] if x['r'] and x['m'] == 1 else []) + ([f'3 شهور بـ{x["r3"]} شيكل'] if x['r3'] else []) + (['اسأل عن حجم الحزمة'] if not x['gb'] else []) + (['الحزمة كل شهر، لمدة 3 شهور'] if x['gb'] and x['m'] == 3 else [])
         return '<ul class="sf">' + ''.join(f'<li>{y}</li>' for y in l) + '</ul>' if l else ''
     cos = [c for c in SIMC if any(x['c'] == c for x in it)]
-    card = ''.join(f'<li class="sc" style="--k:{SIMC[x["c"]][1]}" data-t="{"p" if x["pl"] else "e"}" data-c="{x["c"]}" data-g="{x["gb"]}" data-p="{x["pr"]}"><a class="si" href="@@/{x["p"]["path"]}/"><img src="@@/assets/img/{x["c"]}.webp" alt="" loading="lazy" width="46" height="46"><span><b>{x["n"]}</b><small>{ty(x)}</small></span></a>{big(x)}{chips_(x)}<div class="sp"><strong>{x["pr"]} <small>شيكل، {"شهر" if x["m"] == 1 else "3 شهور"}</small></strong><a href="@@/{x["p"]["path"]}/">التفاصيل</a><a class="so" href="{order(x)}" target="_blank" rel="noopener">{ic("whatsapp",20)}اطلبها</a></div></li>' for x in it)
+    card = ''.join(f'<li class="scd" style="--k:{SIMC[x["c"]][1]}" data-t="{"p" if x["pl"] else "e"}" data-c="{x["c"]}" data-g="{x["gb"]}" data-p="{x["pr"]}"><a class="si" href="@@/{x["p"]["path"]}/"><img src="@@/assets/img/{x["c"]}.webp" alt="" loading="lazy" width="46" height="46"><span><b>{x["n"]}</b><small>{ty(x)}</small></span></a>{big(x)}{chips_(x)}<div class="sp"><strong>{x["pr"]} <small>شيكل، {"شهر" if x["m"] == 1 else "3 شهور"}</small></strong><a href="@@/{x["p"]["path"]}/">التفاصيل</a><a class="so" href="{order(x)}" target="_blank" rel="noopener">{ic("whatsapp",20)}اطلبها</a></div></li>' for x in it)
     ren = [x for x in it if x['r'] and x['m'] == 1]; ren.sort(key=lambda x: int(x['r']))
     rens = ''.join(f'<label class="rr" style="--k:{SIMC[x["c"]][1]}"><input type="radio" name="rn" value="{x["n"]}، شهر بـ{x["r"]} شيكل"><img src="@@/assets/img/{x["c"]}.webp" alt="" loading="lazy" width="38" height="38"><span>{x["n"]}</span><b>{x["r"]} شيكل<small>شهر</small></b></label>' + (f'<label class="rr" style="--k:{SIMC[x["c"]][1]}"><input type="radio" name="rn" value="{x["n"]}، 3 شهور بـ{x["r3"]} شيكل"><img src="@@/assets/img/{x["c"]}.webp" alt="" loading="lazy" width="38" height="38"><span>{x["n"]}</span><b>{x["r3"]} شيكل<small>3 شهور</small></b></label>' if x['r3'] else '') for x in ren)
     lo = min(x['pr'] for x in it if x['m'] == 1)
@@ -296,6 +297,7 @@ for d in sorted(raw, key=lambda x: (0 if x['date'] <= LEGACY_UNTIL else 1, x['sl
     d['legacy'] = f'{d["slug"]}-{n}' if d['date'] <= LEGACY_UNTIL and not str(d['slug']).isdigit() else None
     posts.append(d)
 posts.sort(key=lambda x: (x['date'], str(x.get('at') or '')), reverse=True)
+HUB = next((p['path'] for p in posts if p.get('bookshelf')), '')  # صفحة مكتبة كتب التمريض
 orgs = [p for p in posts if p['section'] == 'orgs']
 by_slug = {p['slug']: p for p in orgs}; by_name = {p.get('org'): p for p in orgs if p.get('org')}
 def org_of(p):
@@ -313,8 +315,13 @@ lsearch = search + f'<a class="gsl" id="gsl" href="@@/search/">{ic("search",16)}
 note = f'<a class="note" href="@@/warning/">{ic("alert",20)}<span>احذر من الروابط المزيفة: ادخل فقط من الروابط الرسمية. تعرّف كيف تتحقق.</span></a>'
 elig = f'<a class="note okn" href="@@/eligibility/">{ic("check",20)}<span>هل أستحق؟ اختر وضعك وشوف الروابط المناسبة لك.</span></a><div class="tgp">{tgbtn()}</div>'
 nonshop = [p for p in visible if p['section'] not in SHOPK]
+# رف كتب التمريض: أي منشور فيه shelf بيصير له أيقونة كتاب
+SHELF = [('basics', 'أساسيات المهنة'), ('body', 'الجسم ووظائفه'), ('drugs', 'الأدوية'), ('med', 'الباطني والطوارئ'), ('family', 'الأم والطفل'), ('mind', 'الصحة النفسية'), ('sci', 'العلوم المساندة')]
+BOOKS = [p for k, _ in SHELF for p in sorted([x for x in visible if x.get('shelf') == k], key=lambda x: x.get('shelf_order') or 99)]
+def bktile(p): nm = p.get('shelf_name') or p.get('short') or p['title']; return f'<a class="bk k-{p["shelf"]}" href="@@/{p["path"]}/" aria-label="{e(p["title"])}"><span class="bc">{ic("bk-" + str(p.get("icon") or ""), 44) if "bk-" + str(p.get("icon") or "") in PH else ic("books", 44)}</span><b>{e(nm)}</b></a>'
+def shelves(): return ''.join(f'<h2>{t} <small>({"كتابان" if n == 2 else str(n) + (" كتب" if 2 < n < 11 else " كتاب")})</small></h2><div class="bks">' + ''.join(bktile(p) for p in BOOKS if p['shelf'] == k) + '</div>' for k, t in SHELF for n in [sum(p['shelf'] == k for p in BOOKS)] if n)
 CNT = {k: sum(p['section'] == k for p in visible) for k in SD}
-def pick(k, n): return [p for p in visible if p['section'] == k and not empty_shop(p)][:n]
+def pick(k, n): return [p for p in visible if p['section'] == k and not empty_shop(p) and not p.get('shelf')][:n]
 newest = lambda k, n=99: sorted(pick(k, 99), key=lambda p: (p['date'], str(p.get('at') or '')), reverse=True)[:n]
 wp = lambda p: bool(p.get('logo') or org_of(p) or known(p)) and 'القدم' not in p['title']
 slides = []
@@ -370,15 +377,17 @@ def updcard(p):
 latest = f'<section class="blk now"><div class="bh"><h2>آخر المنشورات</h2><button type="button" class="mv" id="mv" aria-pressed="false">وقّف الحركة</button></div><div class="rail lites">{"".join(post(p, "lite") for p in LAST)}</div>' + (f'<h2 class="h2b">آخر التحديثات</h2><div class="rail lites rv">{"".join(updcard(p) for p in UPD)}</div>' if UPD else '') + '</section>'
 feedrow = f'<section class="blk"><div class="bh"><h2>الفيد</h2><a href="@@/feed/">افتحه بملء الشاشة{ic("more",16)}</a></div><div class="rail">{"".join(feed_tile(p, n) for n, p in enumerate(FT))}</div></section>'
 links = ''.join(f'<a class="reach" href="{e(S[k])}" target="_blank" rel="noopener">{ic(ico,24)}{l}</a>' for k, ico, l in [('whatsapp_group', 'group', 'مجموعة الواتساب'), ('telegram_channel', 'channel', 'قناة التنبيهات'), ('whatsapp', 'whatsapp', 'راسلنا واتساب'), ('telegram', 'telegram', 'تيليجرام')] if S.get(k))
+bkrow = f'<section class="blk"><div class="bh"><h2>كتب التمريض المترجمة</h2><a href="@@/{HUB}/">كل الكتب ({len(BOOKS)}){ic("more",16)}</a></div><div class="rail bkr">' + ''.join(bktile(p) for p in BOOKS) + '</div></section>' if BOOKS and HUB else ''
 home = f'''<h1 class="sr">{S["full_title"]}</h1><section class="slider" aria-label="أبرز المنشورات"><div class="track">{"".join(hero_card(p) for p in slides)}</div><div class="dots" aria-hidden="true">{"".join("<i></i>" for _ in slides)}</div></section>
 {latest}<nav class="apps" id="apps" aria-label="عجلة الأقسام">{apps}</nav><div class="open">{gsearch}</div>{feedrow}
-{block("aid", "list")}{block("nursing", "list", "شروحات التمريض")}<a class="note" href="@@/warning/">{ic("warning",24)}<span>احذر من الروابط المزيفة. تعرّف كيف تتحقق قبل ما تدخل بياناتك.</span></a>{block("edu", "rail")}{block("news", "list")}{block("sims", "shop")}{block("grants", "rail")}{block("orgs", "logos")}{block("topup", "shop", "شحن الرصيد والحزم")}{block("wallets", "logos")}{block("unis", "logos")}{block("books", "rail")}{block("ai", "shop")}
+{block("aid", "list")}{block("nursing", "list", "شروحات التمريض")}{bkrow}<a class="note" href="@@/warning/">{ic("warning",24)}<span>احذر من الروابط المزيفة. تعرّف كيف تتحقق قبل ما تدخل بياناتك.</span></a>{block("edu", "rail")}{block("news", "list")}{block("sims", "shop")}{block("grants", "rail")}{block("orgs", "logos")}{block("topup", "shop", "شحن الرصيد والحزم")}{block("wallets", "logos")}{block("unis", "logos")}{block("books", "rail")}{block("ai", "shop")}
 <section class="blk"><div class="bh"><h2>خليك على تواصل</h2></div><div class="reaches">{links}</div></section>'''
 home_ld = [{'@type': 'WebSite', 'name': S['title'], 'alternateName': S['full_title'], 'url': BASE + '/', 'inLanguage': 'ar'},
            {'@type': 'Organization', 'name': S['title'], 'url': BASE + '/', 'sameAs': [x for x in [S.get('telegram_channel'), S.get('telegram'), S.get('facebook'), S.get('instagram')] if x]}]
 write('index.html', layout(S['full_title'], S['description'], home, '', '', 'home', home_ld, True))
 for k, t, d, i, o in ALL:
     items = sorted([p for p in visible if p['section'] == k], key=lambda p: p.get('order') or 9999)
+    if k == 'nursing': items.sort(key=lambda p: bool(p.get('shelf')))
     chips = ''
     if k == 'aid': chips += '<button class="chip on" data-cat="">الكل</button>' + ''.join(f'<button class="chip" data-cat="{c}">{c}</button>' for c in ['غذائية', 'مالية', 'طبية', 'تعليمية', 'إيواء', 'غاز'])
     if k in ('grants', 'edu', 'topup', 'books'):
@@ -397,6 +406,9 @@ for k, t, d, i, o in ALL:
     ul = [p for p in visible if p['section'] == 'unis']
     if k == 'unis' and ul:
         strip = '<section class="orgs">' + ''.join(org_tile(p) for p in ul) + '</section>'; cards = ''
+    if k == 'nursing' and BOOKS and HUB:
+        fst = [next(p for p in BOOKS if p['shelf'] == s_) for s_, _ in SHELF if any(p['shelf'] == s_ for p in BOOKS)]; fst = (fst + [p for p in BOOKS if p not in fst])[:12]
+        strip = f'<div class="bh"><h2>كتب التمريض المترجمة</h2><a href="@@/{HUB}/">كل الكتب ({len(BOOKS)}){ic("more",16)}</a></div><div class="bks">' + ''.join(bktile(p) for p in fst) + f'</div><p class="bka"><a class="btn" href="@@/{HUB}/">{ic("books",20)}شوف كل الكتب ({len(BOOKS)})</a></p><h2 class="h">الشروحات والملخصات</h2>'
     gate = GATE.get(k)
     if gate: chips = '<div class="choices">' + ''.join(f'<button class="chip choice" data-cat="{c}"><b>{t_}</b><small>{s_}</small></button>' for c, t_, s_ in gate) + '</div>'
     gmsg = '<p class="gatemsg" id="gatemsg">اختر نوع الشريحة لعرض الباقات والأسعار.</p>' if gate else ''
@@ -422,7 +434,7 @@ for p in posts:
     facts += ''.join(f'<div><dt>{a}</dt><dd>{e(p[b])}</dd></div>' for a, b in [('نوع المساعدة', 'aid'), ('المستفيدون', 'beneficiaries')] if p.get(b))
     if p.get('close_date') and int(ds(p['close_date'])[:4]) <= NOW.year + 3: facts += f'<div><dt>آخر موعد</dt><dd>{ds(p["close_date"])}</dd></div>'
     # زر مكرر بنفس الرابط: نعرضه مرة وحدة بنصه الأوضح
-    dup = [b for b in (p.get('buttons') or []) if isinstance(b, dict) and p.get('link') and str(b.get('url')).split('?')[0] == str(p['link']).split('?')[0]]
+    dup = [b for b in (p.get('buttons') or []) if isinstance(b, dict) and p.get('link') and (lambda u: u if '/uc?' in u else u.split('?')[0])(str(b.get('url'))) == (lambda u: u if '/uc?' in u else u.split('?')[0])(str(p['link']))]
     if dup: p['buttons'] = [b for b in p['buttons'] if b not in dup]; p['link_label'] = p.get('link_label') or dup[0].get('label')
     l2 = f'<a class="btn alt" href="{e(p["link2"])}" target="_blank" rel="noopener nofollow">{ic("ext",20)}{e(p.get("link2_label") or "تحديث البيانات")}</a>' if p.get('link2') else ''
     go = f'<div class="go"><a class="btn" href="{e(p["link"])}" target="_blank" rel="noopener nofollow">{ic("ext",20)}{e(p.get("link_label") or "اضغط هنا للانتقال للرابط الرسمي")}</a>{l2}<small>تأكد أن الرابط يطابق الموقع الرسمي للمؤسسة قبل إدخال بياناتك.</small></div>' if p.get('link') else ''
@@ -457,7 +469,7 @@ for p in posts:
     lg = f'<div class="olg {org_cls(p)}"><span class="av">{org_av(p)}</span></div>' if (p.get('logo') or p['section'] == 'orgs') else ''
     body = f'''<article class="article c-{s[0]}"><p class="crumb"><a href="@@/">الرئيسية</a> / <a href="@@/{s[0]}/">{s[1]}</a></p><h1>{e(p["title"])}</h1>
 <div class="meta">{badge(p)}{"<span class='badge tag'>"+e(p["tag"])+"</span>" if p.get("tag") else ""}{"<span>تم التحقق: "+ds(p["verified"])+"</span>" if p.get("verified") else ""}{"<span>نُشر: "+p["date"]+"</span>" if p["date"] != "2000-01-01" else ""}<span>رقم المنشور: {p["id"]}</span></div>
-{closed_note}{cover(p, "wide", big=True) if (pic(p) or logo_of(p)) else ""}{credit(p)}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"])}{NURSE if p["section"] == "nursing" and "## اقرأ كمان" in p["body"] else ""}</div>{buy}{AD()}{go}{share}{talk(p)}{prl}{rl}</article>'''
+{closed_note}{cover(p, "wide", big=True) if (pic(p) or logo_of(p)) else ""}{credit(p)}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"]).replace("<p>[[الكتب]]</p>", shelves()) if p.get("bookshelf") else md(p["body"])}{NURSE if p["section"] == "nursing" and "## اقرأ كمان" in p["body"] else ""}</div>{buy}{AD()}{go}{share}{talk(p)}{prl}{rl}</article>'''
     desc = autodesc(p); mod = max(ds(p.get('verified')), p['date'])
     if mod != '2000-01-01': MOD[can] = mod
     art = {'@type': 'Article', 'headline': p['title'], 'description': desc, 'inLanguage': 'ar', 'datePublished': p['date'], 'dateModified': mod,

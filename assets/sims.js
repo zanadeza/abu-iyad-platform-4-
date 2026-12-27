@@ -1,7 +1,7 @@
 /* متجر الشرائح: العروض، الفلترة، التجديد */
 (function(){"use strict";var d=document,$=function(s){return d.querySelector(s)},A=function(s,r){return[].slice.call((r||d).querySelectorAll(s))};
 var o=$("#ofs"),dt=$("#dots"),of=A(".of");if(o&&of.length>1){dt.innerHTML=of.map(function(){return"<i></i>"}).join("");var ds=A("i",dt),mark=function(){var b=0,m=1e9,c=o.getBoundingClientRect(),x=c.left+c.width/2;of.forEach(function(e,i){var r=e.getBoundingClientRect(),v=Math.abs(r.left+r.width/2-x);if(v<m){m=v;b=i}});ds.forEach(function(e,i){e.className=i===b?"on":""})};o.addEventListener("scroll",function(){requestAnimationFrame(mark)},{passive:true});mark()}
-var l=$("#scs"),cs=A(".sc",l),t="",c="";
+var l=$("#scs"),cs=A(".scd",l),t="",c="";
 function press(s,k,v){A(s).forEach(function(b){b.setAttribute("aria-pressed",String((b.dataset[k]||"")===v))})}
 function run(){var n=0,s=$("#srt").value;cs.forEach(function(e){var ok=(!t||e.dataset.t===t)&&(!c||e.dataset.c===c);e.hidden=!ok;if(ok)n++});cs.slice().sort(function(a,b){return s==="g"?b.dataset.g-a.dataset.g||a.dataset.p-b.dataset.p:a.dataset.p-b.dataset.p||b.dataset.g-a.dataset.g}).forEach(function(e){l.appendChild(e)});$("#cnt").textContent=n===1?"باقة وحدة":n===2?"باقتين":n+(n>10?" باقة":" باقات");$("#cnt").hidden=!n;$("#nos").hidden=n>0;press(".seg button","t",t);press(".cos button","c",c)}
 A(".seg button").forEach(function(b){b.onclick=function(){t=b.dataset.t;run()}});A(".cos button").forEach(function(b){b.onclick=function(){c=b.dataset.c;run()}});$("#srt").onchange=run;
