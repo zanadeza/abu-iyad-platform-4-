@@ -18,7 +18,11 @@ for _ in range(20):  # نستنى النشر
     if code(f'{B}/{K}.txt')[1].strip() == K and code(new[-1])[0] == 200: break
     time.sleep(15)
 else: sys.exit('الموقع لسا ما تحدّث')
-c, t = code('https://api.indexnow.org/indexnow', json.dumps({'host': 'abuiyad1.com', 'key': K, 'keyLocation': f'{B}/{K}.txt', 'urlList': new[:10000]}).encode())
+body = json.dumps({'host': 'abuiyad1.com', 'key': K, 'keyLocation': f'{B}/{K}.txt', 'urlList': new[:10000]}).encode()
+for n in range(6):  # أول مرة التحقق من الملكية بياخد دقايق
+    c, t = code('https://api.indexnow.org/indexnow', body)
+    if c != 403: break
+    if n < 5: time.sleep(90)
 print('أرسلنا', len(new), 'رابط، الرد', c, t)
 if c not in (200, 202): sys.exit(1)
 open(S, 'w', encoding='utf-8').write('\n'.join(sorted(now)))
