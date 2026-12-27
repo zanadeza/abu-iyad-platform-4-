@@ -1,4 +1,5 @@
 ---
+no_wait: true
 logo: assets/img/lg-rafah-municipality.webp
 icon: cloud-rain
 id: 27415

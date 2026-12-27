@@ -33,3 +33,6 @@ google_client_id: "428390760375-khruq4o66c0fnst722ndklnqhtad3bgb.apps.googleuser
 accounts_public: true
 # التصميم الجديد لقسم الشرائح (متجر)
 sims_store: true
+
+# ثواني الانتظار قبل الروابط الخارجية. حط 0 لإيقافه بكل الموقع
+link_wait: 5

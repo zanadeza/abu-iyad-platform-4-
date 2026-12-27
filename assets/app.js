@@ -149,6 +149,25 @@ if(full){var ts=$$("#tick a"),k=0,vis=true;
 /* زر الحساب: "دخول" للزائر و"حسابي" للمسجّل */
 if(lsGet("ab-ses")){var me=$("#me span"),sm=$("#sme span");if(me)me.textContent="حسابي";if(sm)sm.textContent="حسابي"}
 /* عدّاد الزيارات: رقم الصفحة ومن وين إجا الزائر، بدون أي شي عن الشخص. ما بيعدّ المسؤول ولا الروبوتات */
+/* عد تنازلي قبل الروابط الخارجية (link_wait بـ site.yml) ثم صفحة الرابط /go/ */
+(function(){
+var W=+b.dataset.wait||0,box,tm;if(!W||!window.fetch)return;
+function shut(){clearInterval(tm);if(box){box.remove();box=null}}
+d.addEventListener("click",function(e){
+ var a=e.target.closest&&e.target.closest("a[data-w]");if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ e.preventDefault();shut();
+ var so=/\/\/(www\.)?(t\.me|chat\.whatsapp|whatsapp|facebook|instagram|tiktok|youtube|x)\./.test(a.href+".")||/\/\/t\.me\//.test(a.href),dl=/drive\.google|\.pdf($|\?)/.test(a.href),n=W,ok=null;
+ var to=(b.dataset.root||"/")+"go/?s="+encodeURIComponent(location.pathname)+"&n="+a.dataset.w;
+ fetch(location.pathname,{signal:window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(W*1000+4000):undefined}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(){ok=true},function(){ok=false});
+ box=d.createElement("div");box.className="wt";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","انتظر قليلاً");
+ box.innerHTML='<div class="wtb"><div class="wtr"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle class="p" cx="50" cy="50" r="44" pathLength="100" style="animation-duration:'+W+'s"/></svg><b></b></div><h2>انتظر <span></span></h2><p>'+(dl?"جاري جلب صفحة التحميل":so?"جاري جلب صفحة الرابط":"جاري جلب صفحة الرابط الرسمي")+'</p><button type="button" class="btn alt">إلغاء</button></div>';
+ function show(){box.querySelector("b").textContent=n;box.querySelector("h2 span").textContent=n>2?n+" ثواني":n===2?"ثانيتين":"ثانية"}
+ show();b.appendChild(box);var c=box.querySelector("button");c.onclick=function(){shut();a.focus()};c.focus();
+ box.onkeydown=function(k){if(k.key==="Escape")c.onclick();if(k.key==="Tab")k.preventDefault()};
+ tm=setInterval(function(){n--;if(n>0)return show();if(ok===null&&n>-4)return;shut();location.href=ok?to:a.href},1000);
+});
+addEventListener("pageshow",shut);
+})();
 (function(){var c=HS&&HS.dataset,m=/[?&]f=tg(?:&|$)/.test(location.search);if(m)try{history.replaceState(history.state,"",location.pathname+location.hash)}catch(e){}
 if(!c||!c.u||location.protocol==="file:"||navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent)||lsGet("ab-me"))return;
 var x=/\/(\d{3,5})\/(?:index\.html)?$/.exec(location.pathname),p=x?+x[1]:0,day=new Date().toDateString(),r="";try{r=d.referrer?new URL(d.referrer).hostname:""}catch(e){}

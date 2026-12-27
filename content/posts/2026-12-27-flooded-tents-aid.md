@@ -1,4 +1,5 @@
 ---
+no_wait: true
 icon: cloud-rain
 id: 27274
 date: "2026-12-27"

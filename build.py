@@ -32,7 +32,7 @@ e = lambda x: html.escape(str(x if x is not None else ''), quote=True)
 ds = lambda v: str(v)[:10] if v else ''
 PH = json.load(open(f'{R}/icons.json'))  # Phosphor Icons, MIT
 def ic(n, s=22): return f'<svg class="ic" width="{s}" height="{s}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">{PH.get(n) or PH["info"]}</svg>'
-VER = zlib.crc32(b''.join(open(f'{R}/assets/{f}', 'rb').read() for f in ('style.css', 'app.js', 'feed.js', 'auth.js', 'talk.js', 'account.js', 'panel.js', 'panel.css', 'sims.js', 'weather.js', 'ask.js'))) % 100000  # يجبر المتصفح يجيب التصميم الجديد
+VER = zlib.crc32(b''.join(open(f'{R}/assets/{f}', 'rb').read() for f in ('style.css', 'app.js', 'go.js', 'feed.js', 'auth.js', 'talk.js', 'account.js', 'panel.js', 'panel.css', 'sims.js', 'weather.js', 'ask.js'))) % 100000  # يجبر المتصفح يجيب التصميم الجديد
 def i3(k, s=28, lazy=True, vt=''): return ic(k, s)
 def read(p):
     t = open(p, encoding='utf8').read()
@@ -64,6 +64,17 @@ def autodesc(p):
     if p['title'].strip() not in t[:80]: t = p['title'].strip() + ': ' + t
     return t if len(t) <= 160 else t[:157].rsplit(' ', 1)[0] + '...'
 def fix(h, pre): return h.replace('@@/', pre)
+# انتظار قبل الروابط الخارجية: كل رابط خارجي ياخد data-w (رقمه بالصفحة)، وapp.js يعد الثواني ثم يفتح /go/ اللي فيها الرابط.
+# مستثنى: صفحات الطوارئ (no_wait)، المشاركة، الشراء بواتساب، رخص الصور، سياسات قوقل
+WAIT = int(S.get('link_wait') or 0); NOWAIT = set()
+def waitl(h, path):
+    if not WAIT or path in NOWAIT or path == 'go/': return h
+    n = [-1]
+    def f(m):
+        a = m[0]; u = re.search(r'href="(https?://[^"]+)"', a)
+        if not u or 'target="_blank"' not in a or 'data-share' in a or re.match(r'https?://(wa\.me|creativecommons\.org|commons\.wikimedia\.org|adssettings\.google|policies\.google|t\.me/share)', u[1]): return a
+        n[0] += 1; return f'<a data-w="{n[0]}"' + a[2:]
+    return re.sub(r'<a\s[^>]*>', f, h)
 AD = lambda: (f'<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="{S["adsense_client"]}" data-ad-slot="{S["adsense_slot"]}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>' if S.get('adsense_client') and S.get('adsense_slot') else '')
 SBC = {'u': str(S.get('supabase_url') or '').rstrip('/'), 'k': S.get('supabase_key') or '', 'g': 1 if S.get('google_login') else 0, 'gc': str(S.get('google_client_id') or ''), 'b': os.environ.get('SITE_BASE') or S['url'].rstrip('/')}
 ON = bool(SBC['u'] and SBC['k'])
@@ -74,7 +85,7 @@ OPEN = ON and bool(S.get('accounts_public'))  # false: اللوحة وصفحة �
 SBJS = 'window.SB=' + json.dumps(SBC).replace('</', '<\\/') + ';window.SECS=' + json.dumps({k: SD[k][1] for k in ['aid', 'news', 'nursing', 'edu', 'grants', 'unis', 'orgs', 'wallets', 'books', 'sims', 'topup', 'ai']}, ensure_ascii=False)
 SBJ = f'<script>{SBJS}</script>'
 URLS = []; MOD = {}; HEADNEW = []
-NOIDX = {'settings/', 'search/', 'feed/', 'photos/', 'panel/', 'account/', '404.html'}  # صفحات خدمية لا تفيد في نتائج قوقل
+NOIDX = {'settings/', 'search/', 'feed/', 'photos/', 'panel/', 'account/', '404.html', 'go/'}  # صفحات خدمية لا تفيد في نتائج قوقل
 WV = 'M0 14c40 0 40-10 80-10s40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10V60H0z'
 BOAT = '<svg class="boat" viewBox="0 0 64 46" aria-hidden="true"><path d="M33 3v27" stroke="#fff" stroke-width="2"/><path d="M35 5c11 6 17 14 19 23H35z" fill="#fff"/><path d="M31 10c-7 5-12 11-14 18h14z" fill="#dbe8ff"/><path d="M4 31h56c-2 8-7 13-13 13H18C11 44 6 39 4 31z" fill="#fff"/><path d="M8 37h49" stroke="#0b57d0" stroke-width="2.4"/></svg>'
 def mast(pre, home):
@@ -85,7 +96,7 @@ def mast(pre, home):
     return f'<div class="mast"><i class="orb" aria-hidden="true"></i><i class="stars" aria-hidden="true"></i><div class="mt"><p class="hi" id="hi">أهلاً وسهلاً</p><p class="mn">منصة أبو إياد<span>الرقمية</span></p><div class="tick" id="tick"><b>جديد</b>{new}</div></div>{sea}</div>'
 def askui(pre): return f'<button type="button" class="askb" id="askb" hidden>{ic("ask",26)}<span>اسألني</span></button><script defer src="{pre}assets/ask.js?v={VER}" data-d="assets/ask-data.js?v={VER}" data-w="{S["whatsapp"].split("/")[-1]}" data-x="{e(ic("x",22))}" data-s="{e(ic("send",24))}"></script>'
 def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc='', xjs=''):
-    body = fix(body, pre)
+    body = waitl(fix(body, pre), path)
     full = title if title == S['full_title'] else f'{title} | {S["title"]}'
     can = BASE + '/' + path; URLS.append(can)
     def li(k, t, i, href): return f'<a href="{href}" class="{"on" if cur == k else ""} c-{k}"{f' data-n="{CNT[k]}"' if CNT.get(k) else ""}>{i3("check" if k == "eligibility" else k,22)}<span>{t}</span></a>'
@@ -112,7 +123,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
 {guard}<title>{e(full)}</title><meta name="description" content="{e(desc)}">{'<meta name="robots" content="noindex,follow">' if path in NOIDX else ''}<link rel="canonical" href="{e(can)}">
 <meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="{e(S["title"])}"><meta property="og:url" content="{e(can)}"><meta name="theme-color" content="#0b57d0"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'"><meta property="og:type" content="{"article" if ld and ld[0].get("@type") == "Article" else "website"}">{ogimg}<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{pre}assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="{pre}assets/favicon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{pre}assets/icon-180.png">
 <link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{pre}assets/style.css?v={VER}">{schema}{ads}</head><body data-root="{pre}"{f' class="{bc or "home"}"' if bc or cur == "home" else ""}>
+<link rel="stylesheet" href="{pre}assets/style.css?v={VER}">{schema}{ads}</head><body data-root="{pre}"{f' data-wait="{WAIT}"' if WAIT else ""}{f' class="{bc or "home"}"' if bc or cur == "home" else ""}>
 <aside id="side" class="side"><div class="sh"><a class="logo" href="{pre}"><img class="lm" src="{pre}assets/mark.webp" alt="" width="36" height="36">{e(S["title"])}</a><button class="ib x" id="close" aria-label="إغلاق القائمة">{ic("x",22)}</button></div><nav aria-label="القائمة الرئيسية">{side}</nav></aside>
 <div id="ov" class="ov"></div>
 <div class="shell"><header class="top"><button class="ib" id="menu" aria-label="فتح أو إغلاق القائمة" aria-expanded="false">{ic("menu",24)}</button>{backbtn}<a class="tt" href="{pre}"><img class="lm" src="{pre}assets/mark.webp" alt="" width="34" height="34"><span>{e(S["title"])}<small>الرقمية</small></span></a>{mebtn}<a class="ib" href="{pre}search/" aria-label="بحث">{ic("search",22)}</a></header>
@@ -471,6 +482,7 @@ for p in posts:
         same = [x for x in cmp_items(p['section']) if x['path'] != p['path'] and x.get('category') == p.get('category')]
         if same: rl = '<section class="rel"><h2>قارن مع خيارات ثانية</h2>' + ptable(same) + '</section>'
     if empty_shop(p): NOIDX.add(p['path'] + '/')
+    if p.get('no_wait'): NOWAIT.add(p['path'] + '/')
     sub = quote('بلاغ عن رابط: ' + p['title']); bd = quote(f'رابط الصفحة: {can}\nوصف المشكلة: ')
     wa = e('https://wa.me/?text=' + quote(p['title'] + ' ' + can)); tg = e('https://t.me/share/url?url=' + quote(can) + '&text=' + quote(p['title']))
     share = f'''<div class="share"><b>شارك المنشور مع من يحتاجه</b><div class="srow"><a class="sb" data-share="wa" href="{wa}" target="_blank" rel="noopener">{ic("chat",20)}واتساب</a><a class="sb" data-share="tg" href="{tg}" target="_blank" rel="noopener">{ic("send",20)}تيليجرام</a><button class="sb" data-copy type="button">{ic("copy",20)}<span>نسخ الرابط</span></button></div>
@@ -605,6 +617,7 @@ wbody = f'''<article class="wxp"><h1>الطقس في العالم</h1><div class
 <script>window.WX={json.dumps(WX, ensure_ascii=False, separators=(",", ":"))}</script><script src="../assets/weather.js?v={VER}"></script>'''
 write('weather/index.html', layout('الطقس اليوم في غزة وكل دول العالم', 'حالة الطقس الآن في غزة وفلسطين وكل دول العالم: الحرارة والمطر والريح ساعة بساعة، وتوقعات 9 أيام مع تنبيهات لأهل الخيام.', wbody, '../', 'weather/', 'weather')); built.append('weather')
 write('eligibility/index.html', layout('هل أستحق؟', 'اختر وضعك لنعرض لك روابط المساعدات والمنح المناسبة.', ebody, '../', 'eligibility/', 'eligibility')); built.append('eligibility')
+write('go/index.html', layout('الرابط', 'صفحة الرابط الرسمي.', f'<div id="gopg"><article class="article"><p class="crumb"><a href="@@/">الرئيسية</a></p><h1 id="goh">لحظة...</h1></article></div><section class="blk" id="gomore" hidden><div class="bh"><h2>شوف كمان</h2></div><div class="rail lites">{"".join(post(p, "lite") for p in LAST)}</div></section><noscript><p>هذه الصفحة بحاجة لتفعيل جافاسكربت.</p></noscript>', '../', 'go/', xjs=f'<script src="../assets/go.js?v={VER}"></script>'))
 write('404.html', layout('الصفحة غير موجودة', S['description'], '<article class="article"><h1>الصفحة غير موجودة</h1><p><a href="/">العودة للرئيسية</a></p></article>', '/', '404.html'))
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{e(u)}</loc>' + (f'<lastmod>{MOD[u]}</lastmod>' if u in MOD else '') + '</url>' for u in URLS if u[len(BASE) + 1:] not in NOIDX) + '</urlset>')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
