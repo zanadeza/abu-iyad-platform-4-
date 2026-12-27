@@ -32,7 +32,7 @@ e = lambda x: html.escape(str(x if x is not None else ''), quote=True)
 ds = lambda v: str(v)[:10] if v else ''
 PH = json.load(open(f'{R}/icons.json'))  # Phosphor Icons, MIT
 def ic(n, s=22): return f'<svg class="ic" width="{s}" height="{s}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">{PH.get(n) or PH["info"]}</svg>'
-VER = zlib.crc32(b''.join(open(f'{R}/assets/{f}', 'rb').read() for f in ('style.css', 'app.js', 'feed.js', 'auth.js', 'talk.js', 'account.js', 'panel.js', 'panel.css', 'sims.js', 'weather.js'))) % 100000  # يجبر المتصفح يجيب التصميم الجديد
+VER = zlib.crc32(b''.join(open(f'{R}/assets/{f}', 'rb').read() for f in ('style.css', 'app.js', 'feed.js', 'auth.js', 'talk.js', 'account.js', 'panel.js', 'panel.css', 'sims.js', 'weather.js', 'ask.js'))) % 100000  # يجبر المتصفح يجيب التصميم الجديد
 def i3(k, s=28, lazy=True, vt=''): return ic(k, s)
 def read(p):
     t = open(p, encoding='utf8').read()
@@ -83,13 +83,14 @@ def mast(pre, home):
     if not home: return f'<div class="mast slim">{sea}</div>'
     new = ''.join(f'<a href="{pre}{p["path"]}/"{"" if n == 0 else " hidden"}>{e(p.get("short") if p.get("short") and p["section"] != "nursing" else p["title"])}</a>' for n, p in enumerate(HEADNEW))
     return f'<div class="mast"><i class="orb" aria-hidden="true"></i><i class="stars" aria-hidden="true"></i><div class="mt"><p class="hi" id="hi">أهلاً وسهلاً</p><p class="mn">منصة أبو إياد<span>الرقمية</span></p><div class="tick" id="tick"><b>جديد</b>{new}</div></div>{sea}</div>'
+def askui(pre): return f'<button type="button" class="askb" id="askb" hidden>{ic("ask",26)}<span>اسألني</span></button><script defer src="{pre}assets/ask.js?v={VER}" data-d="assets/ask-data.js?v={VER}" data-w="{S["whatsapp"].split("/")[-1]}" data-x="{e(ic("x",22))}" data-s="{e(ic("send",24))}"></script>'
 def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc='', xjs=''):
     body = fix(body, pre)
     full = title if title == S['full_title'] else f'{title} | {S["title"]}'
     can = BASE + '/' + path; URLS.append(can)
     def li(k, t, i, href): return f'<a href="{href}" class="{"on" if cur == k else ""} c-{k}"{f' data-n="{CNT[k]}"' if CNT.get(k) else ""}>{i3("check" if k == "eligibility" else k,22)}<span>{t}</span></a>'
     son = ' on' if cur == 'account' else ''
-    side = (f'<a class="sme{son}" id="sme" href="{pre}account/">{ic("account",24)}<span>تسجيل الدخول أو إنشاء حساب</span></a>' if OPEN else '') + li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + li('weather', 'الطقس', 'weather', pre + 'weather/') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
+    side = (f'<a class="sme{son}" id="sme" href="{pre}account/">{ic("account",24)}<span>تسجيل الدخول أو إنشاء حساب</span></a>' if OPEN else '') + li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + '<a href="#ask" data-ask>' + i3('ask',22) + '<span>اسأل المساعد</span></a>' + li('weather', 'الطقس', 'weather', pre + 'weather/') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
     side += '<p class="gl">الأقسام</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[1:]) + li('archive', 'الأرشيف (المغلقة)', 'archive', pre + 'archive/')
     side += '<p class="gl">المتجر</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SHOP)
     side += '<p class="gl">المزيد</p>' + li('warning', 'احذر من الروابط المزيفة', 'alert', pre + 'warning/') + li('settings', 'الإعدادات', 'set', pre + 'settings/') + li('contact', 'طرق التواصل', 'chat', pre + 'contact/') + li('terms', 'سياسة الاستخدام', 'file', pre + 'terms/') + li('refund', 'الضمان والاسترجاع', 'shield', pre + 'refund/') + li('privacy', 'سياسة الخصوصية', 'shield', pre + 'privacy/') + li('about', 'من نحن', 'info', pre + 'about/')
@@ -118,7 +119,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
 {mast(pre, cur == "home")}
 <nav class="strip" aria-label="الأقسام">{strip}</nav><main class="wrap">{body}</main>
 <nav class="dock" aria-label="تنقل سريع">{dock}</nav><footer class="foot"><p>© {NOW.year} {e(S["full_title"])}. جميع الحقوق محفوظة. يمنع نسخ المحتوى أو إعادة نشره دون إذن.</p><p>موقع مستقل لا يمثل أي مؤسسة. الأسماء والشعارات لأصحابها وتُعرض للتعريف فقط. <a href="{pre}terms/">سياسة الاستخدام</a> · <a href="{pre}refund/">الضمان والاسترجاع</a> · <a href="{pre}privacy/">الخصوصية</a> · <a href="{pre}photos/">مصادر الصور</a> · <a href="{pre}warning/">احذر من الروابط المزيفة</a></p></footer></div>
-<script src="{pre}assets/app.js?v={VER}"{HC}></script>{sjs}{xjs}</body></html>'''
+<script src="{pre}assets/app.js?v={VER}"{HC}></script>{sjs}{xjs}{askui(pre) if path not in ('feed/', '404.html') else ''}</body></html>'''
 MON = 'يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split()
 def when(p): return '' if p['date'] == '2000-01-01' else f"{int(p['date'][8:10])} {MON[int(p['date'][5:7]) - 1]}"
 KNOWN = [('mosd', ('التنمية الاجتماعية', 'التنميه', 'donate.mosd')), ('wfp', ('الأغذية العالمي', 'WFP')), ('faris-shahm', ('الفارس الشهم',)), ('unrwa', ('الأونروا',)), ('unicef', ('اليونيسف',)), ('jawwal', ('جوال (Jawwal)',))]
@@ -526,6 +527,7 @@ write('settings/index.html', layout('الإعدادات', 'إعدادات الم
 SYN = [['وظائف','وظيفه','شغل','عمل','توظيف','jobs','job','vacancy','vacancies','career'],['مساعدات','مساعده','اغاثه','اغاثة','aid','relief','assistance','support'],['منح','منحه','منحة','scholarship','scholarships','grant'],['الاونروا','اونروا','وكاله الغوث','unrwa'],['الاغذيه العالمي','الغذاء العالمي','برنامج الاغذيه','wfp','world food programme'],['نقديه','نقدية','كاش','cash','شيكل','shekel','nis'],['ايتام','يتيم','كفاله ايتام','orphan','orphans'],['ارامل','ارمله','widow','widows'],['حوامل','مرضعات','حامل','pregnant','nursing'],['غاز','جره الغاز','gas','cooking gas'],['محفظه','محافظ','wallet','wallets','جوال باي','jawwal pay','palpay'],['كسوه','ملابس','clothes','clothing'],['طرد','طرود','كرتونه','كراتين','parcel','parcels','food parcel'],['تسجيل','سجل','register','registration','apply','تقديم'],['تحديث','تعديل بيانات','update'],['مؤسسه','جمعيه','منظمه','هيئه','organization','organisation','ngo','association'],['تدريب','دوره','training','course'],['طلاب','جامعات','توجيهي','student','students','university'],['خيام','شوادر','ايواء','shelter','tents'],['ذوي الاعاقه','اعاقه','disability','disabled']]
 SYN += [['حزمه','حزم','باقه','باقات','bundle','bundles','package','plan'],['شحن','رصيد','تعبئه','topup','recharge','credit'],['فواتير','فاتوره','تسديد','سداد','bill','bills','payment'],['جوال','jawwal','paltel'],['اوريدو','ooredoo','وطنيه','wataniya'],['دقائق','دقيقه','رسائل','رساله','minutes','sms','messages']]
 SYN += [['كتب','كتاب','روايات','رواية','book','books','novel','pdf'],['جامعه','جامعات','كليه','university','college','moodle','مودل','قبول']]
+SYN += [['نتفلكس','نتفليكس','netflix'],['كانفا','canva'],['شات','chatgpt','جي بي تي'],['جيمني','جيميني','gemini'],['افعل','تفعيل','فعل'],['اسجل','تسجيل','سجل'],['اقدم','تقديم'],['احمل','تحميل','تنزيل'],['اركب','تركيب'],['غرقت','غارقه','غرق'],['مصاري','اموال','فلوس'],['موبايل','جوال'],['باطني','باطنيه'],['علاج','treatment'],['اعراض','symptoms','signs'],['اقيس','قياس'],['بنات','نساء','فلسطينيات','للفلسطينيات','طالبات'],['ارجاع','استرجاع','ترجيع']]
 SYN += [g for g in (S.get('synonyms') or []) if isinstance(g, list)]
 POP = S.get('popular') or ['مساعدات نقدية', 'وظائف', 'أيتام', 'الأونروا', 'WFP', 'محفظة إلكترونية']
 TASH = re.compile('[\u064B-\u065F\u0670\u0640]')
@@ -545,6 +547,38 @@ for f_ in sorted(os.listdir(f'{R}/content/pages')):
 META = {k: {'t': t_, 'i': i3(k, 30), 'c': 'c-' + k, 'u': k + '/'} for k, t_, d_, i_, o_ in ALL}
 META['page'] = {'t': 'الصفحات', 'i': i3('about', 30), 'c': 'c-page', 'u': ''}
 write('assets/search-data.js', 'window.SEARCH_META=%s;window.SEARCH_SYN=%s;window.SEARCH_POP=%s;window.SEARCH_DATA=%s;' % tuple(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in (META, SYN, POP, docs)))
+# بيانات المساعد: كل منشور مقسّم حسب عناوينه، بيتحمّل أول ما ينفتح المساعد
+def askline(l):
+    l = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', l); l = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', l); l = html.unescape(re.sub(r'<[^>]+>', '', l)); l = re.sub(r'\*\*|__|`', '', l)
+    l = re.sub(r'^\s*>\s?', '', l); l = re.sub(r'^\s*[*•-]\s+', '- ', l).strip()
+    if l.startswith('|'):
+        if re.fullmatch(r'[|:\s-]+', l): return ''
+        c = [x.strip() for x in l.strip('|').split('|')]; l = '- ' + (c[0] + ': ' if c[0] else '') + '، '.join(x for x in c[1:] if x)
+    return l if not l.startswith('[[') else ''
+def asksecs(b):
+    out, h, buf, subs = [], '', [], None
+    for l in b.split('\n') + ['## ']:
+        m = re.match(r'(#{2,4})\s*(.*)', l)
+        if m:
+            t = '\n'.join(x for x in buf if x); 
+            if t or subs is not None and h: out.append([h, t[:1100]])
+            h, buf = re.sub(r'^[^\w]+', '', askline(m[2])).strip(), []
+            if len(m[1]) == 2: subs = len(out) if h else None
+            elif subs is not None and subs < len(out) and len(out[subs][1]) < 160: out[subs][1] = (out[subs][1] + '\n- ' + h).strip()
+        else: buf.append(askline(l))
+    return [x for x in out if x[1]][:16]
+ask = []
+for p in posts:
+    a = p.get('aliases'); a = ' '.join(a) if isinstance(a, list) else (a or ''); shop = p['section'] in SHOPK
+    if p['id'] == 27350: a = ''
+    dd = {'id': str(p['id']), 't': p['title'], 'u': p['path'] + '/', 'k': p['section'], 'o': p.get('org'), 'a': a, 'sh': p.get('short') if shop or p.get('shelf') else '', 'st': status(p), 'cd': ds(p.get('close_date')) if str(p.get('close_date') or '')[:4] < '2029' else '', 'tg': p.get('tag'), 'sm': p.get('summary'),
+          'p': float(p['price1']) if shop and re.fullmatch(r'\d+(\.\d+)?', str(p.get('price1') or '')) else None, 'pt': p.get('price_text'), 'sp': p.get('specs') if shop else None, 'l': p.get('link'), 'l2': p.get('link2'), 'll': re.sub(r'^اضغط هنا ل(?=\S)', 'ال', p.get('link_label') or '') and 'الرابط الرسمي', 'f': p.get('for'), 'd': p['date'], 'bk': 1 if p.get('shelf') else None, 'x': asksecs(p['body'])}
+    if dd['p'] and dd['p'] == int(dd['p']): dd['p'] = int(dd['p'])
+    ask.append({k: v for k, v in dd.items() if v})
+for f_ in sorted(os.listdir(f'{R}/content/pages')):
+    d_, b_ = read(f'{R}/content/pages/{f_}')
+    if f_[:-3] in ('about', 'privacy', 'refund', 'terms', 'warning'): ask.append({'id': f_[:-3], 't': clean(d_.get('title', f_[:-3])), 'u': f_[:-3] + '/', 'k': 'page', 'x': asksecs(b_)})
+write('assets/ask-data.js', 'window.ASK=' + json.dumps({'s': SYN, 'd': ask}, ensure_ascii=False, separators=(',', ':')) + ';')
 chips = '<button class="chip on" data-f="">الكل</button>' + ''.join(f'<button class="chip" data-f="{k}">{t_}</button>' for k, t_, d_, i_, o_ in ALL) + '<button class="chip" data-f="page">الصفحات</button><button class="chip" id="gopen" aria-pressed="false">مفتوح الآن فقط</button>'
 sbody = f'''<section class="hero c-search"><h1><span class="ico">{i3("search",46,False)}</span>البحث في الموقع</h1><p>ابحث بالعربي أو الإنجليزي: اسم مؤسسة، وظيفة، نوع مساعدة، رقم منشور، أو الصق رابطاً للتحقق منه.</p>
 <div class="sbox"><input id="gq" data-gs="page" type="search" placeholder="اكتب للبحث..." aria-label="بحث" autocomplete="off"></div><div class="chips" id="gchips">{chips}</div></section>

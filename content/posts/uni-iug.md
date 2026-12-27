@@ -6,7 +6,7 @@ logo: assets/img/uni-iug.webp
 link: https://newstd.iugaza.edu.ps/
 link_label: اضغط هنا للموقع الرسمي للجامعة
 aliases: جامعة كلية قبول تسجيل مودل moodle university
-summary: الرابط الرسمي لـالجامعة الإسلامية – غزة وكيف تصل إلى خدمات القبول والتسجيل.
+summary: الرابط الرسمي للجامعة الإسلامية – غزة وكيف تصل إلى خدمات القبول والتسجيل.
 date: '2026-11-16'
 for:
 - tawjihi
