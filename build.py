@@ -240,11 +240,11 @@ def sims_page():
         if x: pick.append((x, w))
     offer = ''.join(f'<li class="of" style="--k:{SIMC[x["c"]][1]}"><div class="oh"><img src="@@/assets/img/{x["c"]}.webp" alt="" width="52" height="52"><div><b>{x["n"]}</b><small>{"شريحة بلاستيك" if x["pl"] else "شريحة eSIM"}</small></div><em>{w}</em></div>{big(x)}<div class="ob"><div><strong>{x["pr"]} شيكل</strong><small>{per(x)}</small></div><a href="{order(x)}" target="_blank" rel="noopener">اطلبها</a></div></li>' for x, w in pick)
     def chips_(x):
-        l = ([f'التجديد {x["r"]} شيكل'] if x['r'] else []) + ([f'3 شهور بـ{x["r3"]} شيكل'] if x['r3'] else []) + (['اسأل عن حجم الحزمة'] if not x['gb'] else [])
+        l = ([f'التجديد {x["r"]} شيكل'] if x['r'] and x['m'] == 1 else []) + ([f'3 شهور بـ{x["r3"]} شيكل'] if x['r3'] else []) + (['اسأل عن حجم الحزمة'] if not x['gb'] else []) + (['الحزمة كل شهر، لمدة 3 شهور'] if x['gb'] and x['m'] == 3 else [])
         return '<ul class="sf">' + ''.join(f'<li>{y}</li>' for y in l) + '</ul>' if l else ''
     cos = [c for c in SIMC if any(x['c'] == c for x in it)]
     card = ''.join(f'<li class="sc" style="--k:{SIMC[x["c"]][1]}" data-t="{"p" if x["pl"] else "e"}" data-c="{x["c"]}" data-g="{x["gb"]}" data-p="{x["pr"]}"><a class="si" href="@@/{x["p"]["path"]}/"><img src="@@/assets/img/{x["c"]}.webp" alt="" loading="lazy" width="46" height="46"><span><b>{x["n"]}</b><small>{ty(x)}</small></span></a>{big(x)}{chips_(x)}<div class="sp"><strong>{x["pr"]} <small>شيكل، {"شهر" if x["m"] == 1 else "3 شهور"}</small></strong><a href="@@/{x["p"]["path"]}/">التفاصيل</a><a class="so" href="{order(x)}" target="_blank" rel="noopener">{ic("whatsapp",20)}اطلبها</a></div></li>' for x in it)
-    ren = [x for x in it if x['r']]; ren.sort(key=lambda x: int(x['r']))
+    ren = [x for x in it if x['r'] and x['m'] == 1]; ren.sort(key=lambda x: int(x['r']))
     rens = ''.join(f'<label class="rr" style="--k:{SIMC[x["c"]][1]}"><input type="radio" name="rn" value="{x["n"]}، شهر بـ{x["r"]} شيكل"><img src="@@/assets/img/{x["c"]}.webp" alt="" loading="lazy" width="38" height="38"><span>{x["n"]}</span><b>{x["r"]} شيكل<small>شهر</small></b></label>' + (f'<label class="rr" style="--k:{SIMC[x["c"]][1]}"><input type="radio" name="rn" value="{x["n"]}، 3 شهور بـ{x["r3"]} شيكل"><img src="@@/assets/img/{x["c"]}.webp" alt="" loading="lazy" width="38" height="38"><span>{x["n"]}</span><b>{x["r3"]} شيكل<small>3 شهور</small></b></label>' if x['r3'] else '') for x in ren)
     lo = min(x['pr'] for x in it if x['m'] == 1)
     return f'''<div class="store"><header class="sthd"><h1>شرائح الإنترنت</h1><p>إنترنت من {lo} شيكل بالشهر. شرائح جديدة ومفعّلة، والطلب عبر واتساب.</p></header>
