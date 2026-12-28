@@ -8,3 +8,5 @@
 7. المسؤول: بعد ما ينشئ حسابه ويؤكد إيميله:
    update public.profiles set role='owner' where id=(select id from auth.users where email='...' and email_confirmed_at is not null);
 8. الترجمة: `lang.sql` ثم نشر `functions/tr` (بدون فحص JWT)، وسر باسم `AI_KEY` (مفتاح Google AI Studio). أسعار الصرف بتتحدث مع كل بناء.
+9. المساعد الذكي: `ask.sql` ثم نشر `functions/ask` (بدون فحص JWT)، وبيستعمل نفس `AI_KEY`. الأسئلة اللي ما إلها جواب: `select * from private.ask_miss order by n desc`. التدريب: `content/ask.yml` و`say.yml` و`help.yml`.
+10. تنبيهات أصحاب المتاجر: `tgshop.sql` ونشر `functions/tg`.

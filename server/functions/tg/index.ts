@@ -22,6 +22,12 @@ async function owner(req) {
   if (!r.ok) throw new Bad("login", 401); const u = await r.json(); const p = u?.id && await rpc("svc_who", { p_uid: u.id }); if (!p) throw new Bad("login", 401);
   if (p.blocked || p.role !== "owner") throw new Bad("forbidden", 403);
 }
+let polled = 0;
+// أي صاحب حساب: بس عشان نقرأ رمز الربط بسرعة، بدون ما نرجّعله أي معلومة
+async function member(req) {
+  const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""); if (!jwt) throw new Bad("login", 401);
+  const r = await fetch(`${env("SUPABASE_URL")}/auth/v1/user`, { headers: { apikey: KEY, Authorization: "Bearer " + jwt } }); if (!r.ok) throw new Bad("login", 401);
+}
 async function send(m) {
   const kb = m.url ? { reply_markup: { inline_keyboard: [[{ text: m.label || "افتح", url: m.url }]] } } : {}, base = { chat_id: m.chat, parse_mode: "HTML", ...kb };
   if (m.img) { const r = await tg("sendPhoto", { ...base, photo: m.img, caption: m.text }); if (r.ok || r.error_code !== 400 || r.parameters?.migrate_to_chat_id) return r; }
@@ -32,6 +38,8 @@ async function drain() {
   for (const m of await rpc("svc_tg_take")) {
     const r = await send(m), mv = r.parameters?.migrate_to_chat_id;
     if (mv) await rpc("svc_tg_move", { p_old: m.chat, p_new: String(mv) });
+    if (!r.ok && r.error_code === 403) await rpc("svc_tg_unsub", { p_chat: m.chat });
+    if (mv) await rpc("svc_tg_unsub", { p_chat: m.chat, p_new: String(mv) });
     await rpc("svc_tg_done", { p_id: m.id, p_err: r.ok ? "" : String(r.description || "error"), p_wait: mv ? 1 : r.parameters?.retry_after || 0 }); if (r.ok) n++;
   }
   return n;
@@ -51,10 +59,14 @@ async function check() {
     for (const u of r.result) {
       off = u.update_id + 1; const m = u.message, c = m?.chat || u.my_chat_member?.chat; if (!c) continue;
       const hit = live && /^\/start(?:@\w+)?\s+(\S+)$/.exec(m?.text || "")?.[1] === code, add = async (kind, title) => { await rpc("svc_tg_chat", { p_chat: String(c.id), p_kind: kind, p_title: title }); got.push(kind); };
+      const sc = /^\/start(?:@\w+)?\s+s([0-9a-f]{24})$/.exec(m?.text || "")?.[1];
+      if (sc && /^(private|group|supergroup)$/.test(c.type)) { const r = await rpc("svc_tg_sub", { p_code: sc, p_chat: String(c.id), p_title: c.title || [c.first_name, c.last_name].filter(Boolean).join(" ") }); await send({ chat: String(c.id), text: !r ? "⌛ انتهى وقت الرابط. ارجع للوحة موقعك واضغط «اربط» من جديد." : r.full ? "وصلت أكثر عدد جهات لهالموقع: 5. احذف وحدة من اللوحة وجرّب." : `✅ انربط <b>${esc(r.name)}</b>\n\nكل طلب أو رسالة جديدة بتوصلك هون فوراً.\nلتوقيف التنبيهات ابعت /stop` }); got.push("sub"); continue; }
+      if (/^\/stop(@\w+)?$/.test((m?.text || "").trim())) { const n = await rpc("svc_tg_unsub", { p_chat: String(c.id) }); if (n) await send({ chat: String(c.id), text: "🔕 وقفت التنبيهات. بترجّعها من لوحة موقعك وقت ما بدك." }); continue; }
+      if (c.type === "private" && /^\/start$/.test((m?.text || "").trim())) { await send({ chat: String(c.id), text: "أهلاً 👋 هاد بوت تنبيهات <b>منصة أبو إياد</b>.\n\nلتوصلك طلبات متجرك أو ردود دعوتك هون: افتح لوحة موقعك، وبعدها «الوارد»، واضغط «تنبيهات تيليجرام».", url: SITE + "/builder/", label: "افتح لوحتي" }); continue; }
       if (hit && c.type === "private") { me = String(c.id); await add("me", [c.first_name, c.last_name].filter(Boolean).join(" ")); continue; }
       if (hit && /group$/.test(c.type)) { await add("group", c.title); continue; }
       const cm = u.my_chat_member; if (!cm) { if (m?.migrate_to_chat_id) await rpc("svc_tg_move", { p_old: String(c.id), p_new: String(m.migrate_to_chat_id) }); continue; }
-      const s = cm.new_chat_member?.status; if (/^(left|kicked)$/.test(s)) { await rpc("svc_tg_chat", { p_chat: String(c.id), p_kind: "drop", p_title: "" }); continue; }
+      const s = cm.new_chat_member?.status; if (/^(left|kicked)$/.test(s)) { await rpc("svc_tg_unsub", { p_chat: String(c.id) }); await rpc("svc_tg_chat", { p_chat: String(c.id), p_kind: "drop", p_title: "" }); continue; }
       if (me && String(cm.from?.id) === me) { if (c.type === "channel" && s === "administrator") await add("channel", c.title); else if (/group$/.test(c.type)) await add("group", c.title); }
     }
     await rpc("svc_tg_conf", { p_k: "tg_off", p_v: String(off) }); if (r.result.length < 100) break;
@@ -142,8 +154,9 @@ Deno.serve(async (req) => {
     if (req.method !== "POST") throw new Bad("method", 405); let d; try { d = await req.json(); } catch { throw new Bad("bad_json"); }
     if (d?.action === "tick") {
       const k = req.headers.get("x-tg-key") || ""; if (k.length < 40) throw new Bad("forbidden", 403); const s = await rpc("svc_tg_state"); if (k !== s.conf.tg_key) throw new Bad("forbidden", 403);
-      let n = 0; try { n = await posts(s.conf); } catch (e) { console.error("posts", e.message); } try { n += await weather(s.conf); } catch (e) { console.error("weather", e.message); } return out({ queued: n, sent: TOKEN() ? await drain() : 0 });
+      let n = 0; try { n = await posts(s.conf); } catch (e) { console.error("posts", e.message); } try { n += await weather(s.conf); } catch (e) { console.error("weather", e.message); } if (TOKEN()) try { if (!s.conf.tg_bot) { const b = await tg("getMe"); if (b.ok) await rpc("svc_tg_conf", { p_k: "tg_bot", p_v: b.result.username }); } if (await rpc("svc_tg_live")) await check(); } catch (e) { console.error("subs", e.message); } return out({ queued: n, sent: TOKEN() ? await drain() : 0 });
     }
+    if (d?.action === "sub_poll") { await member(req); if (Date.now() - polled > 2500) { polled = Date.now(); await check(); } return out({ ok: true }); }
     if (!d || !Object.hasOwn(act, d.action)) throw new Bad("bad_action"); await owner(req); return out(await act[d.action](d));
   } catch (e) { if (!(e instanceof Bad)) console.error(e.message); return out({ error: e instanceof Bad ? e.message : "server" }, e.status || 500); }
 });
