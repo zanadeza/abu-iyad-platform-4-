@@ -443,7 +443,7 @@ for k, t, d, i, o in ALL:
         for p in items:
             if p.get('category') and p['category'] not in cs: cs.append(p['category'])
         chips += '<button class="chip on" data-cat="">الكل</button>' + ''.join(f'<button class="chip" data-cat="{c}">{c}</button>' for c in cs)
-    if o: chips += '<button class="chip open-only" aria-pressed="false">مفتوح الآن فقط</button>'
+    if o and any(status(p) == 'open' for p in items): chips += '<button class="chip open-only" aria-pressed="false">مفتوح الآن فقط</button>'
     cards = ''.join(card(p) + (AD() if n == 3 else '') for n, p in enumerate(items)) or '<p class="empty">لا يوجد منشورات بهذا القسم حالياً.</p>'
     if k in TILESEC: cards = ''.join(ptile(p) for p in items) or '<p class="empty">لا يوجد منشورات بهذا القسم حالياً.</p>'
     main_orgs = [p for p in orgs if not p.get('group')]
