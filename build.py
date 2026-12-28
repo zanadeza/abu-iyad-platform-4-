@@ -634,6 +634,7 @@ _sq = {q for x in TR['say'] for q in x['q']}
 for x in yaml.safe_load(open(f'{R}/content/say.yml', encoding='utf8')):  # جمل الزباين
     x['q'] = [q for q in dict.fromkeys(q for t in x['q'] for q in xp_(str(t))) if q not in _sq]; _sq |= set(x['q']); TR['say'].append(x)
 HP = yaml.safe_load(open(f'{R}/content/help.yml', encoding='utf8'))  # خدمات المنصة نفسها
+HP = [h for h in HP if h['id'] != 'h-tg']; [h['x'].pop('تنبيه فوري', None) for h in HP]  # TG-WAIT: ينحذف السطر لما تتركب tgshop.sql
 _mk = lambda f: '، '.join(re.findall(r'^([a-z]+):(?:mk\(|\{n:)"([^"]+)"', open(f'{R}/assets/site/{f}.js', encoding='utf8').read(), re.M)[i][1] for i in range(len(re.findall(r'^([a-z]+):(?:mk\(|\{n:)"([^"]+)"', open(f'{R}/assets/site/{f}.js', encoding='utf8').read(), re.M))))
 for h_ in HP:
     ask.append({'id': h_['id'], 't': h_['t'], 'u': h_['u'], 'k': 'help', 'a': h_.get('a', ''), 'x': [[k, v.replace('@@KITS@@', 'متاجر كاملة: ' + _mk('kits-shop') + '.\nمواقع ومتاجر بسيطة: ' + _mk('kits') + '.').replace('@@MENUS@@', _mk('kits-menu') + '.')] for k, v in h_['x'].items()]}); TR['pages'][h_['id']] = [str(x) for x in h_.get('p', []) if 'موقع' not in str(x).split() or len(str(x).split()) > 2 or 'تبرع' in str(x)]
