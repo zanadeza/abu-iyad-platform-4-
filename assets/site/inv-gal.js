@@ -1,0 +1,13 @@
+/* معرض الدعوات: فلترة وبحث ومفضلة وتجربة بالأسماء */
+(function(){"use strict";var d=document,B=d.getElementById("evs");if(!B)return;var cs=[].slice.call(B.querySelectorAll(".ev")),oc="",q="",fav=0,F=[],n=d.getElementById("evn"),em=d.getElementById("eve"),cur=null;
+function ls(s,k,v){try{if(v===undefined)return s.getItem(k);s.setItem(k,v)}catch(e){}return null}
+try{F=JSON.parse(ls(localStorage,"iv-f"))||[]}catch(e){}try{var N=JSON.parse(ls(sessionStorage,"iv-n"))||{};n.a.value=N.a||"";n.b.value=N.b||""}catch(e){}
+function norm(s){return String(s).replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[ًٌٍَُِّْ]/g,"")}
+function draw(){var k=0;cs.forEach(function(c){var on=(!oc||c.dataset.oc.split(" ").indexOf(oc)>-1)&&(!q||norm(c.textContent).indexOf(norm(q))>-1)&&(!fav||F.indexOf(c.id)>-1);c.hidden=!on;k+=on;var h=c.querySelector(".evf"),f=F.indexOf(c.id)>-1;h.setAttribute("aria-pressed",f)});em.hidden=k>0;em.textContent=fav?"لسا ما حفظت إشي. اضغط على القلب بأي تصميم.":"ما في تصميم بهالاسم."}
+n.onsubmit=function(e){e.preventDefault();names();B.scrollIntoView({behavior:"smooth"})};n.oninput=names;function names(){ls(sessionStorage,"iv-n",JSON.stringify({a:n.a.value.trim().slice(0,40),b:n.b.value.trim().slice(0,40)}))}
+d.getElementById("evo").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.v){var g=B.classList.toggle("gr");b.setAttribute("aria-pressed",!g);return}if(b.dataset.f){fav=!fav;b.setAttribute("aria-pressed",!!fav)}else{oc=b.dataset.o;[].forEach.call(this.querySelectorAll("[data-o]"),function(x){x.setAttribute("aria-pressed",x===b)})}draw()};
+d.getElementById("evq").oninput=function(){q=this.value.trim();draw()};
+B.onclick=function(e){var c=e.target.closest(".ev"),b;if(!c)return;if(b=e.target.closest(".evf")){var i=F.indexOf(c.id);i>-1?F.splice(i,1):F.push(c.id);ls(localStorage,"iv-f",JSON.stringify(F));draw();return}if(e.target.closest("[data-t]")){e.preventDefault();demo(c)}};
+function demo(c){names();var g=d.createElement("dialog"),k=c.id,o=oc&&c.dataset.oc.split(" ").indexOf(oc)>-1?oc:c.dataset.oc.split(" ")[0];g.className="evd";g.innerHTML='<iframe title="تجربة الدعوة"></iframe><div><button type="button" class="btn alt">رجوع</button><b></b><a class="btn">اعملها</a></div>';g.querySelector("b").textContent=c.querySelector("h3").textContent;g.querySelector("a").href=(d.body.dataset.root||"../")+"events/edit/?kit="+k+"&oc="+o;g.querySelector("iframe").src="/s/?inv="+k+"&oc="+o;g.querySelector("button").onclick=function(){g.close()};g.onclose=function(){g.remove()};d.body.appendChild(g);g.showModal()}
+var h=location.hash.slice(1);if(/^[a-z]+$/.test(h)&&d.querySelector('[data-o="'+h+'"]'))d.querySelector('[data-o="'+h+'"]').click();
+draw()})();
