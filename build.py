@@ -95,8 +95,24 @@ def mast(pre, home):
     new = ''.join(f'<a href="{pre}{p["path"]}/"{"" if n == 0 else " hidden"}>{e(p.get("short") if p.get("short") and p["section"] != "nursing" else p["title"])}</a>' for n, p in enumerate(HEADNEW))
     return f'<div class="mast"><i class="orb" aria-hidden="true"></i><i class="stars" aria-hidden="true"></i><div class="mt"><p class="hi" id="hi">أهلاً وسهلاً</p><p class="mn">منصة أبو إياد<span>الرقمية</span></p><div class="tick" id="tick"><b>جديد</b>{new}</div></div>{sea}</div>'
 def askui(pre): return f'<button type="button" class="askb" id="askb" hidden>{ic("ask",26)}<span>اسألني</span></button><script defer src="{pre}assets/ask.js?v={VER}" data-d="assets/ask-data.js?v={VER}" data-w="{S["whatsapp"].split("/")[-1]}" data-x="{e(ic("x",22))}" data-s="{e(ic("send",24))}"></script>'
+TSK = re.compile('[\u064B-\u0652\u0670]')
+def typo(h):
+    """ضبط طباعي بدون تغيير أي حرف: الاسم الإنجليزي بين قوسين ما بينقسم وما بينقلب، ومدى الأرقام بالجدول سطر واحد، والعنوان المشكّل سطره أوسع"""
+    out = []
+    for part in re.split(r'(<(?:script|style|svg|textarea|select|bdi)\b.*?</(?:script|style|svg|textarea|select|bdi)>)', h, flags=re.S):
+        if not re.match(r'<(script|style|svg|textarea|select|bdi)\b', part):
+            part = re.sub(r'>[^<]+', lambda m: re.sub(r'\([A-Za-z][A-Za-z0-9 .&+/\'-]{0,17}\)', lambda k: f'<bdi class="nb">{k[0]}</bdi>', m[0]), part)
+            part = re.sub(r'<td([^>]*)>([^<]*)</td>', lambda m: f'<td{m[1]}>' + re.sub(r'\d+%?\s?[-–]\s?\d+%?', lambda k: f'<span class="nb">{k[0]}</span>', m[2]) + '</td>', part)
+        out.append(part)
+    h = ''.join(out)
+    def head(m):
+        if not TSK.search(re.sub(r'<[^>]+>', '', m[3])): return m[0]
+        t = m[2] or ''
+        t = t.replace('class="', 'class="tsk ', 1) if 'class="' in t else t + ' class="tsk"'
+        return f'<{m[1]}{t}>{m[3]}</{m[1]}>'
+    return re.sub(r'<(h[1-3])( [^>]*)?>(.*?)</\1>', head, h, flags=re.S)
 def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc='', xjs=''):
-    body = waitl(fix(body, pre), path)
+    body = typo(waitl(fix(body, pre), path))
     full = title if title == S['full_title'] else f'{title} | {S["title"]}'
     can = BASE + '/' + path; URLS.append(can)
     def li(k, t, i, href): return f'<a href="{href}" class="{"on" if cur == k else ""} c-{k}"{f' data-n="{CNT[k]}"' if CNT.get(k) else ""}>{i3("check" if k == "eligibility" else k,22)}<span>{t}</span></a>'
