@@ -7,3 +7,4 @@
 6. تيليجرام والعدّاد: `telegram-stats.sql` ثم نشر `functions/tg` (بدون فحص JWT) ثم `telegram-cron.sql`، وسر باسم `TG_TOKEN` (مفتاح البوت).
 7. المسؤول: بعد ما ينشئ حسابه ويؤكد إيميله:
    update public.profiles set role='owner' where id=(select id from auth.users where email='...' and email_confirmed_at is not null);
+8. الترجمة: `lang.sql` ثم نشر `functions/tr` (بدون فحص JWT)، وسر باسم `AI_KEY` (مفتاح Google AI Studio). أسعار الصرف بتتحدث مع كل بناء.
