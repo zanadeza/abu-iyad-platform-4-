@@ -5,7 +5,7 @@ function inv(f){var l=d.createElement("link"),x=(/\?v=\d+/.exec(V)||[""])[0];l.r
 if(q.has("iv")){d.body.classList.add("pick");inv(function(){parent!==window&&parent.postMessage("iv",location.origin)});return}
 if(q.get("inv")){inv(function(){var n={},k=q.get("inv");try{n=JSON.parse(sessionStorage.getItem("iv-n"))||{}}catch(e){}var oc=q.get("oc"),x=INVK.seed(k,oc,n.a,n.b),o=INVK.OC[x.oc];x.al=o.al.map(function(y){return"/assets/site/p/"+y+".webp"});x.pl=[{h:"",v:"قاعة مثال",ad:"غزة، شارع البحر"}];x.nt="هاي ملاحظات مثال\nبتكتب ملاحظاتك إنت";d.title=INVK.K[x.k].n+" | المناسبات والأفراح";INV.show(r,x,{demo:1,mute:q.has("bare"),open:q.has("body")?0:1})});return}
 if(q.has("edit")){d.body.classList.add("pick");d.documentElement.style.scrollBehavior="auto";return}
-var k=q.get("demo");if(k&&window.KITS[k]){var K=KITS[k],dt=KIT(k);dt.ct={wa:"970590000000",ph:"0590000000",em:"name@example.com",ad:"اكتب عنوانك هون",hrs:"كل يوم من 9 الصبح لـ 6 المسا"};
+var k=q.get("demo");if(k&&window.KITS[k]){var K=KITS[k],dt=KIT(k);dt.ct={wa:"970590000000",ph:"0590000000",em:"name@example.com",ad:"اكتب عنوانك هون",hrs:"كل يوم من 9 الصبح لـ 6 المسا"};if(dt.fs)SHT(dt);
  var b=d.createElement("div");b.className="dm";b.innerHTML="<span>قالب: "+K.n+'</span><a href="/builder/?kit='+k+'">استخدم هالقالب</a><a href="'+(K.mn?"/cafe/":"/sites/")+'">كل القوالب</a>';if(!q.has("bare"))d.body.insertBefore(b,r);
  d.title="قالب "+K.n+" | منصة أبو إياد";var nm="";if(K.mn)try{nm=(sessionStorage.getItem("cf-n")||"").slice(0,40)}catch(e){}if(nm&&!q.has("bare"))nm=nm.trim();else nm="";SITE.show(r,{name:nm||(k==="cv"||k==="links"?"اسمك":K.mn?"اسم محلك":"اسم موقعك"),kind:k,slug:"",data:dt},{demo:1});return}
 var s=m&&m[1]||q.get("x");if(!s){location.replace("/sites/");return}
