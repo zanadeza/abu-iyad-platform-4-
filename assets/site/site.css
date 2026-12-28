@@ -206,3 +206,4 @@
 .h-cover .bt.ln2,.h-cover .bt.ln2:hover{color:#fff!important;border-color:#fffc!important;background:#0005!important}.h-cover:after{background:linear-gradient(#0003,#0000 24%,#0009 62%,#000d)!important}.h-cover h1,.h-cover p{text-shadow:0 1px 14px #0009}
 .st .dl0 label{position:relative}.st .dl0 input{width:1px;height:1px;min-height:0;padding:0;margin:0;opacity:0;inset-inline-start:0}
 .mtb b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mtb .tx0{border:0;padding:4px;font-weight:500;text-decoration:underline;text-underline-offset:4px}@media(max-width:360px){.mtb{gap:5px;padding-inline:10px}.mtb button{padding-inline:9px;font-size:.88rem}}
+body:has(.dm) #menu{scroll-margin-top:calc(var(--th,0px) + 56px)}
