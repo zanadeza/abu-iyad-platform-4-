@@ -1,18 +1,46 @@
 (function(){"use strict";
 var d=document,root=d.body.getAttribute("data-root")||"/",$=function(s,p){return(p||d).querySelector(s)},$$=function(s,p){return[].slice.call((p||d).querySelectorAll(s))};
-var P={};try{P=JSON.parse(localStorage.getItem("code_done"))||{}}catch(e){}
-function done(t){return P[t]||[]}function save(){try{localStorage.setItem("code_done",JSON.stringify(P))}catch(e){}}
+var P={};try{P=JSON.parse(localStorage.getItem("code_ok"))||{}}catch(e){}
+function done(t){return P[t]||[]}function save(){try{localStorage.setItem("code_ok",JSON.stringify(P))}catch(e){}}
 function flash(b,t){if(b.dataset.o)return;b.dataset.o=b.innerHTML;b.textContent=t;setTimeout(function(){b.innerHTML=b.dataset.o;delete b.dataset.o},1600)}
 /* التقدم */
 $$(".ct[data-t]").forEach(function(a){var n=done(a.dataset.t).length;if(!n)return;var b=$(".cpb",a);b.hidden=false;$("u",b).style.width=Math.min(100,n/a.dataset.n*100)+"%";$("em",a).textContent="خلصت "+n+" من "+a.dataset.n});
 $$(".cgo").forEach(function(g){var t=g.dataset.t,N=+g.dataset.n,x=done(t);if(!x.length)return;var nx=1;while(x.indexOf(nx)>-1)nx++;var a=$("a",g);if(nx<=N){a.href=a.href.replace(/\d+\/$/,nx+"/");$("span",a).textContent="كمّل من الدرس "+nx}else $("span",a).textContent="خلصت المسار، ارجع راجع";var p=$("p",g);p.hidden=false;$("span",p).textContent="خلصت "+x.length+" من "+N;$("u",p).style.width=Math.min(100,x.length/N*100)+"%"});
-$$(".ctl").forEach(function(s){var x=done(s.dataset.t);$$("li",s).forEach(function(l){if(x.indexOf(+l.dataset.i)>-1){l.className="ok";$("small",l).textContent+="، خلصته"}})});
-var L=$(".cl"),db=$("[data-done]");
-if(L&&db){var t=L.dataset.t,n=+L.dataset.i,set=function(){var on=done(t).indexOf(n)>-1;db.setAttribute("aria-pressed",on);$("span",db).textContent=on?"خلصت هاد الدرس":"خلصت الدرس"};set();db.onclick=function(){var x=done(t).slice(),i=x.indexOf(n);if(i>-1)x.splice(i,1);else x.push(n);P[t]=x;save();set()}}
+$$(".ctl").forEach(function(s){var x=done(s.dataset.t);$$("li",s).forEach(function(l){var i=+l.dataset.i,c=$(".cln",l);if(x.indexOf(i)>-1){l.className="ok";$("small",l).textContent+="، نجحت فيه"}else if(i>1&&x.indexOf(i-1)<0){l.className="lk";c.textContent="";c.appendChild($("#clk").content.cloneNode(true));$("small",l).textContent+="، مقفول"}})});
 /* الواجهة */
 var hn=$("#chn");if(hn)hn.oninput=function(){$$("[data-o]").forEach(function(b){b.textContent=hn.value.trim()||"..."})};
-/* الفيديو: ما بينزل شي من يوتيوب إلا بعد الضغط */
-$$("[data-v]").forEach(function(b){b.onclick=function(){var f=d.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+b.dataset.v+"?autoplay=1&rel=0&playsinline=1&hl=ar";f.allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";f.title=b.getAttribute("aria-label");b.replaceWith(f)}});
+/* الدرس: الفيديو ثم الاختبار ثم الدرس الجاي. الفيديو ما بينزل إلا بعد الضغط */
+var L=$(".cl");if(L)(function(){
+var t=L.dataset.t,n=+L.dataset.i,bx=$(".cv1"),vb=$("[data-v]"),v=vb.dataset.v,m=bx.dataset.d.split(":"),D=m[0]*60+ +m[1],wp=$(".cwp"),qb=$(".cqb"),ql=$(".cql"),nx=$(".cnx .nx"),NEED=.85,STEP=5;
+var passed=function(i){return done(t).indexOf(i)>-1},open=passed(n)||n===1||passed(n-1);
+function msg(x,go){var p=$("p",wp);p.textContent=x+" ";if(go){var a=d.createElement("a");a.href="#quiz";a.textContent="حل الاختبار";p.appendChild(a)}}
+function lockNext(on){if(!nx)return;if(on){nx.dataset.h=nx.getAttribute("href");nx.removeAttribute("href");nx.setAttribute("aria-disabled","true");nx.classList.add("off");$("small",nx).dataset.o=$("small",nx).textContent;$("small",nx).textContent="مقفول لحد ما تنجح بالاختبار"}else if(nx.dataset.h){nx.href=nx.dataset.h;nx.removeAttribute("aria-disabled");nx.classList.remove("off");$("small",nx).textContent=$("small",nx).dataset.o}}
+if(!passed(n))lockNext(true);
+if(!open){var k=d.createElement("div");k.className="clk";k.appendChild($("#clk").content.cloneNode(true));var s=d.createElement("span");s.textContent="هاد الفيديو مقفول. خلص الدرس "+(n-1)+" وانجح باختباره.";var a=d.createElement("a"),go=1;while(passed(go))go++;a.href="../"+go+"/";a.textContent="روح للدرس "+go;k.appendChild(s);k.appendChild(a);bx.textContent="";bx.appendChild(k);wp.hidden=true;$("span",ql).textContent="الاختبار مقفول لحد ما تخلص الدرس اللي قبله.";return}
+/* كم حضر: بنعلّم كل 5 ثواني انعرضت فعلاً، فالتقديم لآخر الفيديو ما بيحسب */
+var W={};try{W=JSON.parse(localStorage.getItem("code_w"))||{}}catch(e){}
+var seen=W[v]||[],last=0,ready=false,qon=false;
+function total(){return Math.max(1,Math.floor(D/STEP))}
+function bar(){var r=Math.min(1,seen.length/total()/NEED);$("u",wp).style.width=(qon?100:Math.round(r*100))+"%";return r}
+function mark(x){var b=Math.floor(x/STEP);if(b>=total()||seen.indexOf(b)>-1)return;seen.push(b);W[v]=seen;try{localStorage.setItem("code_w",JSON.stringify(W))}catch(e){}if(bar()>=1)quiz()}
+function quiz(why){if(qon)return;qon=true;bar();if(passed(n)){msg("نجحت بهاد الدرس.");ql.hidden=true;qb.hidden=false;qb.innerHTML='<p class="cqr">نجحت بالاختبار. الدرس الجاي مفتوح.</p>';return}msg(why||"خلصت الفيديو.",true);ql.hidden=true;qb.hidden=false;draw()}
+function mix(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+function draw(){var Q=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(L.dataset.q),function(c){return c.charCodeAt(0)}))),f=d.createElement("form");
+mix(Q).forEach(function(q,i){var s=d.createElement("fieldset"),g=d.createElement("legend");g.textContent=(i+1)+". "+q[0];s.appendChild(g);mix(q.slice(1)).forEach(function(o){var l=d.createElement("label"),r=d.createElement("input"),x=d.createElement("span");r.type="radio";r.name="q"+i;r.value=o;x.dir="auto";x.textContent=o;l.appendChild(r);l.appendChild(x);s.appendChild(l)});s.onchange=function(){s.className=""};f.appendChild(s)});
+var b=d.createElement("button"),p=d.createElement("p");b.className="btn";b.textContent="صحّح الاختبار";p.className="cqr";p.setAttribute("role","status");f.appendChild(b);f.appendChild(p);qb.textContent="";qb.appendChild(f);
+f.onsubmit=function(e){e.preventDefault();var ok=0,miss=0;$$("fieldset",f).forEach(function(s,i){var c=$("input:checked",s);if(!c){miss++;s.className="";return}var y=c.value===Q[i][1];s.className=y?"yes":"no";if(y)ok++});
+if(miss){p.textContent="ضل "+(miss===1?"سؤال":miss===2?"سؤالين":miss+" أسئلة")+" بدون جواب.";return}
+if(ok===Q.length){var x=done(t).slice();if(x.indexOf(n)<0)x.push(n);P[t]=x;save();lockNext(false);$$("input",f).forEach(function(i){i.disabled=true});b.remove();p.textContent="نجحت! "+(nx&&/\/\d+\/$/.test(nx.getAttribute("href"))?"الدرس الجاي انفتح.":"خلصت المسار كله.");msg("نجحت بهاد الدرس.")}
+else p.textContent="صح "+ok+" من "+Q.length+". راجع الشرح وغيّر الأجوبة الغلط، وصحّح من جديد."}}
+/* إذا المشغّل ما بلّغنا عن الوقت (نت ضعيف أو حجب)، منحسب الوقت وهو ظاهر على الشاشة */
+var fb;function fallback(){if(fb||qon)return;var c=seen.length*STEP;fb=setInterval(function(){if(ready){clearInterval(fb);fb=0;return}if(!d.hidden){mark(c);c++}},1000)}
+function play(){var f=d.createElement("iframe"),st=seen.length&&seen.length<total()*NEED?Math.max(0,Math.max.apply(0,seen)*STEP-2):0;f.id="cvf";
+f.src="https://www.youtube-nocookie.com/embed/"+v+"?autoplay=1&rel=0&playsinline=1&hl=ar&enablejsapi=1&origin="+encodeURIComponent(location.origin)+(st?"&start="+st:"");
+f.allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";f.title=vb.getAttribute("aria-label");vb.replaceWith(f);
+var api=function(){var pl=new window.YT.Player(f,{events:{onReady:function(){setInterval(function(){try{if(pl.getPlayerState()!==1)return;var x=pl.getCurrentTime(),q=pl.getDuration();if(!(x>=0))return;ready=true;if(q>0)D=q;if(x>=last&&x-last<=5)for(var i=last;i<=x;i+=1)mark(i);mark(x);last=x}catch(e){}},1000)},onError:function(){ready=true;quiz("الفيديو مش متاح هلأ. اقرأ الشرح تحت، وبعدها")}}})};
+if(window.YT&&window.YT.Player)api();else{window.onYouTubeIframeAPIReady=api;var s=d.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=fallback;d.head.appendChild(s)}
+setTimeout(function(){if(!ready)fallback()},30000)}
+vb.onclick=play;if(passed(n))quiz();else if(bar()>=1)quiz()})();
 /* نسخ وتجربة */
 function put(c,txt){var a=$("textarea",c);a.value=txt;a.rows=Math.min(18,Math.max(6,txt.split("\n").length+1))}
 $$(".cb").forEach(function(f){var code=$("code",f).textContent,c=$("[data-cp]",f),r=$("[data-try]",f);
