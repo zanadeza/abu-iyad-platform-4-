@@ -350,11 +350,17 @@ note = f'<a class="note" href="@@/warning/">{ic("alert",20)}<span>احذر من 
 elig = f'<a class="note okn" href="@@/eligibility/">{ic("check",20)}<span>هل أستحق؟ اختر وضعك وشوف الروابط المناسبة لك.</span></a><div class="tgp">{tgbtn()}</div>'
 nonshop = [p for p in visible if p['section'] not in SHOPK]
 # رف كتب التمريض: أي منشور فيه shelf بيصير له أيقونة كتاب
-SHELF = [('basics', 'أساسيات المهنة'), ('body', 'الجسم ووظائفه'), ('anat2', 'تشريح 2 فصلاً فصلاً، مع النطق'), ('drugs', 'الأدوية'), ('ph2', 'أدوية 2 فصلاً فصلاً، مع النطق'), ('med', 'الباطني والطوارئ'), ('family', 'الأم والطفل'), ('mind', 'الصحة النفسية'), ('sci', 'العلوم المساندة')]
+SHELF = [('basics', 'أساسيات المهنة'), ('body', 'الجسم ووظائفه'), ('anat2', 'تشريح 2 فصلاً فصلاً، مع النطق'), ('drugs', 'الأدوية'), ('ph1', 'أدوية 1، فصول الكتاب مع النطق'), ('ph2', 'أدوية 2، فصول الكتاب مع النطق'), ('med', 'الباطني والطوارئ'), ('family', 'الأم والطفل'), ('mind', 'الصحة النفسية'), ('sci', 'العلوم المساندة')]
 BOOKS = [p for k, _ in SHELF for p in sorted([x for x in visible if x.get('shelf') == k], key=lambda x: x.get('shelf_order') or 99)]
 def bktile(p): nm = p.get('shelf_name') or p.get('short') or p['title']; return f'<a class="bk k-{p["shelf"]}" href="@@/{p["path"]}/" aria-label="{e(p["title"])}"><span class="bc">{ic("bk-" + str(p.get("icon") or ""), 44) if "bk-" + str(p.get("icon") or "") in PH else ic("books", 44)}</span><b>{e(nm)}</b></a>'
-CHK = ('anat2', 'ph2'); CHAP = [p for p in BOOKS if p['shelf'] in CHK]; BOOKS = [p for p in BOOKS if p['shelf'] not in CHK]  # فصول منفصلة، ما بتنعد كتب
-def shelves(): return ''.join(f'<h2>{t} <small>({f"{n} " + ("فصول" if n < 11 else "فصلاً") if k in CHK else "كتابان" if n == 2 else str(n) + (" كتب" if 2 < n < 11 else " كتاب")})</small></h2><div class="bks">' + ''.join(bktile(p) for p in BOOKS + CHAP if p['shelf'] == k) + '</div>' for k, t in SHELF for n in [sum(p['shelf'] == k for p in BOOKS + CHAP)] if n)
+CHK = ('anat2', 'ph1', 'ph2'); CHAP = [p for p in BOOKS if p['shelf'] in CHK]; BOOKS = [p for p in BOOKS if p['shelf'] not in CHK]  # فصول منفصلة، ما بتنعد كتب
+# مجلدات: أيقونة وحدة لكل كتاب بتفتح صفحته، وجوّاها أيقونات فصوله ([[فصول]] بالمنشور)
+FOLD = [p for k in ('ph1', 'ph2') for p in visible if p.get('chapters') == k]
+def chgrid(k): return '<div class="bks">' + ''.join(bktile(p) for p in CHAP if p['shelf'] == k) + '</div>'
+def folders():
+    if not FOLD: return ''
+    return '<div class="flds">' + ''.join(f'<a class="fld k-{p["chapters"]}" href="@@/{p["path"]}/">{ic("bk-" + p["icon"], 56)}<span><b>{e(p["folder"])}</b><small>{n} {"فصول" if n < 11 else "فصلاً"} مع النطق</small></span></a>' for p in FOLD for n in [sum(x['shelf'] == p['chapters'] for x in CHAP)]) + '</div>'
+def shelves(): return ''.join(f'<h2>{t} <small>({f"{n} " + ("فصول" if n < 11 else "فصلاً") if k in CHK else "كتابان" if n == 2 else str(n) + (" كتب" if 2 < n < 11 else " كتاب")})</small></h2><div class="bks">' + ''.join(bktile(p) for p in BOOKS + CHAP if p['shelf'] == k) + '</div>' for k, t in SHELF if k not in ('ph1', 'ph2') for n in [sum(p['shelf'] == k for p in BOOKS + CHAP)] if n)
 CNT = {k: sum(p['section'] == k for p in visible) for k in SD}
 def pick(k, n): return [p for p in visible if p['section'] == k and not empty_shop(p) and not p.get('shelf')][:n]
 newest = lambda k, n=99: sorted(pick(k, 99), key=lambda p: (p['date'], str(p.get('at') or '')), reverse=True)[:n]
@@ -460,7 +466,7 @@ for k, t, d, i, o in ALL:
         strip = '<section class="orgs">' + ''.join(org_tile(p) for p in ul) + '</section>'; cards = ''
     if k == 'nursing' and BOOKS and HUB:
         fst = [next(p for p in BOOKS if p['shelf'] == s_) for s_, _ in SHELF if any(p['shelf'] == s_ for p in BOOKS)]; fst = (fst + [p for p in BOOKS if p not in fst])[:12]
-        strip = f'<div class="bh"><h2>كتب التمريض المترجمة</h2><a href="@@/{HUB}/">كل الكتب ({len(BOOKS)}){ic("more",16)}</a></div><div class="bks">' + ''.join(bktile(p) for p in fst) + f'</div><p class="bka"><a class="btn" href="@@/{HUB}/">{ic("books",20)}شوف كل الكتب ({len(BOOKS)})</a></p>' + ''.join(f'<div class="bh"><h2>{t}</h2></div><div class="bks">{"".join(bktile(p) for p in CHAP if p["shelf"] == k_)}</div>' for k_, t in SHELF if k_ in CHK and any(p["shelf"] == k_ for p in CHAP)) + f'<h2 class="h">الشروحات والملخصات</h2>'
+        strip = f'<div class="bh"><h2>كتب التمريض المترجمة</h2><a href="@@/{HUB}/">كل الكتب ({len(BOOKS)}){ic("more",16)}</a></div><div class="bks">' + ''.join(bktile(p) for p in fst) + f'</div><p class="bka"><a class="btn" href="@@/{HUB}/">{ic("books",20)}شوف كل الكتب ({len(BOOKS)})</a></p>' + (f'<div class="bh"><h2>الأدوية فصلاً فصلاً</h2></div>{folders()}' if FOLD else '') + ''.join(f'<div class="bh"><h2>{t}</h2></div><div class="bks">{"".join(bktile(p) for p in CHAP if p["shelf"] == k_)}</div>' for k_, t in SHELF if k_ == 'anat2' and any(p["shelf"] == k_ for p in CHAP)) + f'<h2 class="h">الشروحات والملخصات</h2>'
     gate = GATE.get(k)
     if gate: chips = '<div class="choices">' + ''.join(f'<button class="chip choice" data-cat="{c}"><b>{t_}</b><small>{s_}</small></button>' for c, t_, s_ in gate) + '</div>'
     gmsg = '<p class="gatemsg" id="gatemsg">اختر نوع الشريحة لعرض الباقات والأسعار.</p>' if gate else ''
@@ -522,7 +528,7 @@ for p in posts:
     lg = f'<div class="olg {org_cls(p)}"><span class="av">{org_av(p)}</span></div>' if (p.get('logo') or p['section'] == 'orgs') else ''
     body = f'''<article class="article c-{s[0]}"><p class="crumb"><a href="@@/">الرئيسية</a> / <a href="@@/{s[0]}/">{s[1]}</a></p><h1>{e(p["title"])}</h1>
 <div class="meta">{badge(p)}{"<span class='badge tag'>"+e(p["tag"])+"</span>" if p.get("tag") else ""}{"<span>تم التحقق: "+ds(p["verified"])+"</span>" if p.get("verified") else ""}{"<span>نُشر: "+p["date"]+"</span>" if p["date"] != "2000-01-01" else ""}<span>رقم المنشور: {p["id"]}</span></div>
-{closed_note}{cover(p, "wide", big=True) if (pic(p) or logo_of(p)) else ""}{credit(p)}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"]).replace("<p>[[الكتب]]</p>", shelves()) if p.get("bookshelf") else md(p["body"])}{NURSE if p["section"] == "nursing" and "## اقرأ كمان" in p["body"] else ""}</div>{buy}{AD()}{go}{share}{talk(p)}{prl}{rl}</article>'''
+{closed_note}{cover(p, "wide", big=True) if (pic(p) or logo_of(p)) else ""}{credit(p)}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"]).replace("<p>[[الكتب]]</p>", shelves()).replace("<p>[[مجلدات]]</p>", folders()) if p.get("bookshelf") else md(p["body"]).replace("<p>[[فصول]]</p>", chgrid(p.get("chapters")))}{NURSE if p["section"] == "nursing" and "## اقرأ كمان" in p["body"] else ""}</div>{buy}{AD()}{go}{share}{talk(p)}{prl}{rl}</article>'''
     desc = autodesc(p); mod = max(ds(p.get('verified')), p['date'])
     if mod != '2000-01-01': MOD[can] = mod
     art = {'@type': 'Article', 'headline': p['title'], 'description': desc, 'inLanguage': 'ar', 'datePublished': p['date'], 'dateModified': mod,

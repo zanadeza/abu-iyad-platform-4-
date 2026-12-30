@@ -340,7 +340,7 @@ img,svg,video,iframe{max-width:100%}
 .bks{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:18px 12px;margin:14px 0 26px}
 .bk{display:block;color:var(--ink)!important;text-align:center;text-decoration:none!important;min-width:0}.bk b{display:block;margin-top:9px;font-size:.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
 .bc{display:grid;place-items:center;aspect-ratio:3/4;border-radius:12px 5px 5px 12px;background:var(--b,#0b57d0);color:#fff;box-shadow:inset -7px 0 0 rgba(0,0,0,.2),0 8px 16px -9px rgba(8,30,75,.6);transition:transform .2s var(--e)}.bc .ic{width:52%;height:auto}.bk:active .bc{transform:translateY(2px)}
-.k-body,.k-anat2{--b:#b3372f}.k-drugs,.k-ph2{--b:#0d7a5f}.k-med{--b:#6a3fb5}.k-family{--b:#b83a76}.k-mind{--b:#8a5a00}.k-sci{--b:#256d85}
+.k-body,.k-anat2{--b:#b3372f}.k-drugs,.k-ph2{--b:#0d7a5f}.k-ph1{--b:#1b5e8a}.k-med{--b:#6a3fb5}.k-family{--b:#b83a76}.k-mind{--b:#8a5a00}.k-sci{--b:#256d85}
 .bkr .bk{width:92px}.bka{margin:0 0 30px;text-align:center}.body h2 small{color:var(--mute);font-size:.85rem;font-weight:400}
 @media(min-width:700px){.bks{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:24px 20px}.bkr .bk{width:112px}}
 @media(prefers-reduced-motion:reduce){.bc{transition:none}}
@@ -446,3 +446,5 @@ p,.body li{text-wrap:pretty}
 .ask .m,.ask .m p,.ask .m li,.ask .m button{unicode-bidi:plaintext}
 
 .kgn{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 8px;padding:10px 18px;scrollbar-width:none}.kgn a{flex:none;padding:9px 16px;border-radius:99px;background:var(--soft,#eaf2ff);font-weight:600;white-space:nowrap}.kgh{scroll-margin-top:80px}.kt{scroll-margin-top:80px}
+
+.flds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 30px}.fld{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 10px 16px;border-radius:14px;background:var(--b);color:#fff!important;text-align:center;text-decoration:none!important}.fld .ic{width:64px;height:64px;color:#fff}.fld b{display:block;font-size:1.25rem;line-height:1.5}.fld small{display:block;color:#fff;font-size:.88rem;line-height:1.6}.fld:active{transform:translateY(2px)}.fld:focus-visible{outline:3px solid var(--ink);outline-offset:3px}@media(min-width:700px){.fld{flex-direction:row;justify-content:center;gap:18px;padding:22px;text-align:start}}
