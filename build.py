@@ -1,4 +1,4 @@
-import os, re, json, base64, hashlib, shutil, datetime, html, zlib, yaml, markdown
+import os, re, json, base64, hashlib, shutil, datetime, html, zlib, glob, yaml, markdown
 from urllib.parse import quote
 R = os.path.dirname(os.path.abspath(__file__))
 S = yaml.safe_load(open(f'{R}/site.yml', encoding='utf8'))
@@ -9,7 +9,7 @@ SEC = [
  ('aid', 'المساعدات', 'روابط تسجيل المساعدات الغذائية والمالية والطبية وغيرها.', 'aid', True),
  ('books', 'الكتب والروايات', 'كتب وروايات سهلة التحميل والتصفح.', 'books', False),
  ('grants', 'المنح الدراسية', 'منح لطلاب التوجيهي والجامعات في قطاع غزة، بروابط التقديم الرسمية.', 'grants', True),
- ('edu', 'الرزم التعليمية', 'رزم تعليمية لطلاب غزة من الصف الأول حتى التوجيهي، للتحميل المباشر.', 'edu', False),
+ ('edu', 'الرزم التعليمية', 'حمّل الرزم التعليمية PDF لكل الصفوف، من الأول للتوجيهي، لطلاب غزة. اختار صفك وحمّل مباشرة ومجاناً.', 'edu', False),
  ('nursing', 'التمريض', 'شروحات وكتب ودورات لطلاب التمريض والتخصصات الطبية.', 'nursing', False),
  ('unis', 'الجامعات', 'جامعات قطاع غزة: الروابط الرسمية وطرق الالتحاق والتسجيل.', 'unis', False),
  ('orgs', 'المؤسسات', 'تعريف بالمؤسسات العاملة وكيف تتواصل معها.', 'orgs', False),
@@ -111,13 +111,15 @@ def typo(h):
         t = t.replace('class="', 'class="tsk ', 1) if 'class="' in t else t + ' class="tsk"'
         return f'<{m[1]}{t}>{m[3]}</{m[1]}>'
     return re.sub(r'<(h[1-3])( [^>]*)?>(.*?)</\1>', head, h, flags=re.S)
+def nqbtn(p): return f'<p><a class="btn" href="@@/nursing/quiz/{p["path"]}/">{ic("exam", 24)}اختبر حالك بهاد الفصل</a></p>' if os.path.exists(f'{R}/content/nq/{p["path"]}.txt') else ''
+NQON = bool(glob.glob(f'{R}/content/nq/*.txt'))
 def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc='', xjs=''):
     body = typo(waitl(fix(body, pre), path))
     full = title if title == S['full_title'] else f'{title} | {S["title"]}'
     can = BASE + '/' + path; URLS.append(can)
-    def li(k, t, i, href): return f'<a href="{href}" class="{"on" if cur == k else ""} c-{k}"{f' data-n="{CNT[k]}"' if CNT.get(k) else ""}>{i3("check" if k == "eligibility" else k,22)}<span>{t}</span></a>'
+    def li(k, t, i, href): return f'<a href="{href}" class="{"on" if cur == k else ""} c-{k}"{f' data-n="{CNT[k]}"' if CNT.get(k) else ""}>{i3({"eligibility": "check", "quiz": "exam", "dates": "cal"}.get(k, k),22)}<span>{t}</span></a>'
     son = ' on' if cur == 'account' else ''
-    side = (f'<a class="sme{son}" id="sme" href="{pre}account/">{ic("account",24)}<span>تسجيل الدخول أو إنشاء حساب</span></a>' if OPEN else '') + li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + '<a href="#ask" data-ask>' + i3('ask',22) + '<span>اسأل المساعد</span></a>' + li('weather', 'الطقس', 'weather', pre + 'weather/') + (li('sites', 'أنشئ موقعك مجاناً', 'sites', pre + 'sites/') + li('events', 'المناسبات والأفراح', 'events', pre + 'events/') if OPEN else '') + li('code', 'تعليم البرمجة', 'code', pre + 'code/') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
+    side = (f'<a class="sme{son}" id="sme" href="{pre}account/">{ic("account",24)}<span>تسجيل الدخول أو إنشاء حساب</span></a>' if OPEN else '') + li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + '<a href="#ask" data-ask>' + i3('ask',22) + '<span>اسأل المساعد</span></a>' + li('weather', 'الطقس', 'weather', pre + 'weather/') + (li('sites', 'أنشئ موقعك مجاناً', 'sites', pre + 'sites/') + li('events', 'المناسبات والأفراح', 'events', pre + 'events/') if OPEN else '') + li('code', 'تعليم البرمجة', 'code', pre + 'code/') + (li('quiz', 'اختبارات التمريض', 'exam', pre + 'nursing/quiz/') if NQON else '') + li('dates', 'مواعيد المنح', 'cal', pre + 'grants/dates/') + li('calc', 'حاسبات الطالب', 'calc', pre + 'calc/') + li('alerts', 'تنبيهات الجوال', 'bell', pre + 'alerts/') + li('install', 'ثبّت التطبيق', 'install', pre + 'install/') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
     side += '<p class="gl">الأقسام</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[1:]) + li('archive', 'الأرشيف (المغلقة)', 'archive', pre + 'archive/')
     side += '<p class="gl">المتجر</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SHOP)
     side += '<p class="gl">المزيد</p>' + li('warning', 'احذر من الروابط المزيفة', 'alert', pre + 'warning/') + li('settings', 'الإعدادات', 'set', pre + 'settings/') + li('contact', 'طرق التواصل', 'chat', pre + 'contact/') + li('terms', 'سياسة الاستخدام', 'file', pre + 'terms/') + li('refund', 'الضمان والاسترجاع', 'shield', pre + 'refund/') + li('privacy', 'سياسة الخصوصية', 'shield', pre + 'privacy/') + li('about', 'من نحن', 'info', pre + 'about/')
@@ -139,7 +141,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     return f'''<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{{var d=document.documentElement,t=localStorage.getItem("theme"),f=localStorage.getItem("fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f;if(localStorage.getItem("sb")==="off")d.dataset.sb="off"}}catch(e){{}}</script>
 {guard}<title>{e(full)}</title><meta name="description" content="{e(desc)}">{'<meta name="robots" content="noindex,follow">' if path in NOIDX else ''}<link rel="canonical" href="{e(can)}">
-<meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="{e(S["title"])}"><meta property="og:url" content="{e(can)}"><meta name="theme-color" content="#0b57d0"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'"><meta property="og:type" content="{"article" if ld and ld[0].get("@type") == "Article" else "website"}">{ogimg}<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{pre}assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="{pre}assets/favicon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{pre}assets/icon-180.png">
+<meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}"><meta property="og:locale" content="ar_AR"><meta property="og:site_name" content="{e(S["title"])}"><meta property="og:url" content="{e(can)}"><meta name="theme-color" content="#0b57d0"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'"><meta property="og:type" content="{"article" if ld and ld[0].get("@type") == "Article" else "website"}">{ogimg}<meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="/app.webmanifest"><link rel="icon" href="{pre}assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="{pre}assets/favicon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{pre}assets/icon-180.png">
 <link rel="preload" href="/assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{pre}assets/style.css?v={VER}">{schema}{ads}</head><body data-root="{pre}"{f' data-wait="{WAIT}"' if WAIT else ""}{f' class="{bc or "home"}"' if bc or cur == "home" else ""}>
 <aside id="side" class="side"><div class="sh"><a class="logo" href="{pre}"><img class="lm" src="{pre}assets/mark.webp" alt="" width="36" height="36">{e(S["title"])}</a><button class="ib x" id="close" aria-label="إغلاق القائمة">{ic("x",22)}</button></div><nav aria-label="القائمة الرئيسية">{side}</nav></aside>
@@ -429,6 +431,7 @@ KITL = SHL + KITL + PROL
 sitesrow = f'<section class="blk"><div class="bh"><h2>أنشئ موقعك مجاناً</h2><a href="@@/sites/">كل القوالب{ic("more",16)}</a></div><div class="rail ktr">' + ''.join(f'<a href="@@/sites/#{k}"><img src="@@/assets/site/t/{k}.webp" alt="" width="330" height="440" loading="lazy"><b>{n}</b></a>' for k, n, g, d in KITL if k in ('khizana', 'kabel', 'sweet', 'store', 'craft', 'market', 'coffee', 'watch', 'flower', 'tech', 'edu', 'studio')) + '</div></section>' if OPEN else ''
 MNL = re.findall(r'^([a-z]+):mk\("([^"]+)","[^"]+","([^"]+)"', open(f'{R}/assets/site/kits-menu.js', encoding='utf8').read(), re.M)
 MNR = ('jamr', 'tarweeqa', 'waraq', 'mastaba', 'muqarmash', 'sahn', 'malfoof', 'furn', 'sahra')
+toolrow = f'<section class="blk"><h2 class="h">أدوات بتفيدك</h2><div class="xhm">' + ''.join(f'<a href="@@/{u}/">{ic(i_, 30)}<span>{n}</span></a>' for u, i_, n in ([('nursing/quiz', 'exam', 'اختبارات التمريض')] if NQON else []) + [('grants/dates', 'cal', 'مواعيد المنح'), ('calc', 'calc', 'حاسبات الطالب'), ('alerts', 'bell', 'تنبيهات الجوال')]) + '</div></section>'
 caferow = f'<section class="blk"><div class="bh"><h2>منيو لكافيهك أو مطعمك</h2><a href="@@/cafe/">كل القوالب{ic("more",16)}</a></div><div class="rail ktr evr">' + ''.join(f'<a href="@@/cafe/#{k}"><img src="@@/assets/site/t/m-{k}.webp" alt="" width="330" height="560" loading="lazy"><b>{n}</b></a>' for k, n, d in MNL if k in ('lamba', 'kookies', 'muthallaj', 'jamr', 'rukham', 'waraq', 'mastaba', 'martaban', 'muqarmash', 'sahra')) + '</div></section>' if OPEN else ''
 IVS = open(f'{R}/assets/site/inv-kits.js', encoding='utf8').read()
 INVL = [(k, n, re.findall(r'"([a-z]+)"', o), dd) for k, n, o, dd in re.findall(r'^([a-z]+):\{n:"([^"]+)",oc:\[([^\]]+)\].*?,d:"([^"]+)"\}', IVS, re.M)]
@@ -436,7 +439,7 @@ INVL = INVL[4::2] + INVL[:4:2] + INVL[1::2]
 INVO = re.findall(r'(?:var OC=\{|^)([a-z]+):\{n:"([^"]+)",ic:"[^"]+",ti:', IVS, re.M)
 eventsrow = f'<section class="blk"><div class="bh"><h2>المناسبات والأفراح</h2><a href="@@/events/">كل الدعوات{ic("more",16)}</a></div><div class="rail ktr evr">' + ''.join(f'<a href="@@/events/#{o[0]}"><img src="@@/assets/site/t/i-{k}.webp" alt="" width="330" height="560" loading="lazy"><b>{n}</b></a>' for k, n, o, dd in INVL if k in ('shubbak', 'ghorza', 'sham', 'kaaka', 'khatem', 'qubaa', 'mahd', 'nujum', 'shabra', 'naqsh')) + '</div></section>' if OPEN else ''
 home = f'''<h1 class="sr">{S["full_title"]}</h1><section class="slider" aria-label="أبرز المنشورات"><div class="track">{"".join(hero_card(p) for p in slides)}</div><div class="dots" aria-hidden="true">{"".join("<i></i>" for _ in slides)}</div></section>
-<a class="wxh" id="wxh" href="@@/weather/">{ic("weather",40)}<span><b>الطقس الآن</b><small>غزة وكل دول العالم</small></span></a>{latest}<nav class="apps" id="apps" aria-label="عجلة الأقسام">{apps}</nav><div class="open">{gsearch}</div>{eventsrow}{caferow}{sitesrow}{feedrow}
+<a class="wxh" id="wxh" href="@@/weather/">{ic("weather",40)}<span><b>الطقس الآن</b><small>غزة وكل دول العالم</small></span></a>{latest}<nav class="apps" id="apps" aria-label="عجلة الأقسام">{apps}</nav><div class="open">{gsearch}</div>{toolrow}{eventsrow}{caferow}{sitesrow}{feedrow}
 {block("aid", "list")}{block("nursing", "list", "شروحات التمريض")}{bkrow}<a class="note" href="@@/warning/">{ic("warning",24)}<span>احذر من الروابط المزيفة. تعرّف كيف تتحقق قبل ما تدخل بياناتك.</span></a>{block("edu", "rail")}{block("news", "list")}{block("sims", "shop")}{block("grants", "rail")}{block("orgs", "logos")}{block("topup", "shop", "شحن الرصيد والحزم")}{block("wallets", "logos")}{block("unis", "logos")}{block("books", "rail")}{block("ai", "shop")}
 <section class="blk"><div class="bh"><h2>خليك على تواصل</h2></div><div class="reaches">{links}</div></section>'''
 home_ld = [{'@type': 'WebSite', 'name': S['title'], 'alternateName': S['full_title'], 'url': BASE + '/', 'inLanguage': 'ar'},
@@ -476,7 +479,7 @@ for k, t, d, i, o in ALL:
     body = f'<section class="hero c-{k}"><div class="dome"><img class="dp" src="@@/{spic(k)}" alt="" width="84" height="84"><h1>{t}</h1><p>{d}</p><a class="fbtn" href="@@/feed/?s={k}">{ic("feed",20)}شوفها فيد</a></div>{lsearch}<div class="chips">{chips}</div>{shopnote}{tgbtn() if k in ('news', 'aid', 'grants', 'edu', 'nursing', 'unis') else ""}</section>{payhtml() if k in SHOPK else ""}<div class="none" id="none" hidden>ما في نتائج.</div>{strip}{gmsg}<section class="{"ptiles" if k in TILESEC else "grid"}" id="list"{" data-gate=1" if gate else ""}>{cards}</section>'
     if k in ('sims', 'topup') and cmp_items(k): body += '<section class="rel"><h2>مقارنة الأسعار</h2>' + ptable(cmp_items(k)) + '</section>'
     if k == 'sims' and S.get('sims_store'): body = sims_page() or body
-    write(f'{k}/index.html', layout(t, d, body, '../', f'{k}/', k, [crumbs([('الرئيسية', BASE + '/'), (t, f'{BASE}/{k}/')])])); built.append(k)
+    write(f'{k}/index.html', layout('الرزم التعليمية PDF لكل الصفوف: تحميل مباشر' if k == 'edu' else t, d, body, '../', f'{k}/', k, [crumbs([('الرئيسية', BASE + '/'), (t, f'{BASE}/{k}/')])])); built.append(k)
 FN = {k: n for k, n in WH if k not in ('sites', 'events', 'cafe', 'code')}
 fbody = f'''<h1 class="sr">الفيد: كل منشورات {S["title"]}</h1><div class="fd" id="fd"><div class="fsc" id="fsc" tabindex="0" aria-label="المنشورات"></div><nav class="ftb" id="ftb" aria-label="أقسام الفيد"></nav></div>
 <noscript><p>الفيد بحاجة لتفعيل جافاسكربت. <a href="../">ارجع للرئيسية</a></p></noscript>
@@ -530,7 +533,7 @@ for p in posts:
     lg = f'<div class="olg {org_cls(p)}"><span class="av">{org_av(p)}</span></div>' if (p.get('logo') or p['section'] == 'orgs') else ''
     body = f'''<article class="article c-{s[0]}"><p class="crumb"><a href="@@/">الرئيسية</a> / <a href="@@/{s[0]}/">{s[1]}</a></p><h1>{e(p["title"])}</h1>
 <div class="meta">{badge(p)}{"<span class='badge tag'>"+e(p["tag"])+"</span>" if p.get("tag") else ""}{"<span>تم التحقق: "+ds(p["verified"])+"</span>" if p.get("verified") else ""}{"<span>نُشر: "+p["date"]+"</span>" if p["date"] != "2000-01-01" else ""}<span>رقم المنشور: {p["id"]}</span></div>
-{closed_note}{cover(p, "wide", big=True) if (pic(p) or logo_of(p)) else ""}{credit(p)}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"]).replace("<p>[[الكتب]]</p>", shelves()).replace("<p>[[مجلدات]]</p>", folders()) if p.get("bookshelf") else md(p["body"]).replace("<p>[[فصول]]</p>", chgrid(p.get("chapters")))}{NURSE if p["section"] == "nursing" and "## اقرأ كمان" in p["body"] else ""}</div>{buy}{AD()}{go}{share}{talk(p)}{prl}{rl}</article>'''
+{closed_note}{cover(p, "wide", big=True) if (pic(p) or logo_of(p)) else ""}{credit(p)}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"]).replace("<p>[[الكتب]]</p>", shelves()).replace("<p>[[مجلدات]]</p>", folders()) if p.get("bookshelf") else md(p["body"]).replace("<p>[[فصول]]</p>", chgrid(p.get("chapters")))}{NURSE if p["section"] == "nursing" and "## اقرأ كمان" in p["body"] else ""}</div>{buy}{nqbtn(p)}{AD()}{go}{share}{talk(p)}{prl}{rl}</article>'''
     desc = autodesc(p); mod = max(ds(p.get('verified')), p['date'])
     if mod != '2000-01-01': MOD[can] = mod
     art = {'@type': 'Article', 'headline': p['title'], 'description': desc, 'inLanguage': 'ar', 'datePublished': p['date'], 'dateModified': mod,
@@ -764,6 +767,7 @@ if ON:
 <section class="blk"><h2 class="h">أسئلة بتتكرر</h2>{"".join(f"<details class='kq'><summary>{a}</summary><p>{b}</p></details>" for a, b in qm)}</section><script src="@@/assets/site/cafe-gal.js?v={SV}" defer></script>'''
     write('cafe/index.html', layout('منيو رقمي للكافيهات والمطاعم', f'اعمل منيو إلكتروني لكافيهك أو مطعمك مجاناً: {len(MNL)} قالب عربي، باركود لمحلك، وطلبات بتوصل لشاشة المطبخ.', cbody, '../', 'cafe/', 'cafe', [crumbs([('الرئيسية', BASE + '/'), ('كافيهات ومطاعم', BASE + '/cafe/')])])); built.append('cafe')
 exec(open(f'{R}/code_build.py', encoding='utf8').read())  # تعليم البرمجة
+exec(open(f'{R}/extras_build.py', encoding='utf8').read())  # مواعيد المنح والحاسبات والتنبيهات واختبارات التمريض
 write('404.html', layout('الصفحة غير موجودة', S['description'], '<script>var m=/^\\/s\\/([a-z0-9-]{3,30})\\/?$/.exec(location.pathname);if(m)location.replace("/s/?x="+m[1]+location.hash)</script><article class="article"><h1>الصفحة غير موجودة</h1><p><a href="/">العودة للرئيسية</a></p></article>', '/', '404.html'))
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{e(u)}</loc>' + (f'<lastmod>{MOD[u]}</lastmod>' if u in MOD else '') + '</url>' for u in URLS if u[len(BASE) + 1:] not in NOIDX) + '</urlset>')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')

@@ -7,6 +7,9 @@ function lsSet(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}c
 function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
 function ssSet(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
 if(location.protocol==="file:")$$('a[href$="/"]').forEach(function(a){a.setAttribute("href",a.getAttribute("href")+"index.html")});
+/* حفظ الصفحات بدون نت، والتثبيت كتطبيق */
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.AIP=e;dispatchEvent(new Event("aip"))});
+if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
 /* side menu */
 var mq=matchMedia("(min-width:99999px)"),mn=$("#menu"),cl=$("#close"),ov=$("#ov");
 function isOpen(){return mq.matches?root.dataset.sb!=="off":b.classList.contains("open")}
