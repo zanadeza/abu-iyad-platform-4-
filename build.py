@@ -117,7 +117,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     can = BASE + '/' + path; URLS.append(can)
     def li(k, t, i, href): return f'<a href="{href}" class="{"on" if cur == k else ""} c-{k}"{f' data-n="{CNT[k]}"' if CNT.get(k) else ""}>{i3("check" if k == "eligibility" else k,22)}<span>{t}</span></a>'
     son = ' on' if cur == 'account' else ''
-    side = (f'<a class="sme{son}" id="sme" href="{pre}account/">{ic("account",24)}<span>تسجيل الدخول أو إنشاء حساب</span></a>' if OPEN else '') + li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + '<a href="#ask" data-ask>' + i3('ask',22) + '<span>اسأل المساعد</span></a>' + li('weather', 'الطقس', 'weather', pre + 'weather/') + (li('sites', 'أنشئ موقعك مجاناً', 'sites', pre + 'sites/') + li('events', 'المناسبات والأفراح', 'events', pre + 'events/') if OPEN else '') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
+    side = (f'<a class="sme{son}" id="sme" href="{pre}account/">{ic("account",24)}<span>تسجيل الدخول أو إنشاء حساب</span></a>' if OPEN else '') + li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + '<a href="#ask" data-ask>' + i3('ask',22) + '<span>اسأل المساعد</span></a>' + li('weather', 'الطقس', 'weather', pre + 'weather/') + (li('sites', 'أنشئ موقعك مجاناً', 'sites', pre + 'sites/') + li('events', 'المناسبات والأفراح', 'events', pre + 'events/') if OPEN else '') + li('code', 'تعليم البرمجة', 'code', pre + 'code/') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
     side += '<p class="gl">الأقسام</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[1:]) + li('archive', 'الأرشيف (المغلقة)', 'archive', pre + 'archive/')
     side += '<p class="gl">المتجر</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SHOP)
     side += '<p class="gl">المزيد</p>' + li('warning', 'احذر من الروابط المزيفة', 'alert', pre + 'warning/') + li('settings', 'الإعدادات', 'set', pre + 'settings/') + li('contact', 'طرق التواصل', 'chat', pre + 'contact/') + li('terms', 'سياسة الاستخدام', 'file', pre + 'terms/') + li('refund', 'الضمان والاسترجاع', 'shield', pre + 'refund/') + li('privacy', 'سياسة الخصوصية', 'shield', pre + 'privacy/') + li('about', 'من نحن', 'info', pre + 'about/')
@@ -132,6 +132,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     if HUB: strip = strip.replace(f'<a href="{pre}edu/"', f'<a href="{pre}{HUB}/"{" class=on" if path == HUB + "/" else ""}>كتب التمريض</a><a href="{pre}edu/"', 1).replace(f'<a href="{pre}nursing/" class=on>', f'<a href="{pre}nursing/">' if path == HUB + '/' else f'<a href="{pre}nursing/" class=on>', 1)
     if OPEN: strip = strip.replace('</a>', '</a>' + f'<a href="{pre}sites/"{" class=on" if cur == "sites" else ""}>أنشئ موقعك</a><a href="{pre}events/"{" class=on" if cur == "events" else ""}>المناسبات والأفراح</a><a href="{pre}cafe/"{" class=on" if cur == "cafe" else ""}>كافيهات ومطاعم</a>', 1)
     strip = strip.replace('</a>', '</a>' + f'<a href="{pre}weather/"{" class=on" if cur == "weather" else ""}>الطقس</a>', 1)
+    strip = strip.replace(f'<a href="{pre}nursing/"', f'<a href="{pre}code/"{" class=on" if cur == "code" else ""}>تعليم البرمجة</a><a href="{pre}nursing/"', 1)
     backbtn = '' if cur == 'home' else f'<a id="back" class="ib" href="{pre}" aria-label="رجوع">{ic("back",22)}<span>رجوع</span></a>'
     mebtn = f'<a class="me" id="me" href="{pre}account/">{ic("account",22)}<span>دخول</span></a>' if OPEN else ''
     ogimg = f'<meta property="og:image" content="{e(img)}">' if img else f'<meta property="og:image" content="{BASE}/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
@@ -386,7 +387,8 @@ def block(k, kind='list', title=None):
 WH = [('nursing', 'التمريض'), ('aid', 'المساعدات'), ('news', 'آخر الأخبار'), ('eligibility', 'هل أستحق؟'), ('orgs', 'المؤسسات'), ('wallets', 'المحافظ والبنوك'), ('unis', 'الجامعات'), ('books', 'الكتب والروايات'), ('ai', 'اشتراكات الذكاء'), ('topup', 'شحن الرصيد'), ('sims', 'شرائح الإنترنت'), ('grants', 'المنح الدراسية'), ('edu', 'الرزم التعليمية')]
 WH = WH[1:] + WH[:1]
 if OPEN: WH[1:1] = [('cafe', 'كافيهات ومطاعم'), ('events', 'المناسبات والأفراح'), ('sites', 'أنشئ موقعك')]
-SP = dict(aid='food-parcel', news='phone', nursing='vitals', edu='notebook', grants='istanbul', unis='gaza-uni', orgs='tents', wallets='phone-call', books='', ai='laptop', topup='phone', sites='sites', events='events', cafe='cafe', sims='nano-sim', eligibility='child-check')
+WH[2:2] = [('code', 'تعليم البرمجة')]
+SP = dict(code='code', aid='food-parcel', news='phone', nursing='vitals', edu='notebook', grants='istanbul', unis='gaza-uni', orgs='tents', wallets='phone-call', books='', ai='laptop', topup='phone', sites='sites', events='events', cafe='cafe', sims='nano-sim', eligibility='child-check')
 def spic(k): f = 'assets/img/zikola-3-cover.webp' if k == 'books' else f'assets/img/ph/{SP.get(k)}-s.webp'; return f if os.path.exists(f'{R}/{f}') else ''
 apps = ''.join(f'<a href="@@/{k}/" data-n="{CNT.get(k) or ""}"><img src="@@/{spic(k)}" alt="" width="56" height="56" loading="lazy"><span>{n}</span></a>' for k, n in WH)
 # الفيد: كل منشور بملء الشاشة
@@ -475,7 +477,7 @@ for k, t, d, i, o in ALL:
     if k in ('sims', 'topup') and cmp_items(k): body += '<section class="rel"><h2>مقارنة الأسعار</h2>' + ptable(cmp_items(k)) + '</section>'
     if k == 'sims' and S.get('sims_store'): body = sims_page() or body
     write(f'{k}/index.html', layout(t, d, body, '../', f'{k}/', k, [crumbs([('الرئيسية', BASE + '/'), (t, f'{BASE}/{k}/')])])); built.append(k)
-FN = {k: n for k, n in WH if k not in ('sites', 'events', 'cafe')}
+FN = {k: n for k, n in WH if k not in ('sites', 'events', 'cafe', 'code')}
 fbody = f'''<h1 class="sr">الفيد: كل منشورات {S["title"]}</h1><div class="fd" id="fd"><div class="fsc" id="fsc" tabindex="0" aria-label="المنشورات"></div><nav class="ftb" id="ftb" aria-label="أقسام الفيد"></nav></div>
 <noscript><p>الفيد بحاجة لتفعيل جافاسكربت. <a href="../">ارجع للرئيسية</a></p></noscript>
 <script>window.FEED=''' + json.dumps({'b': BASE, 'w': NUM, 'n': {k: FN[k] for k in SD}, 'ic': {k: PH[k] for k in list(SD) + ['save', 'share', 'chat']}, 'p': [feed_item(p) for p in FEED]}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + f'</script><script src="../assets/feed.js?v={VER}"></script>'
@@ -761,6 +763,7 @@ if ON:
 <section class="blk"><h2 class="h">كيف بتبدأ</h2><ol class="kst"><li><b>اختار قالب</b>بيجيك منيو كامل كمثال، وبتبدّل أصنافه بأصنافك.</li><li><b>حط الأسعار والصور</b>صوّر أصنافك بجوالك، وبتنرفع مضغوطة.</li><li><b>انشر واطبع</b>باركود محلك بيطلع من صفحة المنتجات.</li></ol></section>
 <section class="blk"><h2 class="h">أسئلة بتتكرر</h2>{"".join(f"<details class='kq'><summary>{a}</summary><p>{b}</p></details>" for a, b in qm)}</section><script src="@@/assets/site/cafe-gal.js?v={SV}" defer></script>'''
     write('cafe/index.html', layout('منيو رقمي للكافيهات والمطاعم', f'اعمل منيو إلكتروني لكافيهك أو مطعمك مجاناً: {len(MNL)} قالب عربي، باركود لمحلك، وطلبات بتوصل لشاشة المطبخ.', cbody, '../', 'cafe/', 'cafe', [crumbs([('الرئيسية', BASE + '/'), ('كافيهات ومطاعم', BASE + '/cafe/')])])); built.append('cafe')
+exec(open(f'{R}/code_build.py', encoding='utf8').read())  # تعليم البرمجة
 write('404.html', layout('الصفحة غير موجودة', S['description'], '<script>var m=/^\\/s\\/([a-z0-9-]{3,30})\\/?$/.exec(location.pathname);if(m)location.replace("/s/?x="+m[1]+location.hash)</script><article class="article"><h1>الصفحة غير موجودة</h1><p><a href="/">العودة للرئيسية</a></p></article>', '/', '404.html'))
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{e(u)}</loc>' + (f'<lastmod>{MOD[u]}</lastmod>' if u in MOD else '') + '</url>' for u in URLS if u[len(BASE) + 1:] not in NOIDX) + '</urlset>')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
