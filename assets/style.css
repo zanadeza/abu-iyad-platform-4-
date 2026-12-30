@@ -340,7 +340,7 @@ img,svg,video,iframe{max-width:100%}
 .bks{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:18px 12px;margin:14px 0 26px}
 .bk{display:block;color:var(--ink)!important;text-align:center;text-decoration:none!important;min-width:0}.bk b{display:block;margin-top:9px;font-size:.84rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
 .bc{display:grid;place-items:center;aspect-ratio:3/4;border-radius:12px 5px 5px 12px;background:var(--b,#0b57d0);color:#fff;box-shadow:inset -7px 0 0 rgba(0,0,0,.2),0 8px 16px -9px rgba(8,30,75,.6);transition:transform .2s var(--e)}.bc .ic{width:52%;height:auto}.bk:active .bc{transform:translateY(2px)}
-.k-body{--b:#b3372f}.k-drugs{--b:#0d7a5f}.k-med{--b:#6a3fb5}.k-family{--b:#b83a76}.k-mind{--b:#8a5a00}.k-sci{--b:#256d85}
+.k-body,.k-anat2{--b:#b3372f}.k-drugs{--b:#0d7a5f}.k-med{--b:#6a3fb5}.k-family{--b:#b83a76}.k-mind{--b:#8a5a00}.k-sci{--b:#256d85}
 .bkr .bk{width:92px}.bka{margin:0 0 30px;text-align:center}.body h2 small{color:var(--mute);font-size:.85rem;font-weight:400}
 @media(min-width:700px){.bks{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:24px 20px}.bkr .bk{width:112px}}
 @media(prefers-reduced-motion:reduce){.bc{transition:none}}
