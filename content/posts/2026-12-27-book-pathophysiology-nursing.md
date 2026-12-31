@@ -21,7 +21,7 @@ buttons:
 cover: "assets/img/ph/microscope.webp"
 verified: "2026-12-27"
 shelf: body
-shelf_order: 7
+shelf_order: 8
 icon: pulse
 shelf_name: "الفيزيولوجيا المرضية"
 ---

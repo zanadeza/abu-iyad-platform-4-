@@ -20,7 +20,7 @@ buttons:
 cover: "assets/img/ph/inhaler.webp"
 verified: "2026-12-27"
 shelf: body
-shelf_order: 6
+shelf_order: 7
 icon: wind
 shelf_name: "فسيولوجيا التنفس 2"
 ---
