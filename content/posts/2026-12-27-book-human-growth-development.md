@@ -21,7 +21,7 @@ buttons:
 cover: "assets/img/ph/child-check.webp"
 verified: "2026-12-27"
 shelf: family
-shelf_order: 3
+shelf_order: 4
 icon: plant
 shelf_name: "النمو والتطور"
 ---
