@@ -705,7 +705,7 @@ if ON:
             if os.path.basename(f[:-1]) not in keep: shutil.rmtree(f)
         for u in USITES:
             if u['s'] in keep:
-                os.makedirs(f'{R}/s/{u["s"]}', exist_ok=True); open(f'{R}/s/{u["s"]}/index.html', 'w', encoding='utf8').write(shell(u['n'], sdesc(u), f's/{u["s"]}/', 'index,follow' if u['i'] else 'noindex,follow', f'assets/site/t/o-{u["t"]}.jpg' if u.get('t') and os.path.exists(f'{R}/assets/site/t/o-{u["t"]}.jpg') else 'assets/og.png'))
+                os.makedirs(f'{R}/s/{u["s"]}', exist_ok=True); open(f'{R}/s/{u["s"]}/index.html', 'w', encoding='utf8').write(shell(u['n'], sdesc(u), f's/{u["s"]}/', 'index,follow' if u['i'] else 'noindex,follow', f'assets/site/t/o-{u["t"]}.jpg' if u.get('t') and os.path.exists(f'{R}/assets/site/t/o-{u["t"]}.jpg') else f'assets/site/t/s-{u["s"]}.jpg' if os.path.exists(f'{R}/assets/site/t/s-{u["s"]}.jpg') else 'assets/og.png'))
                 if not u.get('t'): open(f'{R}/s/{u["s"]}/app.webmanifest', 'w', encoding='utf8').write(json.dumps({'name': u['n'], 'short_name': u['n'][:20], 'start_url': f'/s/{u["s"]}/', 'scope': f'/s/{u["s"]}/', 'display': 'standalone', 'lang': 'ar', 'dir': 'rtl', 'background_color': '#ffffff', 'icons': [{'src': '/assets/icon-180.png', 'sizes': '180x180', 'type': 'image/png'}, {'src': '/assets/icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]}, ensure_ascii=False))
                 if u['i']: URLS.append(f'{BASE}/s/{u["s"]}/'); MOD[f'{BASE}/s/{u["s"]}/'] = u['u']
 if ON:
