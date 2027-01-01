@@ -1,5 +1,5 @@
 /* منصة أبو إياد: صفحات محفوظة بدون نت + إشعارات */
-var V="46396-97388",SH="sh-"+V,PG="pages-1",KV="kv",A=["/assets/style.css?v=46396", "/assets/app.js?v=46396", "/assets/x/x.css?v=97388", "/assets/x/x.js?v=97388", "/assets/mark.webp", "/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "/assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"],MAX=80;
+var V="33882-97388",SH="sh-"+V,PG="pages-1",KV="kv",A=["/assets/style.css?v=33882", "/assets/app.js?v=33882", "/assets/x/x.css?v=97388", "/assets/x/x.js?v=97388", "/assets/mark.webp", "/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "/assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2"],MAX=80;
 var SKIP=/^\/(panel|account|builder|s|go|events\/edit)(\/|$)/;
 self.addEventListener("install",function(e){e.waitUntil(caches.open(SH).then(function(c){return Promise.all(A.concat(["/offline/"]).map(function(u){return c.add(new Request(u,{cache:"reload"})).catch(function(){})}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf("sh-")===0&&x!==SH}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});

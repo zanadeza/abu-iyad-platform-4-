@@ -13,7 +13,7 @@ aliases: "حفاضات كبار السن بامبرز كبار بمبرز مسن
 link: "https://egycom.org/aid/pampers_older"
 link_label: "اضغط هنا للتسجيل"
 logo: assets/img/lg-egycom-form.webp
-cover: "assets/img/ph/elder-care.webp"
+cover: "assets/img/ph/elder-care-2.webp"
 icon: tent
 for:
 - family

@@ -75,6 +75,8 @@ def waitl(h, path):
         if not u or 'target="_blank"' not in a or 'data-share' in a or re.match(r'https?://(wa\.me|creativecommons\.org|commons\.wikimedia\.org|adssettings\.google|policies\.google|t\.me/share)', u[1]): return a
         n[0] += 1; return f'<a data-w="{n[0]}"' + a[2:]
     return re.sub(r'<a\s[^>]*>', f, h)
+# الإعلانات موقوفة لحد ما يختار الزائر. الرفض = إعلانات غير مخصصة، وبأوروبا بدون إعلانات
+CKJS = '<script>(function(){var c,a=window.adsbygoogle=window.adsbygoogle||[];try{c=localStorage.getItem("ck")}catch(e){}if(c!=="1")a.requestNonPersonalizedAds=1;if(c!=="1"&&(c!=="0"||/^Europe/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||"")))a.pauseAdRequests=1})()</script>'
 AD = lambda: (f'<div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client="{S["adsense_client"]}" data-ad-slot="{S["adsense_slot"]}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>' if S.get('adsense_client') and S.get('adsense_slot') else '')
 SBC = {'u': str(S.get('supabase_url') or '').rstrip('/'), 'k': S.get('supabase_key') or '', 'g': 1 if S.get('google_login') else 0, 'gc': str(S.get('google_client_id') or ''), 'b': os.environ.get('SITE_BASE') or S['url'].rstrip('/')}
 ON = bool(SBC['u'] and SBC['k'])
@@ -93,7 +95,7 @@ def mast(pre, home):
     sea = f'<div class="sea" aria-hidden="true"><svg class="w1" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="{WV}"/></svg>{BOAT}<svg class="w2" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="{WV}"/></svg><svg class="w3" viewBox="0 0 800 60" preserveAspectRatio="none"><path d="{WV}"/></svg></div>'
     if not home: return f'<div class="mast slim">{sea}</div>'
     new = ''.join(f'<a href="{pre}{p["path"]}/"{"" if n == 0 else " hidden"}>{e(p.get("short") if p.get("short") and p["section"] != "nursing" else p["title"])}</a>' for n, p in enumerate(HEADNEW))
-    return f'<div class="mast"><i class="orb" aria-hidden="true"></i><i class="stars" aria-hidden="true"></i><div class="mt"><p class="hi" id="hi">أهلاً وسهلاً</p><p class="mn">منصة أبو إياد<span>الرقمية</span></p><div class="tick" id="tick"><b>جديد</b>{new}</div></div>{sea}</div>'
+    return f'<div class="mast"><i class="orb" aria-hidden="true"></i><i class="stars" aria-hidden="true"></i><div class="mt"><p class="hi" id="hi">أهلاً وسهلاً</p><p class="mn">منصة أبو إياد<span>الرقمية</span></p><p class="tg">مساعدات ومنح وتعليم لأهل غزة، بروابط رسمية وشرح سهل</p><div class="tick" id="tick"><b>جديد</b>{new}</div></div>{sea}</div>'
 def askui(pre): return f'<button type="button" class="askb" id="askb" hidden>{ic("ask",26)}<span>اسألني</span></button><script defer src="{pre}assets/ask.js?v={VER}" data-d="assets/ask-data.js?v={VER}"{HC.replace("data-u", "data-f")} data-w="{S["whatsapp"].split("/")[-1]}" data-x="{e(ic("x",22))}" data-s="{e(ic("send",24))}"></script>'
 TSK = re.compile('[\u064B-\u0652\u0670]')
 def typo(h):
@@ -124,7 +126,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     side += '<p class="gl">المتجر</p>' + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SHOP)
     side += '<p class="gl">المزيد</p>' + li('warning', 'احذر من الروابط المزيفة', 'alert', pre + 'warning/') + li('settings', 'الإعدادات', 'set', pre + 'settings/') + li('contact', 'طرق التواصل', 'chat', pre + 'contact/') + li('terms', 'سياسة الاستخدام', 'file', pre + 'terms/') + li('refund', 'الضمان والاسترجاع', 'shield', pre + 'refund/') + li('privacy', 'سياسة الخصوصية', 'shield', pre + 'privacy/') + li('about', 'من نحن', 'info', pre + 'about/')
     ads = f'<meta name="google-adsense-account" content="{S["adsense_client"]}">' if S.get('adsense_client') else ''
-    if ads and path not in NOIDX: ads += f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={S["adsense_client"]}" crossorigin="anonymous"></script>'  # بدون إعلانات على الصفحات الخدمية
+    if ads and path not in NOIDX: ads += CKJS + f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={S["adsense_client"]}" crossorigin="anonymous"></script>'  # بدون إعلانات على الصفحات الخدمية
     schema = ''
     if ld: schema = '<script type="application/ld+json">' + json.dumps([dict({'@context': 'https://schema.org'}, **x) for x in ld], ensure_ascii=False).replace('</', '<\\/') + '</script>'
     guard = f'<script src="{pre}assets/guard.js"></script>' if S.get('protect', True) else ''
@@ -331,6 +333,7 @@ for d in sorted(raw, key=lambda x: (0 if x['date'] <= LEGACY_UNTIL else 1, x['sl
         used.add(n)
     d['id'] = n; d['path'] = str(n)
     d['legacy'] = f'{d["slug"]}-{n}' if d['date'] <= LEGACY_UNTIL and not str(d['slug']).isdigit() else None
+    if not S.get('show_old_price'): d.pop('old_price', None)
     posts.append(d)
 posts.sort(key=lambda x: (x['date'], str(x.get('at') or '')), reverse=True)
 HUB = next((p['path'] for p in posts if p.get('bookshelf')), '')  # صفحة مكتبة كتب التمريض

@@ -16,16 +16,4 @@ addEventListener("keydown",function(e){
  if(e.key==="F12"||(c&&e.shiftKey&&"ijckm".indexOf(k)>-1)||(c&&(k==="u"||k==="s"))||(e.metaKey&&e.altKey&&"iju".indexOf(k)>-1)){e.preventDefault();e.stopPropagation();box(msg,false);return false}
 },true);
 if(window.top!==window.self){try{window.top.location=window.self.location}catch(x){d.documentElement.innerHTML=""}}
-/* كشف أدوات المطور على الحاسوب فقط، لتفادي حجب مستخدمي الجوال */
-var desktop=matchMedia("(min-width:1024px) and (pointer:fine)").matches;
-if(desktop){
- var probe=new Image(),opened=false;
- Object.defineProperty(probe,"id",{get:function(){opened=true}});
- setInterval(function(){
-  opened=false;
-  var big=(window.outerHeight-window.innerHeight>230)||(window.outerWidth-window.innerWidth>380&&window.outerHeight-window.innerHeight>120);
-  try{console.log(probe);console.clear()}catch(x){}
-  if(opened||big)box(msg,true);else hide();
- },1200);
-}
 })();

@@ -178,3 +178,11 @@ if(ssGet("h"+p)===day)return;
 setTimeout(function(){if(ssGet("h"+p)===day)return;ssSet("h"+p,day);var n=lsGet("ab-d")!==day;lsSet("ab-d",day);
  fetch(c.u+"/rest/v1/rpc/hit",{method:"POST",keepalive:true,headers:{apikey:c.k,"Content-Type":"application/json"},body:JSON.stringify({p_page:p,p_new:n,p_src:m||/telegram|^t\.me$/.test(r)?"telegram":/(^|\.)google\./.test(r)?"google":/facebook|^fb\./.test(r)?"facebook":/whatsapp|^wa\.me$/.test(r)?"whatsapp":!r||r===location.hostname?"direct":"other"})}).catch(function(){})},1200)})();
 })();
+
+/* اختيار كوكيز الإعلانات: موافق ورفض بنفس الحجم، وبيتغير من صفحة الخصوصية */
+(function(){var d=document,r=d.body.getAttribute("data-root")||"",g;try{g=localStorage.getItem("ck")}catch(e){return}
+function ask(){if(d.getElementById("ckb"))return;var b=d.createElement("section");b.id="ckb";b.setAttribute("aria-label","اختيار الكوكيز");b.innerHTML='<p>بنستعمل كوكيز Google لعرض الإعلانات. بتوافق على إعلانات حسب اهتماماتك؟ <a href="'+r+'privacy/">التفاصيل</a></p><div><button type="button" data-v="1">أوافق</button><button type="button" data-v="0">أرفض</button></div>';
+b.onclick=function(e){var t=e.target.closest("[data-v]");if(!t)return;var v=t.dataset.v,a=window.adsbygoogle=window.adsbygoogle||[];try{localStorage.setItem("ck",v)}catch(x){}a.requestNonPersonalizedAds=v==="1"?0:1;a.pauseAdRequests=v==="0"&&/^Europe/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||"")?1:0;b.remove();d.body.classList.remove("cko")};
+d.body.appendChild(b);d.body.classList.add("cko")}
+if(g==null&&d.querySelector('script[src*="adsbygoogle"]'))ask();
+d.addEventListener("click",function(e){if(e.target.closest('a[href$="#ck"]')){e.preventDefault();ask()}})})();
