@@ -782,3 +782,4 @@ write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http:
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
 json.dump(built, open(man, 'w')); print('built', len(posts), 'posts,', len(closed), 'closed')
 
+
