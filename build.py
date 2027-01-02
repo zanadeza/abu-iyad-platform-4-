@@ -253,6 +253,47 @@ def ptable(items):
     if items[0]['section'] != 'sims': heads[0] = 'الحزمة'; drop = {2, 4}
     def keep(m): return '<tr>' + ''.join(c for n, c in enumerate(re.findall(r'<td>.*?</td>', m.group(1))) if n not in drop) + '</tr>'
     return '<div class="cmpw"><table class="cmp"><thead><tr>' + ''.join(f'<th>{h}</th>' for n, h in enumerate(heads) if n not in drop) + '</tr></thead><tbody>' + re.sub(r'<tr>(.*?)</tr>', keep, rows) + '</tbody></table></div>'
+def unitcost(p, same):
+    # كم بتكلفك الحزمة فعلياً: حساب من السعر والمواصفات، ومقارنة بأرخص خيار من نفس النوع
+    def q(x):
+        s = ' '.join(x['specs'] if isinstance(x.get('specs'), list) else [str(x.get('specs') or '')]) if x.get('specs') else ''
+        try: pr = float(x['price1'])
+        except ValueError: return None
+        mon = 3 if re.search(r'3 شهور', s) else .5 if 'أسبوعان' in s else .25 if 'أسبوعي' in s else 1
+        mn = re.search(r'(\d+) دقيقة', s); ms = re.search(r'(\d+) رسالة', s); gb = re.search(r'(\d+) جيجا', s)
+        return dict(pr=pr, mon=mon, mn=int(mn[1]) if mn else 0, ms=int(ms[1]) if ms else 0, gb=int(gb[1]) * (mon if 'كل شهر' in s else 1) if gb else 0, two='رقمين' in s, net='غير محدود' in s)
+    m = q(p)
+    if not m: return ''
+    n2 = lambda v: f'{v:.2f}'.rstrip('0').rstrip('.'); L = []
+    if m['mon'] == 3: L.append(f'كل شهر يكلفك نحو {n2(m["pr"]/3)} شيكل.')
+    elif m['mon'] == 1: L.append(f'في اليوم نحو {n2(m["pr"]/30)} شيكل.')
+    else: L.append(f'إذا كررتها طوال الشهر تدفع نحو {n2(m["pr"]/m["mon"])} شيكل.')
+    if m['mn']: L.append(f'الدقيقة بنحو {n2(m["pr"]/m["mn"]*100)} أغورة' + ('، لكن الاتصال على رقمين فقط.' if m['two'] else '.'))
+    elif m['ms']: L.append(f'الرسالة بنحو {n2(m["pr"]/m["ms"]*100)} أغورة.')
+    if m['gb']: L.append(f'كل 10 جيجا بنحو {n2(m["pr"]/m["gb"]*10)} شيكل.')
+    o = [(x, q(x)) for x in same if x.get('org') == p.get('org') or p['section'] == 'sims']; k = 'gb' if m['gb'] else 'mn' if m['mn'] else 'ms' if m['ms'] else ''
+    o = [(x, y) for x, y in o if y and k and y[k] and y['two'] == m['two'] and y['net'] == m['net'] and y['mon'] == m['mon']]
+    if o:
+        x, y = min(o, key=lambda z: z[1]['pr'] / z[1][k])
+        if y['pr'] / y[k] < m['pr'] / m[k]: L.append(f'الأوفر من نفس النوع والمدة: <a href="@@/{x["path"]}/">{e(x.get("short") or x["title"])}</a>.')
+        elif len(o) > 1: L.append('هذا أوفر خيار عندنا من نفس النوع والمدة حسب السعر المكتوب.')
+    return '<h2 class="h">كم تكلفك فعلياً</h2><ul class="specs">' + ''.join(f'<li>{x}</li>' for x in L) + '</ul>'
+def edu_guide():
+    # دليل الرزم: جدول يتولد من المنشورات نفسها
+    ed = [x for x in visible if x['section'] == 'edu']; h = ''
+    for n in range(1, 15):
+        p = next((x for x in ed if x['slug'] == f'edu-g{n}'), None)
+        if not p: continue
+        m = re.findall(r'^\| ([^|]+) \| \[', p['body'], re.M); nm = re.sub(r'^الرزم التعليمية (للصف )?|: تحميل.*$', '', p['title'])
+        h += f'<tr><td><a href="@@/{p["path"]}/">{e(nm)}</a></td><td>{e("، ".join(m))}</td></tr>'
+    an = ''.join(f'<li><a href="@@/{p["path"]}/">{e(re.sub(r" PDF.*$", "", p["title"]))}</a></li>' for p in ed if p.get('tag') == 'مجابة')
+    tw = next((x for x in ed if 'توجيهي 2027' in x['title']), None); mo = next((x for x in ed if x['slug'] == 'edu-moe'), None)
+    return ('<section class="rel edg"><h2>ما هي الرزم التعليمية</h2><p>الرزمة ملف مختصر يجمع الدروس الأساسية لكل مادة، أعدّته وزارة التربية والتعليم حتى يكمل الطالب دراسته من البيت أو مركز الإيواء. كل الملفات هنا PDF، وتفتح بدون تسجيل.</p>'
+            f'<h2>المواد الموجودة لكل صف</h2><div class="cmpw"><table class="cmp"><thead><tr><th>الصف</th><th>المواد</th></tr></thead><tbody>{h}</tbody></table></div>'
+            f'<h2>الرزم المجابة</h2><p>حل السؤال وحدك أولاً، ثم افتح الملف للتصحيح.</p><ul class="specs">{an}</ul><h2>أي نسخة أدرس</h2><ul class="specs">'
+            + (f'<li>ملفات الصفوف مرفوعة في خريف 2024. قارنها قبل الطباعة مع <a href="@@/{mo["path"]}/">الرزم المعتمدة لهذا العام</a>.</li>' if mo else '')
+            + (f'<li>طلاب التوجيهي: ابدأ من <a href="@@/{tw["path"]}/">الدروس المحذوفة في توجيهي 2027</a>، حتى لا تدرس درساً غير مطلوب.</li>' if tw else '')
+            + '<li>إذا كان الإنترنت ضعيفاً، فحمّل مادة واحدة كل مرة بدل المجلد كاملاً.</li></ul></section>')
 def cmp_items(k): return sorted([x for x in visible if x['section'] == k and x.get('price1')], key=lambda x: float(x['price1']) if re.fullmatch(r'\d+(\.\d+)?', str(x['price1'])) else 9999)
 # صفحة متجر الشرائح
 SIMC = {'cellcom': ('سلكوم', '#7a2fd0'), 'wecom': ('ويكوم', '#c92800'), 'hot-mobile': ('هوت موبايل', '#23232b'), 'pelephone': ('بيليفون', '#1526cf'), 'partner': ('بارتنر', '#0a756d'), 'aloha': ('ألوها', '#1f2e74'), '019-mobile': ('019 موبايل', '#b3142e'), 'rami-levy': ('رامي ليفي', '#a1186b')}
@@ -480,6 +521,7 @@ for k, t, d, i, o in ALL:
     gmsg = '<p class="gatemsg" id="gatemsg">اختر نوع الشريحة لعرض الباقات والأسعار.</p>' if gate else ''
     shopnote = f'<div class="note shopnote">{ic("info",20)}<span>قسم المتجر منفصل عن قسم المساعدات: الشراء بينك وبين الموقع مباشرة عبر واتساب، ولا علاقة له بأي مؤسسة إغاثية. نحن غير تابعين للشركات المذكورة، والأسماء والشعارات لأصحابها.</span></div>' if k in SHOPK else ''
     body = f'<section class="hero c-{k}"><div class="dome"><img class="dp" src="@@/{spic(k)}" alt="" width="84" height="84"><h1>{t}</h1><p>{d}</p><a class="fbtn" href="@@/feed/?s={k}">{ic("feed",20)}شوفها فيد</a></div>{lsearch}<div class="chips">{chips}</div>{shopnote}{tgbtn() if k in ('news', 'aid', 'grants', 'edu', 'nursing', 'unis') else ""}</section>{payhtml() if k in SHOPK else ""}<div class="none" id="none" hidden>ما في نتائج.</div>{strip}{gmsg}<section class="{"ptiles" if k in TILESEC else "grid"}" id="list"{" data-gate=1" if gate else ""}>{cards}</section>'
+    if k == 'edu': body += edu_guide()
     if k in ('sims', 'topup') and cmp_items(k): body += '<section class="rel"><h2>مقارنة الأسعار</h2>' + ptable(cmp_items(k)) + '</section>'
     if k == 'sims' and S.get('sims_store'): body = sims_page() or body
     write(f'{k}/index.html', layout('الرزم التعليمية PDF لكل الصفوف: تحميل مباشر' if k == 'edu' else t, d, body, '../', f'{k}/', k, [crumbs([('الرئيسية', BASE + '/'), (t, f'{BASE}/{k}/')])])); built.append(k)
@@ -527,6 +569,7 @@ for p in posts:
     if p['section'] in ('sims', 'topup') and p.get('price1'):
         same = [x for x in cmp_items(p['section']) if x['path'] != p['path'] and x.get('category') == p.get('category')]
         if same: rl = '<section class="rel"><h2>قارن مع خيارات ثانية</h2>' + ptable(same) + '</section>'
+        spl += unitcost(p, same)
     if empty_shop(p): NOIDX.add(p['path'] + '/')
     if p.get('no_wait'): NOWAIT.add(p['path'] + '/')
     sub = quote('بلاغ عن رابط: ' + p['title']); bd = quote(f'رابط الصفحة: {can}\nوصف المشكلة: ')
