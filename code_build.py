@@ -4,7 +4,9 @@ exec(open(f'{R}/content/code_quiz.py', encoding='utf8').read(), _cb)
 _cx = {}; exec(open(f'{R}/content/code_extra.py', encoding='utf8').read(), _cx)
 def cmore(k, i):
     L = _cx.get(k.upper(), [])
-    return f'<h2>غلط بيصير كثير</h2><p>{cp_(L[i-1][0])}</p><h2>جرّب لحالك</h2><p>{cp_(L[i-1][1])}</p>' if i <= len(L) else ''
+    mr = _cx.get('MORE', {}).get((k, i))
+    xt = f'<h2>{mr[0]}</h2>' + ''.join(f'<p>{cp_(t)}</p>' for t in mr[1]) if mr else ''
+    return f'{xt}<h2>غلط بيصير كثير</h2><p>{cp_(L[i-1][0])}</p><h2>جرّب لحالك</h2><p>{cp_(L[i-1][1])}</p>' if i <= len(L) else ''
 CV = zlib.crc32(b''.join(open(f'{R}/assets/code/{f}', 'rb').read() for f in ('code.js', 'code.css'))) % 100000
 _yt = 'https://www.youtube.com/'
 CTR = [
@@ -58,7 +60,7 @@ for k, n, d, L, ch, l, icn in CTR:
     crd = '، '.join(e(c) for c, u, p in ch)
     tb = _css(pre) + f'''<nav class="crumb"><a href="@@/code/">تعليم البرمجة</a> / {n}</nav><section class="cth c-{k}"><span class="cti">{ic(icn, 40)}</span><div><h1>{n}</h1><p>{d}</p></div></section>
 <div class="cgo" data-t="{k}" data-n="{len(L)}" data-nm="{e(n)}"><a class="btn" href="@@/code/{k}/1/">{ic("play", 24)}<span>ابدأ الدرس الأول</span></a><p hidden><span></span><i class="cpb"><u></u></i></p></div>
-<section class="blk ctl" data-t="{k}">{li_}</section><template id="clk">{ic("lock", 20)}</template><p class="ccr">مصدر الفيديوهات: قناة {crd}. اخترنا منها الدروس الأساسية للمبتدئ ورتبناها.</p>''' + _js(pre)
+<section class="blk ctl" data-t="{k}">{li_}</section><template id="clk">{ic("lock", 20)}</template>{sec_guide("code-" + k)}<p class="ccr">مصدر الفيديوهات: قناة {crd}. اخترنا منها الدروس الأساسية للمبتدئ ورتبناها.</p>''' + _js(pre)
     write(f'code/{k}/index.html', layout(f'تعلم {n} بالعربي من الصفر', f'{d} {len(L)} درس فيديو بالعربي مرتبة، ومع كل درس شرح مكتوب وتمرين وحله.', tb, pre, f'code/{k}/', 'code', [crumbs(_cr0 + [(n, f'{BASE}/code/{k}/')])], img=_im))
     for i, x in enumerate(L, 1):
         pth = f'code/{k}/{i}/'; NOWAIT.add(pth); pre = '../../../'; xl = x.get('l') or l

@@ -7,7 +7,7 @@ BASE = S['url'].rstrip('/')
 SEC = [
  ('news', 'آخر الأخبار', 'أحدث أخبار المساعدات والتسجيل والتنبيهات المهمة.', 'news', False),
  ('aid', 'المساعدات', 'روابط تسجيل المساعدات الغذائية والمالية والطبية وغيرها.', 'aid', True),
- ('books', 'الكتب والروايات', 'كتب وروايات سهلة التحميل والتصفح.', 'books', False),
+ ('books', 'الكتب والروايات', 'تعريف بروايات عربية: فكرتها وترتيب أجزائها وكيف تقرأها.', 'books', False),
  ('grants', 'المنح الدراسية', 'منح لطلاب التوجيهي والجامعات في قطاع غزة، بروابط التقديم الرسمية.', 'grants', True),
  ('edu', 'الرزم التعليمية', 'حمّل الرزم التعليمية PDF لكل الصفوف، من الأول للتوجيهي، لطلاب غزة. اختار صفك وحمّل مباشرة ومجاناً.', 'edu', False),
  ('nursing', 'التمريض', 'شروحات وكتب ودورات لطلاب التمريض والتخصصات الطبية.', 'nursing', False),
@@ -295,6 +295,23 @@ def edu_guide():
             + (f'<li>ملفات الصفوف مرفوعة في خريف 2024. قارنها قبل الطباعة مع <a href="@@/{mo["path"]}/">الرزم المعتمدة لهذا العام</a>.</li>' if mo else '')
             + (f'<li>طلاب التوجيهي: ابدأ من <a href="@@/{tw["path"]}/">الدروس المحذوفة في توجيهي 2027</a>، حتى لا تدرس درساً غير مطلوب.</li>' if tw else '')
             + '<li>إذا كان الإنترنت ضعيفاً، فحمّل مادة واحدة كل مرة بدل المجلد كاملاً.</li></ul></section>')
+def sec_guide(k):
+    # مقدمة مفيدة تحت قوائم الأقسام القصيرة (content/secguide.md: ## قسم)، وجدول الجامعات بيتولد من المنشورات
+    f = f'{R}/content/secguide.md'
+    if not os.path.exists(f): return ''
+    m = re.search(rf'^=== {k}\n(.*?)(?=^=== |\Z)', open(f, encoding='utf8').read(), re.M | re.S)
+    if not m: return ''
+    t = m[1]
+    if '[[جدول الجامعات]]' in t:
+        rows = ''
+        for p in [x for x in visible if x['section'] == 'unis']:
+            r_ = [[c.strip() for c in l.strip().strip('|').split('|')] for l in p['body'].split('\n') if l.startswith('|')]
+            r_ = [c for c in r_ if len(c) == 4 and re.search(r'\d', c[3]) and 'الدبلوم' not in c[0]]
+            if not r_: continue
+            g = lambda w: next((c[3] for c in r_ if c[0].startswith(w)), '-')
+            rows += f'| [{p["title"].split(" (")[0]}](/{p["path"]}/) | {g("التمريض")} | {g("الهندسة")} | {min(int(re.search(r"[0-9]+", c[3])[0]) for c in r_)} |\n'
+        t = t.replace('[[جدول الجامعات]]', '| الجامعة | التمريض | الهندسة | أقل سعر ساعة |\n|---|---|---|---|\n' + rows)
+    return f'<section class="rel edg">{md(t).replace("<table>", '<div class="cmpw"><table class="cmp">').replace("</table>", "</table></div>")}</section>'
 def packkey(p):
     # كل شريحة أو حزمة بسعر ثابت بتنعرض جوا صفحة وحدة قوية بدل صفحة لحالها
     if p['section'] not in ('sims', 'topup') or not re.fullmatch(r'\d+(\.\d+)?', str(p.get('price1') or '')): return ''
@@ -561,6 +578,7 @@ for k, t, d, i, o in ALL:
     shopnote = f'<div class="note shopnote">{ic("info",20)}<span>قسم المتجر منفصل عن قسم المساعدات: الشراء بينك وبين الموقع مباشرة عبر واتساب، ولا علاقة له بأي مؤسسة إغاثية. نحن غير تابعين للشركات المذكورة، والأسماء والشعارات لأصحابها.</span></div>' if k in SHOPK else ''
     body = f'<section class="hero c-{k}"><div class="dome"><img class="dp" src="@@/{spic(k)}" alt="" width="84" height="84"><h1>{t}</h1><p>{d}</p><a class="fbtn" href="@@/feed/?s={k}">{ic("feed",20)}شوفها فيد</a></div>{lsearch}<div class="chips">{chips}</div>{shopnote}{tgbtn() if k in ('news', 'aid', 'grants', 'edu', 'nursing', 'unis') else ""}</section>{payhtml() if k in SHOPK else ""}<div class="none" id="none" hidden>ما في نتائج.</div>{strip}{gmsg}<section class="{"ptiles" if k in TILESEC else "grid"}" id="list"{" data-gate=1" if gate else ""}>{cards}</section>'
     if k == 'edu': body += edu_guide()
+    body += sec_guide(k)
     if k in ('sims', 'topup') and cmp_items(k): body += '<section class="rel"><h2>مقارنة الأسعار</h2>' + ptable(cmp_items(k)) + '</section>'
     if k == 'sims' and S.get('sims_store'): body = sims_page() or body
     write(f'{k}/index.html', layout('الرزم التعليمية PDF لكل الصفوف: تحميل مباشر' if k == 'edu' else t, d, body, '../', f'{k}/', k, [crumbs([('الرئيسية', BASE + '/'), (t, f'{BASE}/{k}/')])])); built.append(k)

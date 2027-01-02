@@ -58,16 +58,23 @@ for f in sorted(glob.glob(f'{R}/content/nq/*.txt')):
     qs = [[x.strip() for x in l.split('|')] for l in open(f, encoding='utf8').read().split('\n') if l.strip() and not l.startswith('#')]
     for q in qs: assert len(q) == 6 and len(set(q[1:5])) == 4 and all(q), (f, q)
     if qs: NQ[os.path.basename(f)[:-4]] = qs
+_mk = None
+for l in open(f'{R}/content/nq_more.txt', encoding='utf8').read().split('\n'):  # الشرح الموسّع، سطر لكل سؤال بنفس الترتيب
+    if l.startswith('## '): _mk, _mi = l[3:].strip(), 0
+    elif l.strip() and l[0] != '#': NQ[_mk][_mi].append(l.strip()); _mi += 1
+assert all(len(q) == 7 for v in NQ.values() for q in v), 'nq_more'
+for v in NQ.values():  # المعادلات اللاتينية بتضل من الشمال لليمين
+    for q in v: q[5:] = [re.sub(r'[A-Za-z0-9]+(?: ?[=×÷+] ?[A-Za-z0-9]+)+', lambda m: '\u2066' + m[0] + '\u2069', z) for z in q[5:]]
 if NQ:
     nqt = sum(map(len, NQ.values())); hb = ''
     for sk, sn, _ in NQS:
         ps = [p for p in posts if p['path'] in NQ and p.get('shelf') == sk]
         if ps: hb += f'<h2 class="h">{sn}</h2><ul class="nql">' + ''.join(f'<li data-q="{p["path"]}"><a href="@@/nursing/quiz/{p["path"]}/"><b>{e(str(p.get("shelf_name") or p["title"]))}</b><small>{len(NQ[p["path"]])} سؤال</small></a></li>' for p in sorted(ps, key=lambda p: p.get('shelf_order') or 0)) + '</ul>'
-    xpage('nursing/quiz/', 'اختبارات تمريض مع الإجابات والشرح', f'{nqt} سؤال اختيار من متعدد لطلاب التمريض بالتشريح وعلم الأدوية، بالعربي والمصطلح الإنجليزي، مع التصحيح والشرح.', 'اختبارات التمريض', f'{nqt} سؤال على {len(NQ)} فصل، والتصحيح والشرح بنفس اللحظة.', hb + f'<p class="note">{ic("info", 22)}<span>الأسئلة للمراجعة الدراسية، ومبنية على ملخصات الفصول. إذا لقيت سؤال فيه خطأ، <a href="@@/contact/">خبرنا</a>.</span></p>', 'exam', 'quiz', '../../')
+    xpage('nursing/quiz/', 'اختبارات تمريض مع الإجابات والشرح', f'{nqt} سؤال اختيار من متعدد لطلاب التمريض بالتشريح وعلم الأدوية، بالعربي والمصطلح الإنجليزي، مع التصحيح والشرح.', 'اختبارات التمريض', f'{nqt} سؤال على {len(NQ)} فصل، والتصحيح والشرح بنفس اللحظة.', hb + sec_guide('quiz') + f'<p class="note">{ic("info", 22)}<span>الأسئلة للمراجعة الدراسية، ومبنية على ملخصات الفصول. إذا لقيت سؤال فيه خطأ، <a href="@@/contact/">خبرنا</a>.</span></p>', 'exam', 'quiz', '../../')
     for pth, qs in NQ.items():
         p = _byp[pth]; nm = str(p.get('shelf_name') or p['title']); sn = next(n for k, n, _ in NQS if k == p.get('shelf'))
         sib = sorted([x for x in posts if x['path'] in NQ and x.get('shelf') == p.get('shelf')], key=lambda x: x.get('shelf_order') or 0); ix = [x['path'] for x in sib].index(pth); nx = sib[ix + 1] if ix + 1 < len(sib) else None
-        fb_ = '<noscript><ol>' + ''.join(f'<li>{e(q[0])}<br>الجواب: {e(q[1])}. {e(q[5])}</li>' for q in qs) + '</ol></noscript>'
+        fb_ = f'<details class="nqd"><summary>الأجوبة مع الشرح الكامل (بعد ما تخلص)</summary><ol>' + ''.join(f'<li><b>{e(q[0])}</b><p>الجواب: {e(q[1])}. {e(q[5])}</p><p>{e(q[6])}</p></li>' for q in qs) + '</ol></details>'
         xpage(f'nursing/quiz/{pth}/', f'اختبار {nm}: {len(qs)} سؤال مع الشرح', f'اختبار اختيار من متعدد عن {nm} من {sn} لطلاب التمريض: {len(qs)} سؤال مع الجواب الصح والشرح.', f'اختبار: {nm}', f'{sn}، {len(qs)} سؤال', f'<div id="nq" data-q="{pth}" data-d="{base64.b64encode(json.dumps(qs, ensure_ascii=False).encode()).decode()}"></div>{fb_}<nav class="nqn"><a class="btn alt" href="@@/{pth}/">{ic("books", 22)}راجع الفصل</a>' + (f'<a class="btn alt" href="@@/nursing/quiz/{nx["path"]}/">الاختبار الجاي: {e(str(nx.get("shelf_name") or nx["title"]))}</a>' if nx else f'<a class="btn alt" href="@@/nursing/quiz/">كل الاختبارات</a>') + '</nav>', 'exam', 'quiz', '../../../')
 # ===== التثبيت وبدون نت =====
 json.dump({'name': S['full_title'], 'short_name': 'أبو إياد', 'description': 'مساعدات غزة، منح، تمريض، ورزم تعليمية', 'id': '/', 'start_url': '/?app=1', 'scope': '/', 'display': 'standalone', 'lang': 'ar', 'dir': 'rtl', 'background_color': '#ffffff', 'theme_color': '#0b57d0', 'icons': [{'src': '/assets/icon-180.png', 'sizes': '180x180', 'type': 'image/png'}, {'src': '/assets/favicon.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': '/assets/icon-512.png', 'sizes': '512x512', 'type': 'image/png'}],
