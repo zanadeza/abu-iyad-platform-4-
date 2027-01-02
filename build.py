@@ -181,7 +181,7 @@ def cover(p, cls='', ga=False, big=False):
 LIC = {'CC0': 'publicdomain/zero/1.0', 'CC BY 2.0': 'by/2.0', 'CC BY 2.5': 'by/2.5', 'CC BY 4.0': 'by/4.0', 'CC BY-SA 2.0': 'by-sa/2.0', 'CC BY-SA 2.5': 'by-sa/2.5', 'CC BY-SA 3.0': 'by-sa/3.0', 'CC BY-SA 3.0 IGO': 'by-sa/3.0/igo', 'CC BY-SA 4.0': 'by-sa/4.0'}
 def lic(l): u = LIC.get(l); return f'<a href="https://creativecommons.org/{"" if l == "CC0" else "licenses/"}{u}/" target="_blank" rel="noopener nofollow"><bdi>{l}</bdi></a>' if u else e(l)
 def credit(p):
-    c = cred(pic(p)); return f'<p class="pcr">صورة توضيحية{": <bdi>" + e(c[0]) + "</bdi>" if c[0] else ""}، {lic(c[1])}، ويكيميديا كومنز. <a href="@@/photos/">مصادر الصور</a></p>' if c else ''
+    return ''  # مصدر كل صورة ورخصتها بصفحة «مصادر الصور» (رابطها بآخر كل صفحة)
 def talk(p):
     if not OPEN: return ''
     return f'''<section class="talk" id="talk" data-p="{p["id"]}"><div class="tk-b"><button type="button" class="sb" data-save aria-pressed="false">{ic("save",20)}<span>احفظ بحسابي</span></button><button type="button" class="sb" data-rep>{ic("alert",20)}<span>بلّغ عن مشكلة</span></button></div><p class="tk-say" role="status"></p>
