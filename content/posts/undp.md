@@ -17,6 +17,8 @@ no_tg: true
 buttons:
 - label: UNOPS
   url: https://www.unops.org/
+into: guide-un-agencies
+rank: 4
 ---
 يعمل في فلسطين باسم «برنامج مساعدة الشعب الفلسطيني» منذ أواخر السبعينيات، وله مكتب في غزة.
 

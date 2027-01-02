@@ -17,6 +17,8 @@ no_tg: true
 buttons:
 - label: İHH هولندا
   url: https://ihhnl.org/
+into: turkish-charities
+rank: 1
 ---
 مؤسسة إغاثة تركية مقرها إسطنبول، لها صفحة خاصة بغزة باللغة العربية. لها فرع منفصل في هولندا باسم IHH NL يموّل مشاريع مشابهة.
 

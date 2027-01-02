@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/pharmacy.webp
 group: med
 no_tg: true
+into: guide-free-clinics
+rank: 2
 ---
 منظمة طبية إنسانية مقرها الولايات المتحدة، وتعمل في غزة منذ عام 2008.
 

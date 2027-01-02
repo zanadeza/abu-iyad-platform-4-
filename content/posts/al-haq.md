@@ -17,6 +17,8 @@ no_tg: true
 buttons:
 - label: أطباء لحقوق الإنسان
   url: https://www.phr.org.il/
+into: guide-legal-aid
+rank: 3
 ---
 ## مؤسسة الحق
 

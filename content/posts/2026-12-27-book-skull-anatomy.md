@@ -23,6 +23,7 @@ shelf: body
 shelf_order: 3
 icon: skull
 shelf_name: "الجمجمة"
+noindex: true
 ---
 شرح مصوّر لعظام الجمجمة وثقوبها ومناظرها، مع أشهر الكسور في العيادة.
 

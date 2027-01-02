@@ -13,6 +13,8 @@ pay: false
 summary: 30 منحة ممولة بالكامل لماجستير سنة في أيرلندا لمتقدمين من الأراضي الفلسطينية. دورة 2026-2027 أُغلقت.
 tag: الدورة القادمة متوقعة
 cover: assets/img/ph/dublin.webp
+into: guide-uk-grants
+rank: 5
 ---
 ## المعلومات
 

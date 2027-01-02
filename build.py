@@ -87,7 +87,7 @@ OPEN = ON and bool(S.get('accounts_public'))  # false: اللوحة وصفحة �
 SBJS = 'window.SB=' + json.dumps(SBC).replace('</', '<\\/') + ';window.SECS=' + json.dumps({k: SD[k][1] for k in ['aid', 'news', 'nursing', 'edu', 'grants', 'unis', 'orgs', 'wallets', 'books', 'sims', 'topup', 'ai']}, ensure_ascii=False)
 SBJ = f'<script>{SBJS}</script>'
 URLS = []; MOD = {}; HEADNEW = []
-NOIDX = {'2026-12-01-اللهم-صلي-وسلم-وبارك-على-سيدنا-محمد/', 'settings/', 'search/', 'feed/', 'photos/', 'panel/', 'account/', '404.html', 'go/', 'builder/', 'events/edit/'}  # صفحات خدمية لا تفيد في نتائج قوقل
+NOIDX = {'ai/', '2026-12-01-اللهم-صلي-وسلم-وبارك-على-سيدنا-محمد/', 'settings/', 'search/', 'feed/', 'photos/', 'panel/', 'account/', '404.html', 'go/', 'builder/', 'events/edit/'}  # صفحات خدمية لا تفيد في نتائج قوقل
 WV = 'M0 14c40 0 40-10 80-10s40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10 40-10 80-10 40 10 80 10V60H0z'
 BOAT = '<svg class="boat" viewBox="0 0 64 46" aria-hidden="true"><path d="M33 3v27" stroke="#fff" stroke-width="2"/><path d="M35 5c11 6 17 14 19 23H35z" fill="#fff"/><path d="M31 10c-7 5-12 11-14 18h14z" fill="#dbe8ff"/><path d="M4 31h56c-2 8-7 13-13 13H18C11 44 6 39 4 31z" fill="#fff"/><path d="M8 37h49" stroke="#0b57d0" stroke-width="2.4"/></svg>'
 def mast(pre, home):
@@ -119,6 +119,7 @@ def layout(title, desc, body, pre, path, cur='', ld=None, js=False, img=None, bc
     body = typo(waitl(fix(body, pre), path))
     full = title if title == S['full_title'] else f'{title} | {S["title"]}'
     can = BASE + '/' + path; URLS.append(can)
+    if path in NOIDX: body = re.sub(r'<div class="ad">.*?</div>', '', body, flags=re.S)
     def li(k, t, i, href): return f'<a href="{href}" class="{"on" if cur == k else ""} c-{k}"{f' data-n="{CNT[k]}"' if CNT.get(k) else ""}>{i3({"eligibility": "check", "quiz": "exam", "dates": "cal"}.get(k, k),22)}<span>{t}</span></a>'
     son = ' on' if cur == 'account' else ''
     side = (f'<a class="sme{son}" id="sme" href="{pre}account/">{ic("account",24)}<span>تسجيل الدخول أو إنشاء حساب</span></a>' if OPEN else '') + li('home', 'الرئيسية', 'home', pre) + li('feed', 'الفيد', 'feed', pre + 'feed/') + li('search', 'بحث في الموقع', 'search', pre + 'search/') + '<a href="#ask" data-ask>' + i3('ask',22) + '<span>اسأل المساعد</span></a>' + li('weather', 'الطقس', 'weather', pre + 'weather/') + (li('sites', 'أنشئ موقعك مجاناً', 'sites', pre + 'sites/') + li('events', 'المناسبات والأفراح', 'events', pre + 'events/') if OPEN else '') + li('code', 'تعليم البرمجة', 'code', pre + 'code/') + (li('quiz', 'اختبارات التمريض', 'exam', pre + 'nursing/quiz/') if NQON else '') + li('dates', 'مواعيد المنح', 'cal', pre + 'grants/dates/') + li('calc', 'حاسبات الطالب', 'calc', pre + 'calc/') + li('alerts', 'تنبيهات الجوال', 'bell', pre + 'alerts/') + li('install', 'ثبّت التطبيق', 'install', pre + 'install/') + li('eligibility', 'هل أستحق؟', 'check', pre + 'eligibility/') + ''.join(li(k, t, i, f'{pre}{k}/') for k, t, d, i, o in SEC[:1])
@@ -294,6 +295,39 @@ def edu_guide():
             + (f'<li>ملفات الصفوف مرفوعة في خريف 2024. قارنها قبل الطباعة مع <a href="@@/{mo["path"]}/">الرزم المعتمدة لهذا العام</a>.</li>' if mo else '')
             + (f'<li>طلاب التوجيهي: ابدأ من <a href="@@/{tw["path"]}/">الدروس المحذوفة في توجيهي 2027</a>، حتى لا تدرس درساً غير مطلوب.</li>' if tw else '')
             + '<li>إذا كان الإنترنت ضعيفاً، فحمّل مادة واحدة كل مرة بدل المجلد كاملاً.</li></ul></section>')
+def packkey(p):
+    # كل شريحة أو حزمة بسعر ثابت بتنعرض جوا صفحة وحدة قوية بدل صفحة لحالها
+    if p['section'] not in ('sims', 'topup') or not re.fullmatch(r'\d+(\.\d+)?', str(p.get('price1') or '')): return ''
+    if p['section'] == 'sims': k = 'esim' if 'sim' in str(p.get('category', '')).lower() else 'plastic'
+    else: k = 'chat' if 'غير محدود' in str(p.get('specs')) else 'mins'
+    return k if k in PACK else ''
+def packto(p):
+    # وين راحت الصفحة المدموجة: باقة متجر، أو فصل بدليل، أو صفحة بديلة كاملة
+    if p.get('into') in GUIDE: return f'/{GUIDE[p["into"]]["path"]}/#b{p["id"]}'
+    if p.get('moved') in GUIDE: return f'/{GUIDE[p["moved"]]["path"]}/'
+    return f'/{PACK[packkey(p)]["path"]}/#b{p["id"]}' if packkey(p) else ''
+def membhtml(g):
+    out = ''; L = sorted(MEMB.get(g['slug'], []), key=lambda x: (x.get('rank') or 99, x['slug']))
+    for x in L:
+        b = re.sub(r'(?ms)^## (تنبيه|إلى أن تفتح الدورة القادمة)\s*\n.*?(?=^## |\Z)', '', x['body'])
+        h = re.sub(r'<(/?)h3', r'<\1h4', md(b)); h = re.sub(r'<(/?)h2', r'<\1h3', h)
+        lk = [(x['link'], x.get('link_label') or 'الموقع الرسمي')] if x.get('link') else []
+        lk += [(y['url'], y.get('label') or 'رابط') for y in (x.get('buttons') or []) if isinstance(y, dict) and y.get('url') and y.get('url') != x.get('link')]
+        pg = ''.join(f'<li><a href="@@/{y["path"]}/">{e(y["title"])}</a></li>' for y in progs.get(x['slug'], []))
+        lg = f'<img src="@@/{e(str(x.get("logo")).lstrip("/"))}" alt="" width="46" height="46" loading="lazy">' if x.get('logo') else ''
+        out += f'<section class="mb" id="b{x["id"]}"><header>{lg}<h2>{e(x["title"])}</h2></header>{h}' + (f'<h3>روابط التسجيل والبرامج</h3><ul>{pg}</ul>' if pg else '') + ('<p class="mbl">' + ' · '.join(f'<a href="{e(u)}" target="_blank" rel="noopener nofollow">{e(n)}</a>' for u, n in lk) + '</p>' if lk else '') + '</section>'
+    return out
+def packhtml(key):
+    L = [x for x in cmp_items('sims' if key in ('esim', 'plastic') else 'topup') if packkey(x) == key]; out = ''
+    tb = ''.join(f'<tr><td><a href="#b{x["id"]}">{e(x.get("short") or x["title"])}</a></td><td>{e(x["price1"])} شيكل</td></tr>' for x in L)
+    for x in L:
+        sp = x.get('specs') or []; sp = sp if isinstance(sp, list) else str(sp).split('\n')
+        uc = re.sub(r'^.*?<ul class="specs">|</ul>$', '', unitcost(x, [y for y in L if y is not x]), flags=re.S)
+        msg = quote(f'مرحباً، أريد شراء: {x["title"]}\nالسعر: {x["price1"]} شيكل\n{BASE}/{x["path"]}/')
+        lg = f'<img src="@@/{e(str(x.get("logo")).lstrip("/"))}" alt="" width="46" height="46" loading="lazy">' if x.get('logo') else ''
+        old = f' <s>بدل {e(x["old_price"])}</s>' if x.get('old_price') else ''
+        out += f'<section class="pk" id="b{x["id"]}"><header>{lg}<h3>{e(x["title"])}</h3></header><p class="pkp"><b>{e(x["price1"])} شيكل</b>{old}</p><ul class="specs">' + ''.join(f'<li>{e(str(s))}</li>' for s in sp) + uc + f'</ul><a class="btn buy" href="https://wa.me/{NUM}?text={msg}" target="_blank" rel="noopener">{ic("chat",20)}اطلبها عبر واتساب</a></section>'
+    return f'<div class="cmpw"><table class="cmp"><thead><tr><th>الباقة</th><th>السعر</th></tr></thead><tbody>{tb}</tbody></table></div><div class="pks">{out}</div>'
 def cmp_items(k): return sorted([x for x in visible if x['section'] == k and x.get('price1')], key=lambda x: float(x['price1']) if re.fullmatch(r'\d+(\.\d+)?', str(x['price1'])) else 9999)
 # صفحة متجر الشرائح
 SIMC = {'cellcom': ('سلكوم', '#7a2fd0'), 'wecom': ('ويكوم', '#c92800'), 'hot-mobile': ('هوت موبايل', '#23232b'), 'pelephone': ('بيليفون', '#1526cf'), 'partner': ('بارتنر', '#0a756d'), 'aloha': ('ألوها', '#1f2e74'), '019-mobile': ('019 موبايل', '#b3142e'), 'rami-levy': ('رامي ليفي', '#a1186b')}
@@ -336,7 +370,7 @@ def sims_page():
 <ul class="scs" id="scs">{card}</ul><p class="none" id="nos" hidden>ما في باقة بهالاختيار. جرّب شركة ثانية أو اختار "الكل".</p>
 <section class="ren" id="renew"><h2>جدّد شريحتك</h2><p>اختار شركتك واكتب رقم الشريحة، وبنكمّل معك على واتساب.</p><form id="rf"><div class="rrs">{rens}</div><label class="rn">رقم الشريحة<input id="rnum" type="tel" inputmode="tel" dir="ltr" maxlength="15" placeholder="05X XXX XXXX" autocomplete="off"></label><p class="say bad" id="rsay" role="status"></p><button class="so">{ic("whatsapp",20)}جدّد عبر واتساب</button></form></section>
 <section class="net" id="net"><h2>أي شبكة أختار؟</h2><ol><li><b>اسأل جيرانك.</b> قوة الشبكة بتختلف من منطقة لمنطقة. اسأل أقرب ناس عليك أي شركة أقوى عندهم.</li><li><b>افحص جوالك للشريحة الإلكترونية.</b> اتصل على <bdi dir="ltr">*#06#</bdi>. إذا ظهر رقم EID، فجوالك بيدعمها غالباً. إذا ما ظهر، خد بلاستيك.</li><li><b>مش متأكد؟</b> <a href="{wa("مرحباً، بدي أعرف أي شبكة أنسب لمنطقتي. منطقتي: ")}" target="_blank" rel="noopener">اكتبلنا منطقتك ونوع جوالك</a> قبل ما تدفع.</li></ol></section>
-<section class="how"><h2>كيف تطلب؟</h2><ol><li>اختار الباقة واضغط "اطلبها".</li><li>بنأكدلك التوفر على واتساب، وبتدفع بالمحفظة.</li><li>بتستلم الشريحة أو رمز QR وبتشغّلها.</li></ol></section>{payhtml()}
+{'<nav class="gds"><a href="@@/' + PACK["esim"]["path"] + '/">دليل شريحة eSIM: التركيب وحل المشاكل</a><a href="@@/' + PACK["plastic"]["path"] + '/">دليل الشريحة البلاستيك والتجديد</a></nav>' if "esim" in PACK and "plastic" in PACK else ''}<section class="how"><h2>كيف تطلب؟</h2><ol><li>اختار الباقة واضغط "اطلبها".</li><li>بنأكدلك التوفر على واتساب، وبتدفع بالمحفظة.</li><li>بتستلم الشريحة أو رمز QR وبتشغّلها.</li></ol></section>{payhtml()}
 <div class="note shopnote">{ic("info",20)}<span>هذا متجر الموقع ولا علاقة له بالمساعدات أو بأي مؤسسة. نحن غير تابعين للشركات المذكورة، والأسماء والشعارات لأصحابها. اقرأ <a href="@@/refund/">الضمان والاسترجاع</a>.</span></div></div>
 <script>window.SW="{NUM}"</script><script src="../assets/sims.js?v={VER}"></script>'''
 def tgbtn():
@@ -389,6 +423,11 @@ for p in posts:
     o = org_of(p)
     if o: progs.setdefault(o['slug'], []).append(p)
 visible = [p for p in posts if status(p) != 'closed']
+PACK = {str(p['pack']): p for p in visible if p.get('pack')}
+GUIDE = {p['slug']: p for p in visible}
+MEMB = {}
+for p in visible:
+    if p.get('into') in GUIDE: MEMB.setdefault(p['into'], []).append(p)
 closed = sorted([p for p in posts if status(p) == 'closed'], key=lambda x: ds(x.get('close_date')) or x['date'], reverse=True)
 search = '<input id="q" type="search" placeholder="ابحث بالاسم أو النوع أو رقم المنشور" aria-label="بحث">'
 gsearch = '<div class="sbox"><input id="gq" data-gs="drop" type="search" placeholder="ابحث عن مساعدة أو مؤسسة أو رابط" aria-label="بحث في الموقع" autocomplete="off"><div class="sdrop" id="gdrop" hidden></div></div>'
@@ -535,6 +574,11 @@ acards = ''.join(card(p) for p in closed) or '<p class="empty">لا يوجد م�
 body = f'<section class="hero c-archive"><h1><span class="ico">{i3("archive",46,False)}</span>الأرشيف (المغلقة)</h1><p>روابط انتهى تسجيلها. نحتفظ بها للرجوع إليها، قد يُعاد فتحها لاحقاً.</p>{lsearch}</section><div class="none" id="none" hidden>ما في نتائج.</div><section class="grid" id="list">{acards}</section>'
 write('archive/index.html', layout('الأرشيف (المغلقة)', 'روابط المساعدات والوظائف والفرص التي انتهى تسجيلها في قطاع غزة.', body, '../', 'archive/', 'archive')); built.append('archive')
 for p in posts:
+    if packto(p):
+        tgt = packto(p); base_ = tgt.split('#')[0]
+        write(f'{p["path"]}/index.html', f'<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>{e(p["title"])}</title><link rel="canonical" href="{BASE}{base_}"><meta http-equiv="refresh" content="0; url={tgt}"><script>location.replace("{tgt}")</script></head><body><a href="{tgt}">انتقل إلى الصفحة</a></body></html>'); built.append(p['path'])
+        NEW[p['path']] = (autodesc(p), BASE + '/' + quote(pic(p)) if pic(p) else None)
+        continue
     s = SD.get(p['section'], SEC[1]); can = f'{BASE}/{p["path"]}/'; st = status(p)
     o = org_of(p); facts = ''
     if p['section'] != 'orgs' and p.get('org'):
@@ -548,7 +592,7 @@ for p in posts:
     go = f'<div class="go"><a class="btn" href="{e(p["link"])}" target="_blank" rel="noopener nofollow">{ic("ext",20)}{e(p.get("link_label") or "اضغط هنا للانتقال للرابط الرسمي")}</a>{l2}<small>تأكد أن الرابط يطابق الموقع الرسمي للمؤسسة قبل إدخال بياناتك.</small></div>' if p.get('link') else ''
     bx = ''.join(f'<a class="btn alt" href="{e(b.get("url"))}" target="_blank" rel="noopener nofollow">{ic("ext",20)}{e(b.get("label") or "رابط")}</a>' for b in (p.get('buttons') or []) if isinstance(b, dict) and b.get('url'))
     if bx: go = go.replace('<small>', bx + '<small>', 1) if go else f'<div class="go">{bx}<small>تأكد أن الروابط تابعة للجهة الرسمية قبل إدخال بياناتك.</small></div>'
-    shop = p['section'] in SHOPK; cur = p.get('currency') or S.get('currency') or 'شيكل'
+    shop = p['section'] in SHOPK and not p.get('pack'); cur = p.get('currency') or S.get('currency') or 'شيكل'
     pbox = ''
     if shop and (p.get('price1') or p.get('price3')):
         pbox = '<div class="pbox">' + (f'<div><span>{e(p.get("price_label")) if p.get("price_label") else ("شهر واحد" if p["section"] == "sims" else "السعر")}</span><b>{e(p["price1"])} {e(cur)}{" <s>بدل " + e(p["old_price"]) + "</s>" if p.get("old_price") else ""}</b></div>' if p.get('price1') else '') + (f'<div><span>3 شهور</span><b>{e(p["price3"])} {e(cur)}</b></div>' if p.get('price3') else '') + '</div>'
@@ -560,7 +604,7 @@ for p in posts:
     if shop and not num: print('تنبيه: whatsapp_number فارغ في site.yml، زر الشراء غير ظاهر')
     msg = f'مرحباً، أريد شراء: {p["title"]}' + (f'\nالسعر: شهر {p["price1"]} {cur}' if p.get('price1') else '') + (f' / 3 شهور {p["price3"]} {cur}' if p.get('price3') else '') + f'\nالرابط: {can}'
     buy = f'<div class="go"><a class="btn buy" href="https://wa.me/{num}?text={quote(msg)}" target="_blank" rel="noopener">{ic("chat",20)}شراء / تواصل للشراء عبر واتساب</a><small>سيتم تحويلك لمحادثة واتساب مباشرة معنا.</small></div>' if shop and num else ''
-    if shop or p.get('pay'): buy = payhtml() + buy
+    if shop or p.get('pay') or p.get('pack'): buy = payhtml() + buy
     closed_note = f'<div class="note closed-note">{ic("alert",20)}<span>هذا التسجيل مغلق حالياً. تابع الموقع أو قناتنا لمعرفة أي موعد جديد.</span></div>' if st == 'closed' else ''
     pr = progs.get(p['slug'], []) if p['section'] == 'orgs' else []
     prl = '<section class="rel prog"><h2>برامج وروابط المؤسسة</h2><div class="grid">' + ''.join(card(x) for x in pr) + '</div></section>' if pr else ''
@@ -570,7 +614,8 @@ for p in posts:
         same = [x for x in cmp_items(p['section']) if x['path'] != p['path'] and x.get('category') == p.get('category')]
         if same: rl = '<section class="rel"><h2>قارن مع خيارات ثانية</h2>' + ptable(same) + '</section>'
         spl += unitcost(p, same)
-    if empty_shop(p): NOIDX.add(p['path'] + '/')
+    if empty_shop(p) and not p.get('pack'): NOIDX.add(p['path'] + '/')
+    if p.get('noindex') or p['section'] == 'ai': NOIDX.add(p['path'] + '/')
     if p.get('no_wait'): NOWAIT.add(p['path'] + '/')
     sub = quote('بلاغ عن رابط: ' + p['title']); bd = quote(f'رابط الصفحة: {can}\nوصف المشكلة: ')
     wa = e('https://wa.me/?text=' + quote(p['title'] + ' ' + can)); tg = e('https://t.me/share/url?url=' + quote(can) + '&text=' + quote(p['title']))
@@ -579,7 +624,7 @@ for p in posts:
     lg = f'<div class="olg {org_cls(p)}"><span class="av">{org_av(p)}</span></div>' if (p.get('logo') or p['section'] == 'orgs') else ''
     body = f'''<article class="article c-{s[0]}"><p class="crumb"><a href="@@/">الرئيسية</a> / <a href="@@/{s[0]}/">{s[1]}</a></p><h1>{e(p["title"])}</h1>
 <div class="meta">{badge(p)}{"<span class='badge tag'>"+e(p["tag"])+"</span>" if p.get("tag") else ""}{"<span>تم التحقق: "+ds(p["verified"])+"</span>" if p.get("verified") else ""}{"<span>نُشر: "+p["date"]+"</span>" if p["date"] != "2000-01-01" else ""}<span>رقم المنشور: {p["id"]}</span></div>
-{closed_note}{cover(p, "wide", big=True) if (pic(p) or logo_of(p)) else ""}{credit(p)}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"]).replace("<p>[[الكتب]]</p>", shelves()).replace("<p>[[مجلدات]]</p>", folders()) if p.get("bookshelf") else md(p["body"]).replace("<p>[[فصول]]</p>", chgrid(p.get("chapters")))}{NURSE if p["section"] == "nursing" and "## اقرأ كمان" in p["body"] else ""}</div>{buy}{nqbtn(p)}{AD()}{go}{share}{talk(p)}{prl}{rl}</article>'''
+{closed_note}{cover(p, "wide", big=True) if (pic(p) or logo_of(p)) else ""}{credit(p)}{pbox}{"<dl class='facts'>"+facts+"</dl>" if facts else ""}{spl}<div class="body">{md(p["body"]).replace("<p>[[الكتب]]</p>", shelves()).replace("<p>[[مجلدات]]</p>", folders()) if p.get("bookshelf") else md(p["body"]).replace("<p>[[فصول]]</p>", chgrid(p.get("chapters"))).replace("<p>[[أقسام]]</p>", membhtml(p)).replace("<p>[[باقات]]</p>", packhtml(str(p["pack"])) if p.get("pack") else "")}{NURSE if p["section"] == "nursing" and "## اقرأ كمان" in p["body"] else ""}</div>{buy}{nqbtn(p)}{AD()}{go}{share}{talk(p)}{prl}{rl}</article>'''
     desc = autodesc(p); mod = max(ds(p.get('verified')), p['date'])
     if mod != '2000-01-01': MOD[can] = mod
     art = {'@type': 'Article', 'headline': p['title'], 'description': desc, 'inLanguage': 'ar', 'datePublished': p['date'], 'dateModified': mod,
@@ -600,8 +645,8 @@ for p in posts:
     write(f'{p["path"]}/index.html', layout(p['title'], desc, body, '../', f'{p["path"]}/', p['section'], ld, img=art.get('image'), xjs=(SBJ + f'<script src="../assets/auth.js?v={VER}"></script><script src="../assets/talk.js?v={VER}"></script>') if OPEN else '')); built.append(p['path'])
 for p in posts:
     if p.get('legacy') and p['legacy'] != p['path']:
-        tgt = f'/{p["path"]}/'
-        write(f'{p["legacy"]}/index.html', f'<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>{e(p["title"])}</title><link rel="canonical" href="{BASE}{tgt}"><meta http-equiv="refresh" content="0; url={tgt}"><script>location.replace("{tgt}")</script></head><body><a href="{tgt}">انتقل إلى الصفحة</a></body></html>'); built.append(p['legacy'])
+        tgt = packto(p) or f'/{p["path"]}/'
+        write(f'{p["legacy"]}/index.html', f'<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>{e(p["title"])}</title><link rel="canonical" href="{BASE}{tgt.split('#')[0]}"><meta http-equiv="refresh" content="0; url={tgt}"><script>location.replace("{tgt}")</script></head><body><a href="{tgt}">انتقل إلى الصفحة</a></body></html>'); built.append(p['legacy'])
 for f in sorted(os.listdir(f'{R}/content/pages')):
     d, b = read(f'{R}/content/pages/{f}'); sl = f[:-3]; extra = ''
     if sl == 'warning':

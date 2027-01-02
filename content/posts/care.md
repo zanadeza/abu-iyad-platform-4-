@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/pregnant.webp
 group: relief
 no_tg: true
+into: guide-women-children
+rank: 3
 ---
 منظمة إنسانية تأسست عام 1945، وتعمل في الضفة وغزة منذ أواخر الأربعينيات.
 

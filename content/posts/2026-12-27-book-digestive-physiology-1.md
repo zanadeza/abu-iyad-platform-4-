@@ -23,6 +23,7 @@ shelf: body
 shelf_order: 4
 icon: fork-knife
 shelf_name: "فسيولوجيا الهضم 1"
+noindex: true
 ---
 بداية رحلة الطعام: جدار القناة الهضمية، والفم واللعاب، والبلعوم والمريء، ومراحل البلع.
 

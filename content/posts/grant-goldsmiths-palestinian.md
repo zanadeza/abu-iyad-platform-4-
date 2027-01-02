@@ -14,6 +14,8 @@ pay: false
 summary: منحة لطلبة من فلسطين للدراسة في جولدسميث، والأولوية لسكان الضفة وغزة والمخيمات. تفتح 29 يناير 2027.
 tag: يفتح 29 يناير
 cover: assets/img/ph/goldsmiths.webp
+into: guide-uk-grants
+rank: 1
 ---
 ## المعلومات
 

@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/tents.webp
 group: un
 no_tg: true
+into: guide-un-agencies
+rank: 3
 ---
 وكالة أممية تعمل في غزة على **الإيواء** أساساً: تشتري الخيام والشوادر والفرشات والبطانيات وتسلّمها لمؤسسات توزعها على النازحين.
 

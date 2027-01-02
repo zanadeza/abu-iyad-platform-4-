@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/pharmacy.webp
 group: med
 no_tg: true
+into: guide-free-clinics
+rank: 6
 ---
 منظمة فرنسية غير حكومية، تعمل في الطوارئ على الصحة والمياه والمأوى والغذاء، ولها عمل في فلسطين منذ سنوات.
 

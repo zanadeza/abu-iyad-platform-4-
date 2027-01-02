@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/phone-call.webp
 group: un
 no_tg: true
+into: guide-un-agencies
+rank: 2
 ---
 تقدّر الأمم المتحدة أن **أسرة من كل أربع في غزة تقريباً** تعيلها امرأة. هذه الفئة هي محور عمل الهيئة.
 

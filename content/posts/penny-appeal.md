@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/food-parcel.webp
 group: muslim
 no_tg: true
+into: muslim-charities
+rank: 3
 ---
 مؤسسة خيرية بريطانية تدعم فلسطين منذ عام 2014. تنشر على موقعها تقرير متابعة لحملة غزة، وآخر تقرير رأيناه بتاريخ أكتوبر 2026.
 

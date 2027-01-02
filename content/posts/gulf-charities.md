@@ -23,6 +23,8 @@ buttons:
   url: https://rcsbahrain.org/
 - label: الهيئة العمانية للأعمال الخيرية
   url: https://oco.org.om/
+into: guide-arab-aid
+rank: 2
 ---
 ## السعودية
 

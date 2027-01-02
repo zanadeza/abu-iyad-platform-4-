@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/food-parcel.webp
 group: relief
 no_tg: true
+into: guide-women-children
+rank: 4
 ---
 منظمة أليانثا بور لا سوليداريداد (Alianza por la Solidaridad) هي فرع إسبانيا في شبكة **أكشن إيد**. موقعها القديم يحوّلك الآن إلى actionaid.es.
 

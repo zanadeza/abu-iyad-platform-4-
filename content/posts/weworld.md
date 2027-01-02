@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/tents.webp
 group: child
 no_tg: true
+into: guide-women-children
+rank: 5
 ---
 منظمة إيطالية نتجت عن دمج WeWorld وGVC، وهي عضو في تحالف **ChildFund** الدولي. لذلك تصدر تقارير التحالف عن غزة من إعدادها.
 

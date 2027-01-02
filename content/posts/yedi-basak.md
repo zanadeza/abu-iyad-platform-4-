@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/tents.webp
 group: turkey
 no_tg: true
+into: turkish-charities
+rank: 4
 ---
 جمعية إغاثة تركية مقرها غازي عنتاب، ومصنفة في تركيا كجمعية ذات نفع عام. اسمها يعني «سبع سنابل».
 

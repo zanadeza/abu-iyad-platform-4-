@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/notebook.webp
 group: rights
 no_tg: true
+into: guide-legal-aid
+rank: 2
 ---
 منظمة حقوقية فلسطينية بدأت من مخيم جباليا عام 1999، وتركز على الحقوق الاجتماعية والاقتصادية وتوثيق الانتهاكات في قطاع غزة.
 

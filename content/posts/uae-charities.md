@@ -21,6 +21,8 @@ buttons:
   url: https://khalifafoundation.ae/
 - label: بيت الخير
   url: https://beitalkhair.org/
+into: guide-arab-aid
+rank: 1
 ---
 لا تعمل الجمعيات الإماراتية في غزة منفردة. مساعداتها تدخل وتوزع تحت مظلة **عملية الفارس الشهم 3**، التي شاركت فيها عشرون مؤسسة خيرية.
 

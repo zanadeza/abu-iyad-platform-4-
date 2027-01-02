@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/student.webp
 group: child
 no_tg: true
+into: guide-women-children
+rank: 2
 ---
 مؤسسة سويسرية مقرها لوزان، تأسست عام 1960، وتركز على صحة الأطفال وحمايتهم.
 

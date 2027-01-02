@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/pregnant.webp
 group: un
 no_tg: true
+into: guide-un-agencies
+rank: 1
 ---
 وكالة أممية متخصصة في صحة الأم والولادة وحماية النساء والشباب. ذكرت أنها وصلت بين أبريل وسبتمبر 2026 إلى أكثر من 727 ألف امرأة وفتاة وشاب في غزة والضفة.
 

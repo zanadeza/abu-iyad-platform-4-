@@ -17,6 +17,8 @@ no_tg: true
 buttons:
 - label: الموقع الإنجليزي
   url: https://doctorsoftheworld.org/
+into: guide-free-clinics
+rank: 5
 ---
 شبكة طبية تأسست في فرنسا عام 1980، وتعمل في فلسطين منذ سنوات طويلة. الاسم الإنجليزي Doctors of the World والاسم الإسباني Médicos del Mundo لفروع الشبكة نفسها.
 

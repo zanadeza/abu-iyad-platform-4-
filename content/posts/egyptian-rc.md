@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/tents.webp
 group: arab
 no_tg: true
+into: guide-arab-aid
+rank: 5
 ---
 الجهة التي تنظم دخول المساعدات من مصر إلى غزة، عبر حملة **«زاد العزة.. من مصر إلى غزة»** التي بدأت في يوليو 2025.
 

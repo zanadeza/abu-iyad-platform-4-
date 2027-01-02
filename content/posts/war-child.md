@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/notebook.webp
 group: child
 no_tg: true
+into: guide-women-children
+rank: 1
 ---
 منظمة متخصصة في الأطفال الذين عاشوا الحروب، تأسست في هولندا في التسعينيات، وتعمل في غزة مع جمعيات محلية.
 

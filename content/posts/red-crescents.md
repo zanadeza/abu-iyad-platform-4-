@@ -19,6 +19,8 @@ buttons:
   url: https://cra.dz/
 - label: الهلال الأحمر العراقي
   url: https://ircs.org.iq/
+into: guide-arab-aid
+rank: 6
 ---
 أسماء متشابهة تسبب ارتباكاً. هذا شرح مختصر لمن تتجه.
 

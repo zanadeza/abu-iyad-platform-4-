@@ -1,6 +1,10 @@
 # قسم تعليم البرمجة: يشتغل من جوا build.py (exec). الدروس بملفات content/code_*.py
 _cb = {}; exec(open(f'{R}/content/code_basics_web.py', encoding='utf8').read(), _cb); exec(open(f'{R}/content/code_python_mobile.py', encoding='utf8').read(), _cb)
 exec(open(f'{R}/content/code_quiz.py', encoding='utf8').read(), _cb)
+_cx = {}; exec(open(f'{R}/content/code_extra.py', encoding='utf8').read(), _cx)
+def cmore(k, i):
+    L = _cx.get(k.upper(), [])
+    return f'<h2>غلط بيصير كثير</h2><p>{cp_(L[i-1][0])}</p><h2>جرّب لحالك</h2><p>{cp_(L[i-1][1])}</p>' if i <= len(L) else ''
 CV = zlib.crc32(b''.join(open(f'{R}/assets/code/{f}', 'rb').read() for f in ('code.js', 'code.css'))) % 100000
 _yt = 'https://www.youtube.com/'
 CTR = [
@@ -68,6 +72,7 @@ for k, n, d, L, ch, l, icn in CTR:
 <div class="cwp" aria-live="polite"><i class="cpb"><u></u></i><p>احضر الفيديو للآخر ليفتح الاختبار.</p></div><p class="ccr">المصدر: قناة {e(ch[0][0])}</p>{f'<p class="note cwn">{ic("alert", 22)}<span>{x["w"]}</span></p>' if x.get('w') else ''}
 <h2>الشرح</h2>{"".join(f"<p>{cp_(p)}</p>" for p in x["x"])}{cbox(x["c"], xl, bool(ex))}
 <h2>التمرين</h2><p>{cp_(x["q"])}</p>{ex}<details class="csl"><summary>شوف الحل</summary>{cbox(x["a"], al, bool(ex))}</details>
+{cmore(k, i)}
 <section class="cq" id="quiz"><h2>اختبار الدرس</h2><p class="cql">{ic("lock", 24)}<span>بيفتح الاختبار لما تخلص الفيديو. 3 أسئلة، ولازم تجاوبهم كلهم صح لينفتح الدرس الجاي.</span></p><div class="cqb" hidden></div></section>
 <template id="clk">{ic("lock", 54)}</template><nav class="cnx" aria-label="تنقل بين الدروس">{f'<a class="nx" href="@@/code/{k}/{i+1}/"><small>الدرس الجاي</small><b>{nx["t"]}</b></a>' if nx else f'<a class="nx" href="@@/code/"><small>خلصت المسار</small><b>اختار المسار الجاي</b></a>'}{f'<a class="pv" href="@@/code/{k}/{i-1}/"><small>الدرس السابق</small><b>{pv["t"]}</b></a>' if pv else ''}</nav></article>''' + _js(pre)
         write(pth + 'index.html', layout(f'{x["t"]}: {n}، الدرس {i}', (x['x'][0][:150].rsplit(' ', 1)[0] + '...') if len(x['x'][0]) > 150 else x['x'][0], lb, pre, pth, 'code', [crumbs(_cr0 + [(n, f'{BASE}/code/{k}/'), (x['t'], f'{BASE}/{pth}')])], img=_im))

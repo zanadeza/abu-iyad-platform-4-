@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/child-check.webp
 group: church
 no_tg: true
+into: church-aid
+rank: 1
 ---
 **كاريتاس الدولية** شبكة إغاثة تتبع الكنيسة الكاثوليكية، وفرعها المحلي هو **كاريتاس القدس**. تخدم الجميع دون سؤال عن الدين.
 

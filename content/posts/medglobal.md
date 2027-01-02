@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/child-check.webp
 group: med
 no_tg: true
+into: guide-free-clinics
+rank: 3
 ---
 منظمة طبية مقرها شيكاغو، أسسها أطباء عام 2017. تقول إن لديها أكثر من 300 موظف محلي في غزة، وإنها تعالج حتى 4000 شخص يومياً.
 

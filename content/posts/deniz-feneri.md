@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/food-parcel.webp
 group: turkey
 no_tg: true
+into: turkish-charities
+rank: 2
 ---
 جمعية إغاثة تركية، اسمها يعني «منارة البحر». تعمل في غزة بشكل متواصل منذ ديسمبر 2023.
 

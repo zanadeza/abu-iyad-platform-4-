@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/food-parcel.webp
 group: muslim
 no_tg: true
+into: muslim-charities
+rank: 2
 ---
 مؤسسة خيرية بريطانية مقرها نوتنغهام، وتذكر أنها تدعم الأسر في غزة منذ عام 2007 عبر شركاء محليين ومؤسسات أممية.
 

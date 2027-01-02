@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/syringes.webp
 group: med
 no_tg: true
+into: guide-free-clinics
+rank: 4
 ---
 منظمة إيطالية أسسها الجراح جينو سترادا عام 1994، وتقدم علاجاً مجانياً لضحايا الحروب والفقر. اشتهرت بمستشفياتها الجراحية في أفغانستان والسودان.
 

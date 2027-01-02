@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/tents.webp
 group: muslim
 no_tg: true
+into: muslim-charities
+rank: 1
 ---
 مؤسسة خيرية بريطانية، تقول إنها تعمل في غزة منذ عام 1991 ولها فريق داخل القطاع. لها فروع مستقلة في أمريكا وأستراليا.
 

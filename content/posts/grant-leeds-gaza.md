@@ -13,6 +13,8 @@ pay: false
 tag: يفتح مطلع 2027
 summary: منحة لطلبة غزة في جامعة ليدز. أُغلقت دورة 2026 ويُتوقع فتح دورة 2027 مطلع 2027.
 cover: assets/img/ph/leeds.webp
+into: guide-uk-grants
+rank: 2
 ---
 ## المعلومات
 

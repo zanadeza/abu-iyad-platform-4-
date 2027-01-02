@@ -23,6 +23,8 @@ buttons:
   url: https://www.samaritanspurse.org/
 - label: مالتيسر
   url: https://www.malteser-international.org/
+into: guide-free-clinics
+rank: 7
 ---
 هذه المنظمات ترسل الأدوية والمعدات والفرق الطبية إلى المستشفيات. إذا كنت مريضاً، فلن تجد عندها خدمة مباشرة، لكن الدواء الذي تأخذه من المستشفى قد يكون منها.
 

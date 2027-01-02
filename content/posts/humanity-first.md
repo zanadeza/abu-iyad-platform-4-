@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/newborn.webp
 group: muslim
 no_tg: true
+into: muslim-charities
+rank: 4
 ---
 مؤسسة إغاثة دولية تأسست في بريطانيا في التسعينيات، ولها فروع في دول كثيرة، وتعمل في غزة في الغذاء والمياه والصحة.
 

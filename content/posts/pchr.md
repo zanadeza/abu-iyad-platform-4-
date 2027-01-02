@@ -14,6 +14,8 @@ verified: '2026-12-27'
 cover: assets/img/ph/notebook.webp
 group: rights
 no_tg: true
+into: guide-legal-aid
+rank: 1
 ---
 مركز حقوقي فلسطيني مستقل مقره مدينة غزة، تأسس عام 1995، وله صفة استشارية لدى الأمم المتحدة. يقدم خدماته القانونية مجاناً.
 
