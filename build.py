@@ -260,7 +260,7 @@ def unitcost(p, same):
         s = ' '.join(x['specs'] if isinstance(x.get('specs'), list) else [str(x.get('specs') or '')]) if x.get('specs') else ''
         try: pr = float(x['price1'])
         except ValueError: return None
-        mon = 3 if re.search(r'3 شهور', s) else .5 if 'أسبوعان' in s else .25 if 'أسبوعي' in s else 1
+        mon = 3 if re.search(r'المدة: *3', s) else .5 if 'أسبوعان' in s else .25 if 'أسبوعي' in s else 1
         mn = re.search(r'(\d+) دقيقة', s); ms = re.search(r'(\d+) رسالة', s); gb = re.search(r'(\d+) جيجا', s)
         return dict(pr=pr, mon=mon, mn=int(mn[1]) if mn else 0, ms=int(ms[1]) if ms else 0, gb=int(gb[1]) * (mon if 'كل شهر' in s else 1) if gb else 0, two='رقمين' in s, net='غير محدود' in s)
     m = q(p)
